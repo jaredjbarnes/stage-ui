@@ -1,0 +1,179 @@
+/* Stage UI — the tokens and the travelling light.
+ *
+ * Dark only. No accent colour on actions. Focus and selection use the
+ * "travelling light". Import this file first, then base.css, then the CSS of
+ * the app.
+ */
+
+:root {
+  color-scheme: dark;
+  --bg: #0d0f12;
+  --raise: rgba(255, 255, 255, 0.04);
+  --raise2: rgba(255, 255, 255, 0.08);
+  --line: rgba(255, 255, 255, 0.08);
+  --line2: rgba(255, 255, 255, 0.18);
+  --ink: #edeff2;
+  --muted: #a3a9b2;
+  --faint: #8a919b;
+  --p: #f2f3f5;
+  --onp: #0d0f12;
+  --ai: #f2b544;
+  --ok: #4ade80;
+  --bad: #f2a3a3;
+  --warn: #f2c94c;
+  --track: rgba(255, 255, 255, 0.22);
+  --light: #fff;
+  --agent: #5ec4b6;
+  --well: #08090b;
+  --pop: #16191e;
+  --sans: "Inter Variable", Inter, system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px / 1.55 var(--sans);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+code,
+.mono {
+  font-family: var(--mono);
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ─── travelling light ─────────────────────────────────────────── */
+
+@property --sweep {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes sweep {
+  to {
+    --sweep: 360deg;
+  }
+}
+
+.ring,
+.fx,
+:is(a, button, [tabindex], summary):focus-visible {
+  position: relative;
+  outline: none;
+}
+
+[tabindex="-1"]:focus-visible::after {
+  display: none;
+}
+
+:is(input, textarea, select):focus-visible {
+  outline: none;
+}
+
+:is(a, button, [tabindex], summary):focus-visible::after,
+.fx:focus-within::after,
+.fx.attn::after,
+.ring::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: calc(var(--r, 0px) + 7px);
+  padding: 4px;
+  background: conic-gradient(
+    from var(--sweep),
+    var(--track) 0deg 230deg,
+    var(--light) 330deg,
+    var(--track) 360deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: sweep 3.2s linear infinite;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Field rows inside a group: an inner ring, so the group's corners don't clip it. */
+.fr:focus-within::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 12px;
+  padding: 3px;
+  background: conic-gradient(
+    from var(--sweep),
+    var(--track) 0deg 230deg,
+    var(--light) 330deg,
+    var(--track) 360deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: sweep 3.2s linear infinite;
+  pointer-events: none;
+}
+
+/* Rows and list items: the ring sits inside, so a list's edge never clips it. */
+.lrow:focus-visible::after,
+.tier-h:focus-visible::after {
+  inset: 4px;
+  border-radius: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(a, button, [tabindex], summary):focus-visible::after,
+  .fx:focus-within::after,
+  .fx.attn::after,
+  .ring::after,
+  .fr:focus-within::after {
+    animation: none;
+    background: var(--light);
+  }
+}

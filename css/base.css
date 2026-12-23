@@ -1,0 +1,1235 @@
+/* Stage UI — the base parts: header, stage and panels, type, layout helpers,
+ * buttons, segmented, popovers, lists, settings rows, forms and sticky panel heads.
+ */
+
+
+/* ─── header ───────────────────────────────────────────────────── */
+
+.hdr {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 72px;
+  /* The same column as the content: 1280px at most, 48px in from its edges. */
+  padding: 0 max(48px, calc((100% - 1280px) / 2 + 48px));
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  z-index: 20;
+  background: var(--bg);
+  transition: transform 0.25s var(--ease);
+}
+
+.hdr-away .hdr {
+  transform: translateY(-100%);
+}
+
+.hdr::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 28px;
+  background: linear-gradient(var(--bg), rgba(13, 15, 18, 0));
+  pointer-events: none;
+}
+
+/* Away, the header's top edge is the window's, so its fade would lie over the
+   top of the panel's own sticky head and darken its text. The head has a fade
+   of its own (.pin::before). */
+.hdr-away .hdr::before {
+  display: none;
+}
+
+.hdr > :nth-child(1) {
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hdr > :nth-child(2) {
+  justify-self: center;
+}
+
+.hdr > :nth-child(3) {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* The account button and its connection dot, on its top-right edge. */
+.acct {
+  position: relative;
+  display: flex;
+}
+
+.acct-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  pointer-events: none;
+  box-shadow: 0 0 0 2px var(--bg);
+}
+
+.ib {
+  --r: 22px;
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  color: var(--ink);
+  flex: none;
+}
+
+.ib:hover {
+  background: var(--raise);
+}
+
+/* A small icon button, inside a field row or a list row. */
+.ib.sm {
+  --r: 16px;
+  width: 32px;
+  height: 32px;
+  border-radius: 16px;
+  color: var(--muted);
+}
+
+.ib:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* A disabled button has no hover: nothing happens on a click. */
+.ib:disabled:hover {
+  background: transparent;
+}
+
+.ib.on {
+  background: var(--raise2);
+}
+
+.ib.bare {
+  border: 0;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* ─── stage + panels ───────────────────────────────────────────── */
+
+/* The main header's height while it shows; 0 once it has scrolled away. Every
+   row that sticks to the top of a panel sticks below it. */
+.hive {
+  --hdr: 72px;
+  /* Sticky offsets count from inside the panel's 72px top padding, so a row
+     that sticks under the header sticks at 0, and at -72px once it is away. */
+  --stick: calc(var(--hdr) - 72px);
+}
+
+.hive.hdr-away {
+  --hdr: 0px;
+}
+
+/* The stage fills the window; panels scroll under the header, which covers
+   their top 72px until it scrolls away. */
+.stage {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+.panel {
+  position: absolute;
+  inset: 0;
+  padding-top: 72px;
+  /* A gutter on both sides, so the content centres on the window as the
+     header does, scrollbar or not. */
+  scrollbar-gutter: stable both-edges;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: var(--bg);
+  transform-origin: 50% 30%;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 32px 48px 80px;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.wrap.narrow {
+  max-width: 960px;
+}
+
+.wrap.fill {
+  min-height: 100%;
+  padding-bottom: 0;
+}
+
+@media (max-width: 700px) {
+  .wrap {
+    padding: 20px 18px 64px;
+  }
+
+  .hdr {
+    padding: 0 18px;
+  }
+}
+
+/* ─── type ─────────────────────────────────────────────────────── */
+
+.h1 {
+  font-size: 48px;
+  line-height: 1.05;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.h1.mono {
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  font-size: 40px;
+  word-break: break-all;
+}
+
+.h2 {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.faint {
+  color: var(--faint);
+}
+
+.sub {
+  font-size: 16px;
+  color: var(--muted);
+}
+
+.cap {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.small {
+  font-size: 13px;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ─── layout helpers ───────────────────────────────────────────── */
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.row.nowrap {
+  flex-wrap: nowrap;
+}
+
+.between {
+  justify-content: space-between;
+}
+
+.end {
+  justify-content: flex-end;
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* A big number beside a title (a chat's total cost). */
+.figure {
+  font-size: 36px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.grow {
+  flex: 1;
+}
+
+/* ─── buttons ──────────────────────────────────────────────────── */
+
+.btn {
+  --r: 24px;
+  height: 48px;
+  padding: 0 22px;
+  border-radius: 24px;
+  border: 1px solid var(--line2);
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  color: var(--ink);
+  flex: none;
+}
+
+.btn:hover {
+  background: var(--raise);
+}
+
+.btn.p {
+  background: var(--p);
+  color: var(--onp);
+  border-color: transparent;
+  font-weight: 600;
+  padding: 0 28px;
+}
+
+.btn.p:hover {
+  background: #fff;
+}
+
+.btn.t {
+  border-color: transparent;
+  padding: 0 10px;
+  color: var(--muted);
+}
+
+.btn.t:hover {
+  color: var(--ink);
+}
+
+.btn.sm {
+  --r: 20px;
+  height: 40px;
+  border-radius: 20px;
+  font-size: 14px;
+  padding: 0 16px;
+}
+
+.btn.p.sm {
+  padding: 0 20px;
+}
+
+.btn.danger {
+  color: var(--bad);
+}
+
+.btn:disabled,
+.send:disabled,
+.mini:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.btn.p:disabled:hover {
+  background: var(--p);
+}
+
+.chip {
+  --r: 18px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: var(--raise);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--muted);
+  text-decoration: none;
+  cursor: default;
+  white-space: nowrap;
+  flex: none;
+}
+
+button.chip,
+a.chip,
+label.chip {
+  cursor: pointer;
+}
+
+button.chip:hover {
+  background: var(--raise2);
+}
+
+.chip b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.chip.sm {
+  --r: 15px;
+  height: 30px;
+  font-size: 13px;
+  padding: 0 12px;
+}
+
+.chip[aria-pressed="true"] {
+  background: var(--raise2);
+  color: var(--ink);
+  border-color: var(--line2);
+}
+
+/* A click on a <label> only FOCUSES its <select>; the menu opens only on the
+   select itself. So the select covers the whole pill: negative margins pull
+   it over the pill's padding, the gap and the chevron, and the same amount of
+   padding keeps its text where it was. The chevron lets clicks through. */
+.chip select {
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  outline: none;
+  align-self: stretch;
+  /* left: the 14px padding; right: gap 8 + chevron 14 + padding 14. */
+  margin: 0 -36px 0 -14px;
+  padding: 0 58px 0 14px;
+}
+
+.chip.sm select {
+  margin: 0 -34px 0 -12px;
+  padding: 0 56px 0 12px;
+}
+
+.chip select ~ svg,
+.mini select ~ svg {
+  pointer-events: none;
+}
+
+.chip select option {
+  background: var(--pop);
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  flex: none;
+}
+
+.dot.idle {
+  border: 1.5px solid var(--muted);
+}
+
+.dot.ok {
+  background: var(--ok);
+}
+
+.dot.live {
+  background: var(--ok);
+  box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.5);
+  animation: live 1.6s infinite;
+}
+
+.dot.warn {
+  background: var(--warn);
+}
+
+.dot.bad {
+  background: var(--bad);
+}
+
+@keyframes live {
+  70% {
+    box-shadow: 0 0 0 6px rgba(74, 222, 128, 0);
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 rgba(74, 222, 128, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot.live {
+    animation: none;
+  }
+}
+
+/* ─── segmented ───────────────────────────────────────────────── */
+
+.seg {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--raise);
+  border: 1px solid var(--line);
+  flex: none;
+}
+
+.seg button {
+  --r: 999px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.seg button[aria-selected="true"] {
+  background: var(--raise2);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.seg button .n {
+  margin-left: 6px;
+  color: var(--faint);
+  font-weight: 500;
+}
+
+.seg.sm button {
+  height: 32px;
+  font-size: 13px;
+  padding: 0 13px;
+}
+
+.popover {
+  position: absolute;
+  right: 0;
+  top: 54px;
+  z-index: 10;
+  width: 280px;
+  padding: 8px;
+  border-radius: 22px;
+  background: var(--pop);
+  border: 1px solid var(--line2);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.popover.up {
+  top: auto;
+  bottom: 48px;
+  left: 0;
+  right: auto;
+}
+
+.popover button {
+  --r: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  color: var(--ink);
+  width: 100%;
+}
+
+.popover button:hover {
+  background: var(--raise2);
+}
+
+.popover .mi {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--raise2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.popover .tt {
+  font-size: 14px;
+  font-weight: 600;
+  display: block;
+}
+
+.popover .dd {
+  font-size: 12px;
+  color: var(--muted);
+  display: block;
+}
+
+/* A popover under a chip on the left of a row (the header's subchat menu). */
+.popover.left {
+  left: 0;
+  right: auto;
+  top: 38px;
+}
+
+.popover.wide {
+  width: 380px;
+}
+
+/* A long list scrolls inside the popover. */
+.popover .pop-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: min(60vh, 480px);
+  overflow-y: auto;
+}
+
+.popover .sub-state {
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.popover .sub-state.running {
+  color: var(--ok);
+}
+
+.popover .sub-state.failed {
+  color: var(--bad);
+}
+
+.popover button.pop-more {
+  justify-content: center;
+  margin-top: 4px;
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 14px 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.popover button.pop-more:disabled {
+  cursor: default;
+}
+
+.popover .pfield {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px 8px;
+}
+
+.popover .pfield input {
+  height: 40px;
+  border-radius: 12px;
+  border: 1px solid var(--line2);
+  background: var(--raise);
+  padding: 0 12px;
+  outline: none;
+  font-size: 14px;
+}
+
+.popover .pfield input:focus {
+  border-color: var(--line2);
+  background: var(--raise2);
+}
+
+.popover hr {
+  border: 0;
+  height: 1px;
+  background: var(--line);
+  margin: 4px 8px;
+}
+
+/* ─── lists ────────────────────────────────────────────────────── */
+
+.list {
+  border-radius: 24px;
+  border: 1px solid var(--line);
+  background: var(--raise);
+}
+
+.list > .thead {
+  position: sticky;
+  top: calc(var(--stick, 0px) + var(--pinh, 0px));
+  transition: top 0.25s var(--ease);
+  z-index: 3;
+  background: #16181c;
+  border-radius: 24px 24px 0 0;
+}
+
+.list > :last-child {
+  border-radius: 0 0 24px 24px;
+}
+
+.list > :only-child {
+  border-radius: 24px;
+}
+
+.lrow {
+  --r: 0px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 22px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: transparent;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.lrow:first-child,
+.thead + .lrow {
+  border-top: 0;
+}
+
+.lrow:hover {
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.lrow.static {
+  cursor: default;
+}
+
+.lrow.static:hover {
+  background: transparent;
+}
+
+.lrow .t {
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.lrow .d {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.grid {
+  display: grid;
+  align-items: center;
+  gap: 16px;
+}
+
+.thead {
+  padding: 12px 22px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--faint);
+  border-bottom: 1px solid var(--line);
+}
+
+.empty {
+  padding: 40px 22px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.empty.dashed {
+  border-radius: 24px;
+  border: 1px dashed var(--line2);
+}
+
+.more-row {
+  padding: 14px 22px;
+  display: flex;
+  justify-content: center;
+  border-top: 1px solid var(--line);
+}
+
+.ellip {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Two lines, then an ellipsis. */
+.ellip2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.field {
+  --r: 30px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 60px;
+  padding: 0 22px;
+  border-radius: 30px;
+  background: var(--raise);
+  border: 1px solid var(--line2);
+  flex: none;
+}
+
+.field input {
+  flex: 1;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  font-size: 17px;
+  outline: none;
+}
+
+.field input::placeholder,
+textarea::placeholder,
+.fr input::placeholder,
+.fr textarea::placeholder {
+  color: var(--faint);
+}
+
+kbd {
+  height: 26px;
+  min-width: 26px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: 500 12px var(--mono);
+  color: var(--muted);
+}
+
+.skelrow {
+  display: grid;
+  align-items: center;
+  gap: 16px;
+  padding: 22px;
+  border-top: 1px solid var(--line);
+}
+
+.skelrow span {
+  height: 9px;
+  border-radius: 5px;
+  background: var(--raise2);
+}
+
+/* ─── settings & forms ─────────────────────────────────────────── */
+
+.box {
+  border-radius: 24px;
+  background: var(--raise);
+  border: 1px solid var(--line);
+}
+
+.box.pad {
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.tier {
+  border-top: 1px solid var(--line);
+}
+
+.tier.open {
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.tier-h {
+  --r: 0px;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr) 220px 24px;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 24px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  color: var(--ink);
+}
+
+.tier-h.head {
+  cursor: default;
+  padding: 12px 24px;
+}
+
+.tier-h .tn {
+  font-size: 15px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tier-h .tm {
+  font: 13px var(--mono);
+  color: var(--muted);
+}
+
+.tier-h .tp {
+  font: 12px var(--mono);
+  color: var(--muted);
+  text-align: right;
+}
+
+.tier-h svg {
+  transition: transform 0.2s var(--ease);
+}
+
+.tier.open .tier-h svg {
+  transform: rotate(180deg);
+}
+
+.tier.open > .tier-h {
+  position: sticky;
+  top: calc(var(--stick, 0px) + var(--pinh, 0px));
+  transition: top 0.25s var(--ease);
+  z-index: 4;
+  background: #15181c;
+}
+
+.tier:last-child {
+  border-radius: 0 0 24px 24px;
+}
+
+.tier-b {
+  padding: 20px 0 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  border-top: 1px solid var(--line);
+  margin: 0 24px;
+}
+
+.tag {
+  padding: 2px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.group {
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.fr {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 50px;
+  padding: 0 18px;
+  cursor: text;
+}
+
+.fr:first-child {
+  border-radius: 16px 16px 0 0;
+}
+
+.fr:last-child {
+  border-radius: 0 0 16px 16px;
+}
+
+.fr:only-child {
+  border-radius: 16px;
+}
+
+.fr + .fr::before {
+  content: "";
+  position: absolute;
+  left: 18px;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: var(--line);
+}
+
+.fr .l {
+  font-size: 15px;
+  flex: none;
+}
+
+.fr input,
+.fr select {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font: 14px var(--mono);
+  color: var(--muted);
+  text-align: right;
+  outline: none;
+  padding: 0;
+}
+
+.fr select {
+  text-align-last: right;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+
+.fr select option {
+  background: var(--pop);
+}
+
+.fr input:focus,
+.fr select:focus {
+  color: var(--ink);
+}
+
+.fr.pick {
+  cursor: pointer;
+}
+
+/* The select covers the whole row, so a click on the row's label or padding
+   opens it too. Its value stays on the right; the label shows through it. */
+.fr.pick select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: 0 18px;
+}
+
+.fr.pick .l {
+  pointer-events: none;
+}
+
+.fr.area {
+  flex-direction: column;
+  align-items: stretch;
+  padding: 14px 18px;
+  gap: 8px;
+}
+
+.fr.area textarea {
+  border: 0;
+  background: transparent;
+  outline: none;
+  resize: vertical;
+  font: 14px / 1.6 var(--mono);
+  color: var(--ink);
+  min-height: 96px;
+  padding: 0;
+}
+
+.fr.kv input {
+  text-align: left;
+}
+
+.fr.kv input.k {
+  flex: 0 1 220px;
+  color: var(--ink);
+}
+
+.fr.kv input.v {
+  text-align: right;
+}
+
+.saved {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--ok);
+  opacity: 0;
+  transition: opacity 0.2s;
+  flex: none;
+}
+
+.saved.on {
+  opacity: 1;
+}
+
+.foot {
+  margin: 8px 18px 0;
+  font-size: 13px;
+  color: var(--faint);
+}
+
+.gcap {
+  margin: 0 0 8px 18px;
+}
+
+.confirm {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(242, 163, 163, 0.08);
+}
+
+.secret {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--well);
+  border: 1px solid var(--line);
+  font: 13px var(--mono);
+  word-break: break-all;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  padding: 12px 18px;
+  border-radius: 16px;
+  background: var(--pop);
+  border: 1px solid var(--line2);
+  font-size: 14px;
+  z-index: 40;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+
+.toast.bad {
+  border-color: rgba(242, 163, 163, 0.4);
+}
+
+/* ─── sticky panel heads ───────────────────────────────────────── */
+
+.pin {
+  position: sticky;
+  top: var(--stick, 0px);
+  z-index: 6;
+  background: var(--bg);
+  margin: -32px -48px 0;
+  padding: 24px 48px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pin::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 40px;
+  background: linear-gradient(var(--bg), rgba(13, 15, 18, 0));
+  pointer-events: none;
+  /* No opacity transition: Chrome gives an animating overlay its own layer and,
+     when the animation ends at the top of the page, leaves the content that was
+     under it painted there (a band of text from further down). It switches. */
+  opacity: 0;
+}
+
+.stuck .pin::before {
+  opacity: 1;
+}
+
+/* A backing as tall as the main header, behind it, above the head. The header
+   slides on the compositor while the head's "top" follows on the main thread,
+   so for a few frames of a scroll the head can trail below the header. The
+   strip between them then shows this backing, never the content under it.
+   Hidden off screen while the header is away, and behind the header (z 20)
+   while it shows. */
+.pin::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 72px;
+  background: var(--bg);
+  pointer-events: none;
+}
+
+.pin .h1 {
+  transition: font-size 0.2s var(--ease);
+}
+
+.stuck .pin .h1 {
+  font-size: 30px !important;
+}
+
+.pin.lg {
+  gap: 20px;
+}
+
+@media (max-width: 700px) {
+  .pin {
+    margin: -20px -18px 0;
+    padding: 16px 18px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pin .h1 {
+    transition: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .big {
+    font-size: 44px;
+  }
+
+  .h1 {
+    font-size: 36px;
+  }
+
+  .tier-h {
+    grid-template-columns: 90px minmax(0, 1fr) 20px;
+  }
+
+  .tier-h .tp {
+    display: none;
+  }
+
+  .stagebox {
+    height: 420px;
+  }
+
+  .hide-sm {
+    display: none !important;
+  }
+}
