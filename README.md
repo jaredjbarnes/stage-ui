@@ -11,7 +11,7 @@ It has three rules:
 ## Parts
 
 - `StackPresenter<R>`: the root of an app. It owns the panel stack, the history, the toast and the place of the header.
-- `NavPresenter<R>`: it keeps the stack in step with the browser history.
+- `NavPresenter<R>`: it keeps the stack in step with the browser history. `openAt(route)` shows a route over its parents in one history entry.
 - `RouteCodecPort<R>`: the app gives it. It names the places of the app: `home`, `toAddress`, `fromAddress` and `parent`.
 - `PanelStack`: the stage. It draws the panels and plays the push, pop and swap motions.
 - Controls: `Icon`, `Segmented`, `PopoverMenu`, `MoreMenu`, `SearchField` and `SkeletonRows`.
@@ -38,3 +38,7 @@ const stack = new StackPresenter({
 ```
 
 The package ships its TypeScript and CSS source. The app compiles it with its own Vite build.
+
+## Changes
+
+- 0.1.1: `NavPresenter.openAt` and `StackPresenter.handleOpenAt` show a route over its parents in one history entry. A panel that is not on top can no longer open, replace or close a panel.

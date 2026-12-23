@@ -69,6 +69,22 @@ export class NavPresenter<R> {
     this._commit([...stack, route], "push");
   }
 
+  // Show a route over its own parents (`RouteCodecPort.parent`), in one new
+  // history entry: a link from one place of the app to a deep place of another.
+  // The entry counts as pushed (so Back is the browser's back) only when the
+  // old stack is exactly the parents of the route. Nothing happens when the
+  // route is already on top.
+  openAt(route: R): void {
+    const stack = this._state.get().stack;
+
+    if (this._address(route) === this._address(this._top(stack))) return;
+
+    const next = stackFor(this._codec, route);
+    const pushed = sameKeys(this._keys(stack), this._keys(next.slice(0, -1)));
+
+    this._commit(next, motionBetween(this._keys(stack), this._keys(next)), false, pushed);
+  }
+
   // Back one level. When this entry was pushed by the open of a panel, that is
   // the browser's own back, so the history and the stack never disagree. On a
   // deep link or a typed address the entry behind shows something else, so the
@@ -110,7 +126,7 @@ export class NavPresenter<R> {
     this._commit([...stack.slice(0, -1), route], "replace", true);
   }
 
-  private _commit(stack: R[], motion: NavMotion, replace = false): void {
+  private _commit(stack: R[], motion: NavMotion, replace = false, pushed = true): void {
     const depth = this._depth();
     const hash = this._address(this._top(stack));
 
@@ -120,7 +136,7 @@ export class NavPresenter<R> {
         hash
       );
     } else {
-      this._history.push(this._entry(stack, depth + 1, true), hash);
+      this._history.push(this._entry(stack, depth + 1, pushed), hash);
       this._setReach(depth + 1);
     }
 

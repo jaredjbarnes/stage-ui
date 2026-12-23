@@ -63,4 +63,38 @@ describe("NavPresenter", () => {
     expect(nav.stateBroadcast.get().motion).toBe("replace");
     expect(history.length).toBe(1);
   });
+
+  it("UI-NAV-03: openAt shows a route over its parents in one history entry", () => {
+    const { nav, history } = make("#/");
+    const stacks: string[][] = [addresses(nav)];
+
+    nav.openAt({ kind: "item", id: "7" });
+    stacks.push(addresses(nav));
+
+    const entries = history.length;
+
+    nav.back();
+    stacks.push(addresses(nav));
+
+    expect(stacks).toEqual([["#/"], ["#/", "#/list", "#/item/7"], ["#/", "#/list"]]);
+    expect(entries).toBe(2);
+  });
+
+  it("openAt over the parents of the route is a push, so Back is the browser's back", () => {
+    const { nav, history } = make("#/list");
+
+    nav.openAt({ kind: "item", id: "7" });
+    nav.back();
+
+    expect(addresses(nav)).toEqual(["#/", "#/list"]);
+    expect(history.currentHash()).toBe("#/list");
+  });
+
+  it("openAt does nothing when the route is on top", () => {
+    const { nav, history } = make("#/item/7");
+
+    nav.openAt({ kind: "item", id: "7" });
+
+    expect(history.length).toBe(1);
+  });
 });

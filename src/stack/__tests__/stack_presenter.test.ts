@@ -135,4 +135,27 @@ describe("StackPresenter", () => {
 
     expect(stack.homeAtStartBroadcast.get()).toBe(false);
   });
+
+  it("UI-STACK-02: a panel that is not on top cannot move the stack", () => {
+    const { stack } = make("#/item/7");
+    const list = stack.entriesBroadcast.get().find((e) => e.slot.endsWith("#/list"))
+      ?.presenter as RecordedPanel;
+    const seen: string[] = [];
+    const sub = stack.transitionBroadcast.subscribe((t) => {
+      if (t != null) seen.push(t.motion);
+    });
+
+    list.options.onOpen?.({ kind: "item", id: "8" });
+    list.options.onReplace?.({ kind: "item", id: "9" });
+    list.options.onBack?.();
+    sub.unsubscribe();
+
+    expect(stack.nav.stateBroadcast.get().stack.map((r) => DEMO_ROUTES.toAddress(r))).toEqual([
+      "#/",
+      "#/list",
+      "#/item/7",
+    ]);
+    expect(seen).toEqual([]);
+  });
 });
+

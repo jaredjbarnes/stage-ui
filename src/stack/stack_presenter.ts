@@ -150,6 +150,11 @@ export class StackPresenter<R> {
     this._nav.go(route);
   }
 
+  // Show a route over its own parents, in one history entry.
+  handleOpenAt(route: R): void {
+    this._nav.openAt(route);
+  }
+
   // The exit motion of a panel has ended: drop it and dispose its presenter.
   handleExitDone(key: string): void {
     const gone = this._entries.get().find((e) => e.key === key && e.leaving);
@@ -181,20 +186,37 @@ export class StackPresenter<R> {
   }
 
   private _newEntry(route: R, index: number): PanelEntry<R> {
+    const key = `${++this._entrySeq}`;
+
     return {
-      key: `${++this._entrySeq}`,
+      key,
       slot: this._slot(route, index),
       route,
-      presenter: this._make(route),
+      presenter: this._make(route, key),
       leaving: false,
     };
   }
 
-  private _make(route: R): PanelPresenter {
+  // A panel moves the stack only while it is on top. A panel below it (or one
+  // that is leaving) can finish slow work late, such as a save; its open, its
+  // replace and its back then do nothing, so it cannot close a different panel.
+  private _make(route: R, key: string): PanelPresenter {
+    const onTop = (): boolean => {
+      const live = this._entries.get().filter((e) => !e.leaving);
+
+      return live[live.length - 1]?.key === key;
+    };
+
     return this._createPanel(route, {
-      onOpen: (r) => this._nav.go(r),
-      onReplace: (r) => this._nav.replaceTop(r),
-      onBack: () => this._nav.back(),
+      onOpen: (r) => {
+        if (onTop()) this._nav.go(r);
+      },
+      onReplace: (r) => {
+        if (onTop()) this._nav.replaceTop(r);
+      },
+      onBack: () => {
+        if (onTop()) this._nav.back();
+      },
       onToast: (text, bad) => this._toast.show(text, bad),
     });
   }
