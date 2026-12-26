@@ -38,7 +38,14 @@ export type IconName =
   | "refresh"
   | "logout"
   | "skill"
-  | "tool";
+  | "tool"
+  | "bold"
+  | "italic"
+  | "code"
+  | "link"
+  | "list"
+  | "list-ordered"
+  | "quote";
 
 const PATHS: Record<IconName, ReactNode> = {
   back: <path d="M15 5l-7 7 7 7" />,
@@ -190,6 +197,36 @@ const PATHS: Record<IconName, ReactNode> = {
     <>
       <path d="M12 3.5l7.5 4.25v8.5L12 20.5l-7.5-4.25v-8.5z" />
       <path d="M12 12l7.5-4.25M12 12v8.5M12 12L4.5 7.75" />
+    </>
+  ),
+  // Text format icons, for a rich text composer (0.1.3).
+  bold: <path d="M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z" />,
+  italic: <path d="M14 5h-4M14 19h-4M14.5 5l-5 14" />,
+  code: <path d="M9 7l-5 5 5 5M15 7l5 5-5 5" />,
+  link: (
+    <>
+      <path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1" />
+      <path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1" />
+    </>
+  ),
+  list: (
+    <>
+      <path d="M9 6h11M9 12h11M9 18h11" />
+      <circle cx="4.5" cy="6" r="1" fill="currentColor" />
+      <circle cx="4.5" cy="12" r="1" fill="currentColor" />
+      <circle cx="4.5" cy="18" r="1" fill="currentColor" />
+    </>
+  ),
+  "list-ordered": (
+    <>
+      <path d="M10 6h10M10 12h10M10 18h10" />
+      <path d="M4 5l1.5-1v5M3.8 13.2a1.4 1.4 0 0 1 2.5.9c0 .9-2.5 2.4-2.5 2.4h2.6" />
+    </>
+  ),
+  quote: (
+    <>
+      <path d="M5 5v14" />
+      <path d="M9 8h10M9 12h10M9 16h6" />
     </>
   ),
   tool: (
