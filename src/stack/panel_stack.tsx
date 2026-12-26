@@ -198,6 +198,7 @@ export function PanelStack<R>({
           onSaveScroll={(top) => stack.saveScroll(e.key, top)}
           onScroll={(top) => stack.handlePanelScroll(top)}
           onScrollIntent={() => stack.handleScrollIntent()}
+          onLayoutShift={() => stack.handleLayoutShift()}
           onEl={(el) => {
             if (el != null) els.current.set(e.key, el);
             else els.current.delete(e.key);
@@ -220,6 +221,7 @@ function PanelShell({
   onSaveScroll,
   onScroll: onTopScroll,
   onScrollIntent: onTopScrollIntent,
+  onLayoutShift: onTopLayoutShift,
   onEl,
   children,
 }: {
@@ -232,6 +234,8 @@ function PanelShell({
   onScroll: (top: number) => void;
   // The reader started to scroll it while on top.
   onScrollIntent: () => void;
+  // The page moves the scroll of this panel itself, while on top.
+  onLayoutShift: () => void;
   onEl: (el: HTMLElement | null) => void;
   children: ReactNode;
 }) {
@@ -242,6 +246,14 @@ function PanelShell({
 
   topScroll.current = isTop ? onTopScroll : null;
   topIntent.current = isTop ? onTopScrollIntent : null;
+
+  // Only the panel on top holds the header; a covered panel's call does
+  // nothing. The callback is stable and reads the place at the call, so a
+  // child that keeps it gets the right answer after the stack changes.
+  const topShift = useRef<(() => void) | null>(null);
+
+  topShift.current = isTop ? onTopLayoutShift : null;
+  const onLayoutShift = useCallback(() => topShift.current?.(), []);
   const gone = useRef(leaving);
 
   save.current = onSaveScroll;
@@ -338,10 +350,7 @@ function PanelShell({
         value={{
           isTop,
           scrollEl: el,
-          // Contract stub (0.1.2): the build gives the hold to the top panel.
-          onLayoutShift: () => {
-            throw new Error("not implemented");
-          },
+          onLayoutShift,
         }}
       >{children}</PanelContext.Provider>
     </section>
