@@ -334,7 +334,16 @@ function PanelShell({
       aria-hidden={isTop ? undefined : true}
       style={leaving ? { pointerEvents: "none" } : undefined}
     >
-      <PanelContext.Provider value={{ isTop, scrollEl: el }}>{children}</PanelContext.Provider>
+      <PanelContext.Provider
+        value={{
+          isTop,
+          scrollEl: el,
+          // Contract stub (0.1.2): the build gives the hold to the top panel.
+          onLayoutShift: () => {
+            throw new Error("not implemented");
+          },
+        }}
+      >{children}</PanelContext.Provider>
     </section>
   );
 }
