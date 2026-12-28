@@ -4,6 +4,19 @@
 // CSS: import "@j13b/stage-ui/tokens.css", then "@j13b/stage-ui/base.css",
 // then the CSS of the app.
 
+export { rawControlsOf, type AllowedRawControl, type RawControlHit, type RawControlRule } from "./audit/raw_controls_of";
+export { Button, type ButtonKind, type ButtonProps, type ButtonSize } from "./controls/button";
+export { Chip } from "./controls/chip";
+export { FieldRow, type FieldRowProps } from "./controls/field_row";
+export { FormGroup } from "./controls/form_group";
+export { List, ListRow } from "./controls/list_row";
+export { type SelectOption, SelectRow } from "./controls/select_row";
+export { TEXT_AREA_MAX_ROWS, TEXT_AREA_MIN_ROWS, TextArea, type TextAreaProps } from "./controls/text_area";
+export { TextField } from "./controls/text_field";
+export { TextInput, type TextInputKind, type TextInputProps } from "./controls/text_input";
+export { ExternalLink, TextLink } from "./controls/text_link";
+export { Tick } from "./controls/tick";
+export { ValueRow } from "./controls/value_row";
 export { DisclosurePresenter } from "./controls/disclosure_presenter";
 export { Icon, type IconName } from "./controls/icon";
 export type { MenuTrigger } from "./controls/menu_trigger";

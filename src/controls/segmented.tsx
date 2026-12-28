@@ -5,6 +5,9 @@ export interface SegOption<K extends string> {
   count?: number;
 }
 
+// (design system 0.2.0) CHANGE: each segment has `ring-in` (the ring inside the segment). Arrow keys
+// move the selection (roving tabindex: only the selected segment is in the Tab order). Use it for 2
+// to 4 named views; a choice of more is a SelectRow.
 // A pill track of mutually exclusive choices; the selected segment is filled.
 export function Segmented<K extends string>({
   options,

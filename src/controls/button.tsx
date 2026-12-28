@@ -1,0 +1,37 @@
+import type { ReactNode } from "react";
+import type { IconName } from "./icon";
+
+// (design system 0.2.0) The one button. Each press control of an app is a Button, a Chip, a
+// Segmented item, a ListRow, a Tick or a TextLink. An app never writes <button>.
+//   primary    the main action of a view or a form: one for each form, at its end or in the header.
+//   secondary  an action beside the primary (border, no fill). The default.
+//   ghost      a quiet action: Cancel, Back, a tool in a bar (no border).
+//   danger     an action that removes or stops: Retire, Delete, Stop all (red text; never filled).
+// Sizes: md 48 px (forms, dialogs), sm 40 px (headers, rows, bars). Radius: a pill (half the height).
+// Icon only: `icon` with `iconOnly`; `label` is then the aria-label and the tooltip. 36 px square
+// at sm, 44 px at md.
+// States: rest, hover (raise), focus (the ring INSIDE the button, see tokens.css "focus ring"),
+// pressed (raise2), busy (the label stays, a spinner replaces the icon, clicks do nothing,
+// aria-busy), disabled (opacity 0.4, no hover, not in the Tab order).
+// Markup: <button type={type} class="btn {kind} {size} ring-in">. type defaults to "button", so a
+// button in a form never submits by chance.
+export type ButtonKind = "primary" | "secondary" | "ghost" | "danger";
+export type ButtonSize = "md" | "sm";
+
+export interface ButtonProps {
+  label: string;
+  kind?: ButtonKind;
+  size?: ButtonSize;
+  icon?: IconName;
+  iconOnly?: boolean;
+  busy?: boolean;
+  disabled?: boolean;
+  type?: "button" | "submit";
+  onClick?: () => void;
+  // Extra content after the label (a count). Not for layout.
+  trailing?: ReactNode;
+}
+
+export function Button(_props: ButtonProps): JSX.Element {
+  throw new Error("not implemented");
+}
