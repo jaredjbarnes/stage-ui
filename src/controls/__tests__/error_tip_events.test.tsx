@@ -60,7 +60,8 @@ describe("The error of a field (DS-G answer)", () => {
     expect(document.activeElement).toBe(circle);
   });
 
-  it("DS-FORM-15: Tab goes info, error, then the control", () => {
+  // (DS-G3) DS-FORM-15 is retired: DS-FORM-18 replaces it.
+  it("DS-FORM-18: Tab goes error, info, then the control", () => {
     const container = mount(nameRow("Write a name.", "The name of the agent."));
     const row = one(container, ".fr");
     const focusable = [
@@ -74,7 +75,7 @@ describe("The error of a field (DS-G answer)", () => {
           : element.tagName.toLowerCase()
     );
 
-    expect(names).toEqual(["finfo", "ferr", "input"]);
+    expect(names).toEqual(["ferr", "finfo", "input"]);
   });
 
   it("DS-FORM-16: a new error does not open by itself", () => {

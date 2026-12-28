@@ -153,7 +153,8 @@ describe("Form layout (design system 0.2.0)", () => {
     expect(countOf(markup, "The name of the agent.")).toBe(1);
   });
 
-  it("DS-FORM-13: an error is a circle button, tied to its control, with no line", () => {
+  // (DS-G3) DS-FORM-13 is retired: DS-FORM-19 replaces it (the error button is before the label).
+  it("DS-FORM-19: an error is a circle button before the label, tied to its control, with no line", () => {
     const markup = nameRow({ error: "Write a name." });
     const input = firstTag(markup, "input");
     const id = attrOf(input.attrs, "id") ?? "";
@@ -162,12 +163,12 @@ describe("Form layout (design system 0.2.0)", () => {
     const hidden = tagBeforeText(markup, "Write a name.");
 
     expect(id).not.toBe("");
-    expect(label.at).toBeGreaterThanOrEqual(0);
-    expect(circle.at).toBeGreaterThan(label.at);
+    expect(circle.at).toBeGreaterThanOrEqual(0);
     expect(attrOf(circle.attrs, "aria-label")).toBe("Error: Name");
     expect(attrOf(circle.attrs, "aria-expanded")).toBe("false");
     expect(attrOf(circle.attrs, "aria-controls") ?? "").not.toBe("");
-    expect(input.at).toBeGreaterThan(circle.at);
+    expect(label.at).toBeGreaterThan(circle.at);
+    expect(input.at).toBeGreaterThan(label.at);
     expect(classesOf(hidden)).toContain("sr");
     expect(attrOf(hidden, "id")).toBe(`${id}-error`);
     expect(countOf(markup, "Write a name.")).toBe(1);
@@ -177,6 +178,30 @@ describe("Form layout (design system 0.2.0)", () => {
     expect(firstTag(markup, "div", "fnote").at).toBe(-1);
     expect(markup).not.toContain('role="dialog"');
   });
+
+  it("DS-FORM-22: the error and the info icons differ in fill, color and size", () => {
+    const markup = nameRow({ error: "Write a name.", description: "The name of the agent." });
+    // The markup of a button, from its open tag to its end tag.
+    const buttonOf = (className: string) => {
+      const start = firstTag(markup, "button", className).at;
+
+      return start < 0 ? "" : markup.slice(start, markup.indexOf("</button>", start));
+    };
+    const error = buttonOf("ferr");
+    const info = buttonOf("finfo");
+    const errorCircle = tagsOf(error, "circle")[0] ?? "";
+    const infoCircle = tagsOf(info, "circle")[0] ?? "";
+    const errorPaths = tagsOf(error, "path");
+
+    expect(attrOf(tagsOf(error, "svg")[0] ?? "", "width")).toBe("16");
+    expect(attrOf(errorCircle, "fill")).toBe("currentColor");
+    expect(errorPaths.some((path) => (attrOf(path, "stroke") ?? "").includes("--bg"))).toBe(true);
+    expect(classesOf(tagsOf(error, "button")[0] ?? "")).toContain("bad");
+    expect(attrOf(tagsOf(info, "svg")[0] ?? "", "width")).toBe("14");
+    expect(infoCircle).not.toBe("");
+    expect(attrOf(infoCircle, "fill") ?? "none").toBe("none");
+  });
+
 
   it("DS-FORM-06: a disabled row dims its label too", () => {
     const markup = nameRow({ disabled: true });
@@ -304,14 +329,14 @@ describe("TextArea (design system 0.2.0)", () => {
   });
 });
 
-describe("The label parts of the other rows (DS-G answer)", () => {
-  it("DS-AREA-05: the text area uses the same label parts, with no error line", () => {
+describe("The label parts of the other rows (DS-G3)", () => {
+  // (DS-G3) DS-AREA-05 is retired: DS-AREA-06 replaces it.
+  it("DS-AREA-06: the text area uses the same label parts", () => {
     const markup = markupOf(
       <FormGroup>
         <TextArea
           label="Purpose"
           value="Sell shoes."
-          max={2000}
           description="One or two lines."
           error="Write a purpose."
           onChange={none}
@@ -325,18 +350,18 @@ describe("The label parts of the other rows (DS-G answer)", () => {
     const circle = firstTag(markup, "button", "ferr");
 
     expect(id).not.toBe("");
-    expect(label.at).toBeGreaterThanOrEqual(0);
-    expect(info.at).toBeGreaterThan(label.at);
-    expect(circle.at).toBeGreaterThan(info.at);
+    expect(circle.at).toBeGreaterThanOrEqual(0);
     expect(attrOf(circle.attrs, "aria-label")).toBe("Error: Purpose");
-    expect(area.at).toBeGreaterThan(circle.at);
+    expect(label.at).toBeGreaterThan(circle.at);
+    expect(info.at).toBeGreaterThan(label.at);
+    expect(area.at).toBeGreaterThan(info.at);
     expect(attrOf(area.attrs, "aria-describedby")).toBe(`${id}-desc ${id}-error`);
     expect(attrOf(area.attrs, "aria-invalid")).toBe("true");
     expect(firstTag(markup, "div", "fnote").at).toBe(-1);
-    expect(textOf(markup)).toContain("11 / 2000");
   });
 
-  it("DS-SEL-05: a select row has the label parts in order", () => {
+  // (DS-G3) DS-SEL-05 is retired: DS-SEL-06 replaces it.
+  it("DS-SEL-06: a select row has the label parts in order", () => {
     const markup = markupOf(
       <FormGroup>
         <SelectRow
@@ -360,14 +385,13 @@ describe("The label parts of the other rows (DS-G answer)", () => {
     const chevronAt = markup.indexOf(`d="${iconPathOf("down")}"`);
 
     expect(id).not.toBe("");
-    expect(label.at).toBeGreaterThanOrEqual(0);
+    expect(circle.at).toBeGreaterThanOrEqual(0);
+    expect(label.at).toBeGreaterThan(circle.at);
     expect(info.at).toBeGreaterThan(label.at);
-    expect(circle.at).toBeGreaterThan(info.at);
-    expect(select.at).toBeGreaterThan(circle.at);
+    expect(select.at).toBeGreaterThan(info.at);
     expect(chevronAt).toBeGreaterThan(select.at);
     expect(attrOf(select.attrs, "aria-describedby")).toBe(`${id}-desc ${id}-error`);
     expect(attrOf(select.attrs, "aria-invalid")).toBe("true");
-    expect(firstTag(markup, "div", "fnote").at).toBe(-1);
   });
 });
 

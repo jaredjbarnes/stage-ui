@@ -53,4 +53,29 @@ describe("Control CSS (DS-G)", () => {
     expect(valueOf(".skelrow", "border-top")).toBeNull();
     expect(valueOf(".skelrow:not(:first-child)", "border-top")).toBe("1px solid var(--line)");
   });
+
+  it("DS-FORM-21: the tip buttons are small, with a larger tap target", () => {
+    const rules = stageCssRules().filter(({ media }) => media == null);
+    // The value of a declaration in the rules with a selector item that matches `item`. Later wins.
+    const ofItem = (item: RegExp, name: string) =>
+      rules
+        .filter(({ selector }) => selector.split(",").some((one) => item.test(one.trim())))
+        .map(({ body }) => declarationOf(body, name))
+        .filter((value): value is string => value != null)
+        .at(-1) ?? null;
+    const tip = /(^|\s)\.ftip$/;
+    const before = /\.ftip::before$/;
+    const rings = stageCssRules()
+      .filter(({ selector }) => selector.includes(".ftip") && selector.includes("::after"))
+      .map(({ body }) => declarationOf(body, "inset"));
+
+    expect(ofItem(tip, "width")).toBe("22px");
+    expect(ofItem(tip, "height")).toBe("22px");
+    expect(ofItem(tip, "padding")).toBe("0");
+    expect(["none", "transparent"]).toContain(ofItem(tip, "background"));
+    expect(ofItem(tip, "--r")).toBe("11px");
+    expect(rings).toContain("0");
+    expect(ofItem(before, "content")).toBe('""');
+    expect(ofItem(before, "inset")).toBe("-11px -5px");
+  });
 });
