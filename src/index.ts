@@ -7,10 +7,11 @@
 export { rawControlsOf, type AllowedRawControl, type RawControlHit, type RawControlRule } from "./audit/raw_controls_of";
 export { Button, type ButtonKind, type ButtonProps, type ButtonSize } from "./controls/button";
 export { Chip } from "./controls/chip";
+export { DATE_PLACEHOLDER, DateInput, type DateInputProps } from "./controls/date_input";
 export { FieldRow, type FieldRowProps } from "./controls/field_row";
 export { FormGroup } from "./controls/form_group";
 export { List, ListRow } from "./controls/list_row";
-export { type SelectOption, SelectRow } from "./controls/select_row";
+export { type SelectOption, SelectRow, type SelectRowProps } from "./controls/select_row";
 export { rowsFor, TEXT_AREA_MAX_ROWS, TEXT_AREA_MIN_ROWS, TextArea, type TextAreaProps } from "./controls/text_area";
 export { TextField } from "./controls/text_field";
 export { TextInput, type TextInputKind, type TextInputProps } from "./controls/text_input";
@@ -25,6 +26,42 @@ export { PopoverMenu } from "./controls/popover_menu";
 export { SearchField, type SearchFieldProps, type SearchFieldSize } from "./controls/search_field";
 export { type SegOption, Segmented } from "./controls/segmented";
 export { SkeletonRows } from "./controls/skeleton_rows";
+// (design system 0.2.0, DS-G) The overlay layer and the day of a date field.
+export { addDays } from "./date/add_days";
+export { addMonths } from "./date/add_months";
+export { compareDays } from "./date/compare_days";
+export {
+  type DateKey,
+  type DateKeyOutcome,
+  type DatePickOutcome,
+  type DatePickerConfig,
+  DatePickerPresenter,
+} from "./date/date_picker_presenter";
+export { formatDay } from "./date/format_day";
+export { formatDayLong } from "./date/format_day_long";
+export { formatMonth } from "./date/format_month";
+export { type DayParts, type IsoDay, type MonthRef, WEEK_START } from "./date/iso_day";
+export { isoDayOf } from "./date/iso_day_of";
+export { monthGridOf } from "./date/month_grid_of";
+export { parseIsoDay } from "./date/parse_iso_day";
+export { OverlayContext, useOverlayStack } from "./overlay/overlay_context";
+export { type OverlayLayer, OverlayStack } from "./overlay/overlay_stack";
+export {
+  type Align,
+  DEFAULT_PLACEMENT,
+  type Placement,
+  type PlacementInput,
+  type PlacementResult,
+  POPOVER_OFFSET,
+  type Rect,
+  type Side,
+  type Size,
+  type TextDirection,
+  VIEWPORT_MARGIN,
+} from "./overlay/placement";
+export { placementOf } from "./overlay/placement_of";
+export { Popover, type PopoverCloseReason, type PopoverFocus, type PopoverProps, type PopoverRole } from "./overlay/popover";
+export { Portal, PORTAL_CLASS, type PortalProps } from "./overlay/portal";
 // (design system 0.2.0) The gallery of the components, for an app page.
 export { DesignGallery, type GalleryRelease } from "./gallery/design_gallery";
 export { BrowserHistory } from "./nav/browser_history";
@@ -51,3 +88,5 @@ export type { Toast } from "./stack/toast";
 export { TOAST_MS, ToastPresenter } from "./stack/toast_presenter";
 export type { CancelSchedule, Schedule } from "./time/schedule";
 export { scheduleTimeout } from "./time/schedule_timeout";
+export { localToday } from "./time/local_today";
+export type { Today } from "./time/today";

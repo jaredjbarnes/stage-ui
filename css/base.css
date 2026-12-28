@@ -1566,3 +1566,28 @@ kbd {
   color: var(--faint);
   font-size: 14px;
 }
+
+/* ─── (design system 0.2.0, DS-G) contract: rules the developer writes ───────────
+ * TextLink   .tlink { padding: 6px 8px; margin: -6px -8px; --r: 10px }
+ *            .tlink.ring-in focus ring at inset 0 (the inner edge 3 px from the text). No height
+ *            or width change in the layout (DS-LINK-01, DS-LINK-02).
+ * Skeleton   .skelrow has no border-top; .skelrow:not(:first-child) { border-top: 1px solid
+ *            var(--line) } (DS-SKEL-01).
+ * SelectRow  .fr.pick > svg { margin-left: auto } (the chevron at the value side);
+ *            .fr.pick select { padding-right: 44px } (DS-SEL-01).
+ * FieldLabel .fr .finfo: 28 x 28 round ghost button, --faint, --ink on hover, its own ring-in;
+ *            in .fr.pick it has position relative and z-index 1, above the select.
+ *            .fr .ferr: 16 px, color var(--bad), flex none. Order: label, finfo, ferr; gap 6 px.
+ *            The row ring does not show while .finfo has the focus (DS-FORM-07).
+ * Disabled   .fr.off { opacity: 0.4 } on the whole row (exists); FieldRow now sets it (DS-FORM-06).
+ * Overlay    .sui-portal { position: fixed; inset: 0; pointer-events: none; z-index: var(--z-pop) }
+ *            .sui-portal > * { pointer-events: auto }
+ *            .pop { position: absolute; top: var(--pop-top); left: var(--pop-left); the --e-pop
+ *            look: background var(--pop), border 1px var(--line2), radius 22px, shadow }
+ *            .pop.tip { max-width: 280px; padding: 12px 14px; font-size: 13px; color: var(--muted) }
+ *            .pop.cal { padding: 12px; width: 300px }; .cal day cells 36 x 36, radius var(--r-sm).
+ *            The old .popover absolute rules (top 54px, .up, .left) go: PopoverMenu uses .pop.
+ * Token      --z-pop: 50 in tokens.css.
+ * DateInput  .fr .dval: the value-side button, as .fr input (14 px mono, --muted, --ink on focus,
+ *            right-aligned, flex 1), the calendar icon after the text.
+ */

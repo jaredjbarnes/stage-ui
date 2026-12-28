@@ -13,7 +13,9 @@ export type GalleryState =
   | "on"
   | "off"
   | "empty"
-  | "long_text";
+  | "long_text"
+  // (DS-G) An overlay drawn open: the InfoTip, the DateInput calendar, the Popover.
+  | "open";
 
 export interface GalleryEntry {
   component: string;
@@ -27,7 +29,8 @@ export const GALLERY_CATALOG: readonly GalleryEntry[] = [
   { component: "TextLink", release: "0.2.0", states: ["rest", "focus"] },
   { component: "ExternalLink", release: "0.2.0", states: ["rest", "focus"] },
   { component: "FormGroup", release: "0.2.0", states: ["rest"] },
-  { component: "FieldRow", release: "0.2.0", states: ["rest", "focus", "error"] },
+  // (DS-G) The row with a description (the info icon), open shows its popover, disabled dims the label.
+  { component: "FieldRow", release: "0.2.0", states: ["rest", "focus", "error", "disabled", "open"] },
   { component: "TextInput", release: "0.2.0", states: ["rest", "focus", "read_only", "disabled"] },
   { component: "TextField", release: "0.2.0", states: ["empty", "rest", "focus", "error", "disabled"] },
   {
@@ -36,6 +39,8 @@ export const GALLERY_CATALOG: readonly GalleryEntry[] = [
     states: ["empty", "rest", "focus", "error", "read_only", "long_text"],
   },
   { component: "SelectRow", release: "0.2.0", states: ["rest", "focus", "error", "disabled"] },
+  // (DS-G) The calendar popover. A fixed Today (2026-12-27) and value, so the gallery never moves.
+  { component: "DateInput", release: "0.2.0", states: ["empty", "rest", "focus", "open", "error", "disabled"] },
   { component: "Tick", release: "0.2.0", states: ["on", "off", "focus", "disabled"] },
   { component: "Chip", release: "0.2.0", states: ["on", "off", "focus", "disabled"] },
   { component: "Segmented", release: "0.2.0", states: ["rest", "focus"] },
@@ -48,5 +53,8 @@ export const GALLERY_CATALOG: readonly GalleryEntry[] = [
   { component: "MoreMenu", release: "0.2.0", states: ["rest"] },
   { component: "PopoverMenu", release: "0.2.0", states: ["rest"] },
   { component: "SkeletonRows", release: "0.2.0", states: ["rest"] },
+  // (DS-G) The overlay layer: a Popover near the bottom edge of its sample box shows the flip.
+  { component: "Popover", release: "0.2.0", states: ["open"] },
+  { component: "Portal", release: "0.2.0", states: ["rest"] },
   { component: "PanelStack", release: "0.2.0", states: ["rest"] },
 ];

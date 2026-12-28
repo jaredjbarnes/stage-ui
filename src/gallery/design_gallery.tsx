@@ -52,4 +52,5 @@ const STATE_WORDS: Readonly<Record<GalleryState, string>> = {
   off: "Off",
   empty: "Empty",
   long_text: "Long text",
+  open: "Open",
 };

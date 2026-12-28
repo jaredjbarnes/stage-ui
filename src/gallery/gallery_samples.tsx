@@ -57,7 +57,7 @@ export const GALLERY_SAMPLES: Readonly<Record<string, GallerySample>> = {
     <FormGroup>
       <FieldRow
         label="Name"
-        help="The name of the agent."
+        description="The name of the agent."
         error={state === "error" ? "Write a name." : null}
       >
         {(id, describedBy) => (
@@ -68,16 +68,15 @@ export const GALLERY_SAMPLES: Readonly<Record<string, GallerySample>> = {
   ),
   TextInput: (state) => (
     <FormGroup>
-      {(["text", "email", "password", "number", "money", "date"] as const).map((kind) => (
-        <FieldRow key={kind} label={kind}>
+      {(["text", "email", "password", "number", "money"] as const).map((kind) => (
+        <FieldRow key={kind} label={kind} disabled={state === "disabled"}>
           {(id, describedBy) => (
             <TextInput
               id={id}
               describedBy={describedBy}
               kind={kind}
-              value={kind === "date" ? "2026-12-27" : kind === "money" ? "12.50" : "ada"}
+              value={kind === "money" ? "12.50" : "ada"}
               readOnly={state === "read_only"}
-              disabled={state === "disabled"}
               revealable={kind === "password"}
               onChange={none}
             />
@@ -109,7 +108,7 @@ export const GALLERY_SAMPLES: Readonly<Record<string, GallerySample>> = {
               : "Sells shoes.\nAnswers the mail."
         }
         max={2000}
-        help="One or two lines."
+        description="One or two lines."
         error={state === "error" ? "Write a purpose." : null}
         readOnly={state === "read_only"}
         onChange={none}

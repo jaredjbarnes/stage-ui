@@ -1,6 +1,3 @@
-import { useId } from "react";
-import { FieldNoteLine, fieldNoteOf } from "./field_note";
-
 // (design system 0.2.0) Multi-line text in a form. It is a row of a FormGroup with the label ABOVE
 // the text (the one stacked field). Rules:
 //   - it grows with its text from `minRows` (default 3) to `maxRows` (default 12), then it scrolls
@@ -10,7 +7,8 @@ import { FieldNoteLine, fieldNoteOf } from "./field_note";
 //   - (DS-AT1) its rows attribute is rowsFor(line count of the value, minRows, maxRows);
 //   - `mono`: 14 px mono for code and Markdown files (AGENTS.md); else 15 px sans for prose
 //     (a purpose);
-//   - help and error as FieldRow; a count "123 / 2000" in --faint at the bottom right when `max`
+//   - (DS-G) the label row is FieldLabel above the text: the label, the InfoTip of `description`
+//     (replaces help) and the error mark; the error line under it, as FieldRow; a count "123 / 2000" in --faint at the bottom right when `max`
 //     is given (the domain refuses, the count only shows);
 //   - focus: the ring INSIDE the row (inset 3 px, radius 12), as FieldRow. The scroll is on the
 //     textarea, never on the row, so the ring is never clipped.
@@ -22,7 +20,7 @@ export interface TextAreaProps {
   maxRows?: number;
   mono?: boolean;
   max?: number;
-  help?: string;
+  description?: string;
   error?: string | null;
   disabled?: boolean;
   readOnly?: boolean;
@@ -38,48 +36,6 @@ export function rowsFor(lineCount: number, minRows: number, maxRows: number): nu
   return Math.min(Math.max(Math.max(lineCount, 1), minRows), maxRows);
 }
 
-export function TextArea({
-  label,
-  value,
-  placeholder,
-  minRows = TEXT_AREA_MIN_ROWS,
-  maxRows = TEXT_AREA_MAX_ROWS,
-  mono = false,
-  max,
-  help,
-  error,
-  disabled,
-  readOnly,
-  onChange,
-}: TextAreaProps): JSX.Element {
-  const id = useId();
-  const note = fieldNoteOf(id, help, error);
-  const invalid = note?.isError ?? false;
-
-  return (
-    <div className={`fr stack ring-in-within${invalid ? " bad" : ""}${disabled ? " off" : ""}`}>
-      <label className="l" htmlFor={id}>
-        {label}
-      </label>
-      <textarea
-        id={id}
-        className={`tarea${mono ? " mono" : ""}`}
-        rows={rowsFor(value.split("\n").length, minRows, maxRows)}
-        value={value}
-        placeholder={placeholder}
-        disabled={disabled}
-        readOnly={readOnly}
-        aria-invalid={invalid ? true : undefined}
-        aria-describedby={note?.id}
-        spellCheck={!mono}
-        onChange={(e) => onChange(e.target.value)}
-      />
-      {max != null ? (
-        <span className="count">
-          {value.length} / {max}
-        </span>
-      ) : null}
-      <FieldNoteLine note={note} />
-    </div>
-  );
+export function TextArea(_props: TextAreaProps): JSX.Element {
+  throw new Error("not implemented");
 }
