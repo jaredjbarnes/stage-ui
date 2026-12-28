@@ -162,6 +162,16 @@ html { scroll-behavior: smooth; }
 .sp-seg{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}.sp-seg span{position:relative;height:32px;padding:0 13px;border-radius:999px;display:inline-flex;align-items:center;font-size:13px;color:#a3a9b2}.sp-seg span.on{background:rgba(255,255,255,.08);color:#edeff2;font-weight:600}
 .sp-list{width:420px;border-radius:16px;background:rgba(255,255,255,.045)}.sp-lrow{position:relative;display:flex;gap:12px;align-items:center;min-height:60px;padding:0 18px;border-radius:16px}.sp-lrow .t{font-weight:600}.sp-lrow .d{color:#a3a9b2;font-size:14px}
 .sp-link{position:relative;text-decoration:underline;border-radius:6px;padding:0 2px}
+.sp-i,.sp-e{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;font:600 10px Inter,system-ui,sans-serif;margin-left:-6px}
+.sp-i{border:1.5px solid #8a919b;color:#8a919b}.sp-e{border:1.5px solid #f2a3a3;color:#f2a3a3}
+.sp-off{opacity:.4}
+.sp-pop{display:inline-block;max-width:280px;padding:12px 14px;border-radius:22px;background:#1c2026;border:1px solid rgba(255,255,255,.14);box-shadow:0 12px 40px #0008;font-size:13px;color:#a3a9b2;margin:6px 0}
+.sp-cal{display:inline-block;padding:12px;border-radius:22px;background:#1c2026;border:1px solid rgba(255,255,255,.14);box-shadow:0 12px 40px #0008;font-size:13px}
+.sp-cal .hd{display:flex;justify-content:space-between;padding:4px 6px 10px;color:#edeff2}
+.sp-cal .g{display:grid;grid-template-columns:repeat(7,32px);gap:2px;text-align:center}
+.sp-cal .g span{height:32px;line-height:32px;border-radius:8px;color:#edeff2}
+.sp-cal .g .w{color:#8a919b;font-size:11px}.sp-cal .g .o{color:#5c636d}
+.sp-cal .g .t{box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}.sp-cal .g .s{background:#edeff2;color:#0d0f12}
 </style><div class="page">
 <nav class="toc" aria-label="Contents">
   <ol>
@@ -178,6 +188,8 @@ html { scroll-behavior: smooth; }
         <li><a href="#s8">S8 Audit</a></li>
         <li><a href="#s9">S9 Gallery</a></li>
         <li><a href="#s10">S10 The squad composes</a></li>
+        <li><a href="#s11">S11 Overlay</a></li>
+        <li><a href="#s12">S12 DateInput</a></li>
       </ol>
     </li>
     <li><a href="#whole">Whole system</a></li>
@@ -204,7 +216,7 @@ html { scroll-behavior: smooth; }
     <div class="cell"><span class="k">Repository</span><span class="v">~/Documents/projects/stage-ui (worktree stage-ui-ds); consumer code-squad</span></div>
     <div class="cell"><span class="k">Module</span><span class="v">src/controls, src/audit, src/testing/gallery_catalog.ts, css/tokens.css, css/base.css</span></div>
     <div class="cell"><span class="k">Detail level</span><span class="v">Full for 0.2.0. Look and rules only for 0.3.0 and 0.4.0.</span></div>
-    <div class="cell"><span class="k">Revision</span><span class="v">DS · 2026-12-27 · First issue. It replaces the partial rule of squad rev U.1 (S14).</span></div>
+    <div class="cell"><span class="k">Revision</span><span class="v">DS-G · 2026-12-28 · Gallery feedback: the overlay layer (S11), DateInput (S12), field descriptions and the error mark, disabled rows, the SelectRow chevron, the TextLink ring and the skeleton line. DS · 2026-12-27 · First issue.</span></div>
   </div>
   <div class="legend"><span class="mark new">new</span> <span class="mark changed">changed</span> <span class="mark removed">removed</span></div>
 </div>
@@ -264,13 +276,22 @@ flowchart LR
     <div class="part">
       <div class="partlabel"><span class="n">5</span><h4>Test scenarios</h4></div>
       <div class="scns">
-        <div class="scn" id="DS-RING-01">
+        <div class="scn retired" id="DS-RING-01">
           <div class="scn-head"><code>DS-RING-01</code><span class="pri p0">P0</span><span class="layer">service</span></div>
-          <p class="scn-title">Each control class has an inside ring.</p>
+          <p class="scn-title"><span class="mark removed">retired</span> DS-G: the TextLink ring is at inset 0. Replaced by DS-RING-04. Old rule: Each control class has an inside ring.</p>
           <dl class="gwt">
             <dt>Given</dt><dd>css/base.css and css/tokens.css of the build.</dd>
             <dt>When</dt><dd>The test parses the rules of .ring-in, .ring-in-within and each control class.</dd>
             <dt>Then</dt><dd>Each ring rule has inset 3px or more (never negative). Each control of the catalog renders an element with ring-in or ring-in-within.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-RING-04">
+          <div class="scn-head"><code>DS-RING-04</code><span class="pri p0">P0</span><span class="layer">service</span></div>
+          <p class="scn-title">Each control class has an inside ring; none is drawn outside the box. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>css/base.css and css/tokens.css of the build.</dd>
+            <dt>When</dt><dd>The test parses the rules of .ring-in, .ring-in-within and each control class.</dd>
+            <dt>Then</dt><dd>Each ring rule has an inset of 0 or more (never negative). The default is 3px; .tlink is 0. Each control of the catalog renders an element with ring-in or ring-in-within.</dd>
           </dl>
         </div>
         <div class="scn" id="DS-RING-02">
@@ -341,7 +362,7 @@ classDiagram
     <div class="part">
       <div class="partlabel"><span class="n">4</span><h4>Behavior</h4></div>
 <div class="spec"><span class="sp-btn p">Save</span><span class="sp-btn">Add tool</span><span class="sp-btn g">Cancel</span><span class="sp-btn d">Retire</span><span class="sp-btn dis">Save</span><span class="sp-btn sp-ring">Focus</span><span class="sp-link">Open ada</span><div class="lab">primary, secondary, ghost, danger, disabled, focus, text link. The sm size (40 px) is shown; md is 48 px.</div></div>
-<div class="tablewrap"><table><thead><tr><th>Rule</th><th>Value</th></tr></thead><tbody><tr><td>Primary</td><td>At most one in each form or panel header: the main action.</td></tr><tr><td>Danger</td><td>It removes or stops: red text, never filled; a confirm (0.3.0 Dialog) when it cannot be undone.</td></tr><tr><td>Ghost</td><td>Cancel, Back, a tool in a bar.</td></tr><tr><td>Icon only</td><td>A label for the tooltip and the screen reader; 36 px (sm) or 44 px (md) square.</td></tr><tr><td>Busy</td><td>The label stays; a spinner replaces the icon; clicks do nothing.</td></tr><tr><td>Order</td><td>In a form: the primary last on the right, a ghost Cancel before it.</td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>Rule</th><th>Value</th></tr></thead><tbody><tr><td>Primary</td><td>At most one in each form or panel header: the main action.</td></tr><tr><td>Danger</td><td>It removes or stops: red text, never filled; a confirm (0.3.0 Dialog) when it cannot be undone.</td></tr><tr><td>Ghost</td><td>Cancel, Back, a tool in a bar.</td></tr><tr><td>Icon only</td><td>A label for the tooltip and the screen reader; 36 px (sm) or 44 px (md) square.</td></tr><tr><td>Busy</td><td>The label stays; a spinner replaces the icon; clicks do nothing.</td></tr><tr><td>Order</td><td>In a form: the primary last on the right, a ghost Cancel before it.</td></tr><tr><td>TextLink focus <span class="mark changed">changed</span></td><td>The ring sits further from the text: padding 6px 8px with margin -6px -8px, the ring at inset 0. The line keeps its height. (DS-G)</td></tr></tbody></table></div>
 
     </div>
     <div class="part">
@@ -383,6 +404,24 @@ classDiagram
             <dt>Then</dt><dd>class tlink ring-in; no btn class.</dd>
           </dl>
         </div>
+        <div class="scn" id="DS-LINK-01">
+          <div class="scn-head"><code>DS-LINK-01</code><span class="pri p0">P0</span><span class="layer">service</span></div>
+          <p class="scn-title">The link ring has room, and the layout gives the room back. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>The rules of .tlink in css/base.css.</dd>
+            <dt>When</dt><dd>The test parses the rules.</dd>
+            <dt>Then</dt><dd>padding 6px 8px and margin -6px -8px (each pair adds to 0). The focus ring rule of .tlink has inset 0 and --r 10px.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-LINK-02">
+          <div class="scn-head"><code>DS-LINK-02</code><span class="pri p1">P1</span><span class="layer">browser</span></div>
+          <p class="scn-title">The focused link does not make its line taller. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>The gallery: two paragraphs with the same words; the second has the word "ada" as a TextLink.</dd>
+            <dt>When</dt><dd>Measure the height of each paragraph. Tab to the link.</dd>
+            <dt>Then</dt><dd>The two heights are equal. The light shows around the link with a clear gap above and below the text (Jared checks the look).</dd>
+          </dl>
+        </div>
       </div>
 
     </div>
@@ -414,10 +453,25 @@ classDiagram
   }
   class FieldRow {
     label string
-    help string
+    description string
     error string
+    disabled boolean
     children(id, describedBy)
   }
+  class FieldLabel {
+    rowId string
+    label string
+    description string
+    error string
+  }
+  class InfoTip {
+    rowId string
+    label string
+    text string
+  }
+  FieldRow ..> FieldLabel
+  FieldLabel ..> InfoTip
+  InfoTip ..> Popover
   class ValueRow {
     label string
     value
@@ -429,8 +483,8 @@ classDiagram
     </div>
     <div class="part">
       <div class="partlabel"><span class="n">4</span><h4>Behavior</h4></div>
-<div class="spec"><div class="sp-group"><div class="sp-fr">Name<span class="v">ada</span></div><div class="sp-fr sp-ring">Client ID<span class="v">abc-123</span></div><div class="sp-note bad">The client ID must not be empty.</div><div class="sp-fr">Created<span class="v">Dec 26, 2026</span></div></div><div class="lab">A FormGroup: a FieldRow, a focused FieldRow with an error, and a ValueRow (read only).</div></div>
-<div class="tablewrap"><table><thead><tr><th>Rule</th><th>Value</th></tr></thead><tbody><tr><td>The one layout</td><td>Label left, control right, 50 px rows in a card. No stacked fields, except TextArea.</td></tr><tr><td>Help and error</td><td>Under the row, inside the card, 13 px; the error replaces the help; aria-invalid and aria-describedby.</td></tr><tr><td>Read only</td><td>A ValueRow, not a disabled input.</td></tr><tr><td>Disabled</td><td>Opacity 0.4 on the row.</td></tr><tr><td>Space</td><td>24 px between groups; the title 8 px above its card.</td></tr></tbody></table></div>
+<div class="spec"><div class="sp-group"><div class="sp-fr">Name <span class="sp-i">i</span><span class="v">ada</span></div><div class="sp-fr sp-ring">Client ID <span class="sp-i">i</span> <span class="sp-e">!</span><span class="v">abc-123</span></div><div class="sp-note bad">The client ID must not be empty.</div><div class="sp-fr sp-off">Region<span class="v">us-east</span></div><div class="sp-fr">Created<span class="v">Dec 26, 2026</span></div></div><div class="lab">A FormGroup: a FieldRow with a description (the info icon), a focused FieldRow with an error (the error mark and the line), a disabled FieldRow (the label dims too), and a ValueRow.</div></div>
+<div class="tablewrap"><table><thead><tr><th>Rule</th><th>Value</th></tr></thead><tbody><tr><td>The one layout</td><td>Label left, control right, 50 px rows in a card. No stacked fields, except TextArea.</td></tr><tr><td>Description <span class="mark changed">changed</span></td><td>An info icon after the label. A click, Enter or Space opens a popover with the text; Escape closes it and the focus goes back to the icon. A hidden copy of the text is the description of the control. No help line. (DS-G)</td></tr><tr><td>Error <span class="mark changed">changed</span></td><td>A circle with "!" in --bad right of the label (and of the info icon). The text stays as the line under the row, inside the card, 13 px; aria-invalid and aria-describedby. (DS-G)</td></tr><tr><td>Read only</td><td>A ValueRow, not a disabled input.</td></tr><tr><td>Disabled <span class="mark changed">changed</span></td><td>FieldRow disabled: opacity 0.4 on the whole row, the label too. The control reads it from the row. (DS-G)</td></tr><tr><td>Space</td><td>24 px between groups; the title 8 px above its card.</td></tr></tbody></table></div>
 
     </div>
     <div class="part">
@@ -445,9 +499,9 @@ classDiagram
             <dt>Then</dt><dd>The label has for= the id of the input.</dd>
           </dl>
         </div>
-        <div class="scn" id="DS-FORM-02">
+        <div class="scn retired" id="DS-FORM-02">
           <div class="scn-head"><code>DS-FORM-02</code><span class="pri p0">P0</span><span class="layer">service</span></div>
-          <p class="scn-title">An error is tied to its control.</p>
+          <p class="scn-title"><span class="mark removed">retired</span> DS-G: help is gone; replaced by DS-FORM-04 and DS-FORM-05. Old rule: An error is tied to its control.</p>
           <dl class="gwt">
             <dt>Given</dt><dd>A FieldRow with the error "Write a name".</dd>
             <dt>When</dt><dd>Read the markup.</dd>
@@ -461,6 +515,87 @@ classDiagram
             <dt>Given</dt><dd>A ValueRow "Created" with the action Copy.</dd>
             <dt>When</dt><dd>Read the markup.</dd>
             <dt>Then</dt><dd>The row has no tabindex. Only the Copy button is focusable.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-FORM-04">
+          <div class="scn-head"><code>DS-FORM-04</code><span class="pri p0">P0</span><span class="layer">service</span></div>
+          <p class="scn-title">An error shows a mark and a line, tied to its control. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A FieldRow "Name" with the error "Write a name." and no description.</dd>
+            <dt>When</dt><dd>Read the markup.</dd>
+            <dt>Then</dt><dd>In order: the label, an svg with class ferr and aria-hidden="true", the input, then div.fnote.bad "Write a name." with id &lt;id&gt;-error. The input has aria-invalid="true" and aria-describedby="&lt;id&gt;-error". The row has the class bad.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-FORM-05">
+          <div class="scn-head"><code>DS-FORM-05</code><span class="pri p0">P0</span><span class="layer">service</span></div>
+          <p class="scn-title">A description is behind the info icon, and read with the control. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A FieldRow "Name" with the description "The name of the agent." and the error "Write a name.".</dd>
+            <dt>When</dt><dd>Read the markup.</dd>
+            <dt>Then</dt><dd>After the label: button.finfo with aria-label "About Name", aria-expanded="false" and aria-controls. A span.sr with id &lt;id&gt;-desc holds the text. The input has aria-describedby="&lt;id&gt;-desc &lt;id&gt;-error". No popover is drawn. No line holds the description.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-FORM-06">
+          <div class="scn-head"><code>DS-FORM-06</code><span class="pri p0">P0</span><span class="layer">service</span></div>
+          <p class="scn-title">A disabled row dims its label too. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A FieldRow "Name" with disabled, and a TextInput with no disabled prop.</dd>
+            <dt>When</dt><dd>Read the markup.</dd>
+            <dt>Then</dt><dd>The row has the class off. The input has the disabled attribute. The label is inside the .off row.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-FORM-07">
+          <div class="scn-head"><code>DS-FORM-07</code><span class="pri p1">P1</span><span class="layer">browser</span></div>
+          <p class="scn-title">The info button has its own ring. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>The gallery: the FieldRow with a description.</dd>
+            <dt>When</dt><dd>Tab to the info button. Then Tab to the input.</dd>
+            <dt>Then</dt><dd>On the button: a round light on the button only, not on the row. On the input: the light of the row.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-FORM-08">
+          <div class="scn-head"><code>DS-FORM-08</code><span class="pri p0">P0</span><span class="layer">service</span></div>
+          <p class="scn-title">The description opens and closes from the keyboard. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A mounted FieldRow "Name" with the description "The name of the agent.".</dd>
+            <dt>When</dt><dd>Press Enter on the info button. Then press Escape.</dd>
+            <dt>Then</dt><dd>After Enter: a role=dialog box labelled "About Name" in the portal holds the text; aria-expanded="true"; the box has the focus. After Escape: no box; aria-expanded="false"; the focus is on the info button.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-FORM-09">
+          <div class="scn-head"><code>DS-FORM-09</code><span class="pri p1">P1</span><span class="layer">service</span></div>
+          <p class="scn-title">A click outside or a Tab out closes the description. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A mounted FieldRow with its description open.</dd>
+            <dt>When</dt><dd>Pointer down on document.body. Open it again; move the focus to the input.</dd>
+            <dt>Then</dt><dd>The box closes each time. After the pointer down the focus is not moved to the info button.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-FORM-10">
+          <div class="scn-head"><code>DS-FORM-10</code><span class="pri p0">P0</span><span class="layer">service</span></div>
+          <p class="scn-title">describedByOf joins the description and the error. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>The pure describedByOf.</dd>
+            <dt>When</dt><dd>("r1", "The name.", "Write a name."), ("r1", "The name.", null), ("r1", undefined, "Write a name."), ("r1", undefined, ""), ("r1", "", null).</dd>
+            <dt>Then</dt><dd>"r1-desc r1-error", "r1-desc", "r1-error", undefined, undefined.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-FORM-11">
+          <div class="scn-head"><code>DS-FORM-11</code><span class="pri p1">P1</span><span class="layer">service</span></div>
+          <p class="scn-title">The description works in a disabled row. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A mounted disabled FieldRow with a description.</dd>
+            <dt>When</dt><dd>Click the info button.</dd>
+            <dt>Then</dt><dd>The box opens with the text. The input stays disabled.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-FORM-12">
+          <div class="scn-head"><code>DS-FORM-12</code><span class="pri p1">P1</span><span class="layer">browser</span></div>
+          <p class="scn-title">Jared sees the new row parts. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>The gallery: FieldRow rest, error, disabled, open.</dd>
+            <dt>When</dt><dd>Look at each state.</dd>
+            <dt>Then</dt><dd>The info icon sits right after the label; the error circle is right of it in red; the disabled label is dim; open shows the popover below the icon, not clipped by the card.</dd>
           </dl>
         </div>
       </div>
@@ -488,7 +623,7 @@ classDiagram
   <div class="diagram"><pre class="mermaid">
 classDiagram
   class TextInput {
-    kind text email password number money date
+    kind text email password number money
     value string
     readOnly boolean
     invalid boolean
@@ -520,13 +655,31 @@ classDiagram
     <div class="part">
       <div class="partlabel"><span class="n">5</span><h4>Test scenarios</h4></div>
       <div class="scns">
-        <div class="scn" id="DS-INPUT-01">
+        <div class="scn retired" id="DS-INPUT-01">
           <div class="scn-head"><code>DS-INPUT-01</code><span class="pri p0">P0</span><span class="layer">service</span></div>
-          <p class="scn-title">Each kind gives the right input.</p>
+          <p class="scn-title"><span class="mark removed">retired</span> DS-G: date is not a TextInput kind; it is DateInput. Replaced by DS-INPUT-05. Old rule: Each kind gives the right input.</p>
           <dl class="gwt">
             <dt>Given</dt><dd>A TextInput of each kind.</dd>
             <dt>When</dt><dd>Read the markup.</dd>
             <dt>Then</dt><dd>text, email, password, number (inputmode numeric), money (inputmode decimal and a $ prefix), date.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-INPUT-05">
+          <div class="scn-head"><code>DS-INPUT-05</code><span class="pri p0">P0</span><span class="layer">service</span></div>
+          <p class="scn-title">Each kind gives the right input; date is not a kind. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A TextInput of each kind in a FieldRow.</dd>
+            <dt>When</dt><dd>Read the markup.</dd>
+            <dt>Then</dt><dd>text, email, password, number (inputmode numeric), money (inputmode decimal and a $ prefix). TextInputKind has no "date" (a type test: @ts-expect-error on kind="date").</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-INPUT-06">
+          <div class="scn-head"><code>DS-INPUT-06</code><span class="pri p1">P1</span><span class="layer">service</span></div>
+          <p class="scn-title">The reveal button follows the row. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A password TextInput with revealable, in a disabled FieldRow.</dd>
+            <dt>When</dt><dd>Read the markup.</dd>
+            <dt>Then</dt><dd>The input and the eye Button both have the disabled attribute.</dd>
           </dl>
         </div>
         <div class="scn" id="DS-INPUT-02">
@@ -587,7 +740,7 @@ classDiagram
     maxRows 12
     mono boolean
     max number
-    help string
+    description string
     error string
     onChange(text)
   }
@@ -631,6 +784,15 @@ flowchart LR
             <dt>Then</dt><dd>The mono class; no mono class. resize none on both.</dd>
           </dl>
         </div>
+        <div class="scn" id="DS-AREA-04">
+          <div class="scn-head"><code>DS-AREA-04</code><span class="pri p0">P0</span><span class="layer">service</span></div>
+          <p class="scn-title">The text area uses the same label parts. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A TextArea "Purpose" with the description "One or two lines." and the error "Write a purpose.".</dd>
+            <dt>When</dt><dd>Read the markup.</dd>
+            <dt>Then</dt><dd>Above the textarea: the label, button.finfo, svg.ferr. The textarea has aria-describedby="&lt;id&gt;-desc &lt;id&gt;-error". The error line is under it. No help line.</dd>
+          </dl>
+        </div>
         <div class="scn" id="DS-AREA-03">
           <div class="scn-head"><code>DS-AREA-03</code><span class="pri p1">P1</span><span class="layer">browser</span></div>
           <p class="scn-title">Its scroll does not clip the ring.</p>
@@ -668,6 +830,9 @@ classDiagram
     label string
     value K
     options SelectOption
+    description string
+    error string
+    disabled boolean
     onChange(key)
   }
   class Tick {
@@ -693,8 +858,8 @@ classDiagram
     </div>
     <div class="part">
       <div class="partlabel"><span class="n">4</span><h4>Behavior</h4></div>
-<div class="spec"><div class="sp-group"><div class="sp-fr">Week starts on<span class="v">Monday &#9662;</span></div><div class="sp-fr sp-ring">Agents may use the network<span class="v"></span><span class="sp-check on"></span></div></div><span class="sp-seg"><span class="on">Home</span><span class="sp-ring">Apps</span></span><span class="sp-chip on">Open only</span><span class="sp-chip sp-ring">Mine 3</span><div class="lab">A SelectRow, a focused Tick that is on, Segmented with a focused segment, Chips on and off.</div></div>
-<div class="tablewrap"><table><thead><tr><th>Choice</th><th>Component</th></tr></thead><tbody><tr><td>On or off</td><td>Tick</td></tr><tr><td>2 to 4 named views</td><td>Segmented</td></tr><tr><td>One of a list (5 or more, or values)</td><td>SelectRow</td></tr><tr><td>Filters of a list</td><td>Chip</td></tr></tbody></table></div>
+<div class="spec"><div class="sp-group"><div class="sp-fr">Week starts on<span class="v">Monday &nbsp;&#9662;</span></div><div class="sp-fr sp-ring">Agents may use the network<span class="v"></span><span class="sp-check on"></span></div></div><span class="sp-seg"><span class="on">Home</span><span class="sp-ring">Apps</span></span><span class="sp-chip on">Open only</span><span class="sp-chip sp-ring">Mine 3</span><div class="lab">A SelectRow, a focused Tick that is on, Segmented with a focused segment, Chips on and off.</div></div>
+<p><span class="mark changed">changed</span> (DS-G) The SelectRow chevron is on the value side, at the right edge after the value. Its label side is FieldLabel: the label, the info icon, the error mark.</p><div class="tablewrap"><table><thead><tr><th>Choice</th><th>Component</th></tr></thead><tbody><tr><td>On or off</td><td>Tick</td></tr><tr><td>2 to 4 named views</td><td>Segmented</td></tr><tr><td>One of a list (5 or more, or values)</td><td>SelectRow</td></tr><tr><td>Filters of a list</td><td>Chip</td></tr></tbody></table></div>
 
     </div>
     <div class="part">
@@ -716,6 +881,42 @@ classDiagram
             <dt>Given</dt><dd>Segmented with Home selected.</dd>
             <dt>When</dt><dd>Read the markup; the test calls the arrow key handler.</dd>
             <dt>Then</dt><dd>Home has tabindex 0; Apps has tabindex -1. The right arrow selects Apps.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-SEL-01">
+          <div class="scn-head"><code>DS-SEL-01</code><span class="pri p0">P0</span><span class="layer">service</span></div>
+          <p class="scn-title">The chevron sits on the value side. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>The rules of .fr.pick in css/base.css.</dd>
+            <dt>When</dt><dd>The test parses the rules.</dd>
+            <dt>Then</dt><dd>.fr.pick &gt; svg has margin-left auto. .fr.pick select has padding-right 44px.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-SEL-02">
+          <div class="scn-head"><code>DS-SEL-02</code><span class="pri p0">P0</span><span class="layer">service</span></div>
+          <p class="scn-title">A select row has the label parts in order. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A SelectRow "Week starts on" with the description "The first day of a week." and the error "Choose a day.".</dd>
+            <dt>When</dt><dd>Read the markup.</dd>
+            <dt>Then</dt><dd>In order: the label, button.finfo, svg.ferr, the select, the chevron svg. The select has aria-describedby="&lt;id&gt;-desc &lt;id&gt;-error" and aria-invalid="true".</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-SEL-03">
+          <div class="scn-head"><code>DS-SEL-03</code><span class="pri p1">P1</span><span class="layer">browser</span></div>
+          <p class="scn-title">Jared sees the chevron next to the value. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>The gallery: SelectRow rest.</dd>
+            <dt>When</dt><dd>Measure the chevron and the row.</dd>
+            <dt>Then</dt><dd>The right edge of the chevron is 18 px from the right edge of the row. The left edge of the chevron is right of the label.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-SEL-04">
+          <div class="scn-head"><code>DS-SEL-04</code><span class="pri p1">P1</span><span class="layer">browser</span></div>
+          <p class="scn-title">The info icon in a select row opens the tip, not the list. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>The gallery: a SelectRow with a description.</dd>
+            <dt>When</dt><dd>Click the info icon.</dd>
+            <dt>Then</dt><dd>The description popover opens. The native list does not open; the value does not change.</dd>
           </dl>
         </div>
         <div class="scn" id="DS-CHOICE-03">
@@ -769,7 +970,7 @@ classDiagram
     <div class="part">
       <div class="partlabel"><span class="n">4</span><h4>Behavior</h4></div>
 <div class="spec"><div class="sp-list"><div class="sp-lrow"><span class="t">ada</span><span class="d">Writes the code</span></div><div class="sp-lrow sp-ring"><span class="t">bea</span><span class="d">Tests each change</span></div></div><div class="lab">A List with a focused ListRow. Agents, Tools, Roles and Projects all use it.</div></div>
-<p>A row with actions puts sm Buttons in <code>trailing</code>. A press on them does not open the row.</p>
+<p>A row with actions puts sm Buttons in <code>trailing</code>. A press on them does not open the row.</p><p><span class="mark changed">changed</span> (DS-G) SkeletonRows: the line is between rows only. The first row of a list has no top line, so nothing pokes past the round corners.</p>
     </div>
     <div class="part">
       <div class="partlabel"><span class="n">5</span><h4>Test scenarios</h4></div>
@@ -781,6 +982,24 @@ classDiagram
             <dt>Given</dt><dd>A ListRow with title "ada", detail "Writes the code" and a trailing badge.</dd>
             <dt>When</dt><dd>Read the markup.</dd>
             <dt>Then</dt><dd>One button with class lrow ring-in, then the title, the detail with an ellipsis class, then the trailing part.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-SKEL-01">
+          <div class="scn-head"><code>DS-SKEL-01</code><span class="pri p0">P0</span><span class="layer">service</span></div>
+          <p class="scn-title">A skeleton line is between rows only. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>The rules of .skelrow in css/base.css.</dd>
+            <dt>When</dt><dd>The test parses the rules.</dd>
+            <dt>Then</dt><dd>.skelrow has no border-top. .skelrow:not(:first-child) has border-top 1px solid var(--line).</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-SKEL-02">
+          <div class="scn-head"><code>DS-SKEL-02</code><span class="pri p1">P1</span><span class="layer">browser</span></div>
+          <p class="scn-title">No line pokes past the corners. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>The gallery: SkeletonRows in a List with round corners.</dd>
+            <dt>When</dt><dd>Look at the top of the list; read the computed border-top of each row.</dd>
+            <dt>Then</dt><dd>Row 1: border-top width 0. Rows 2 and 3: 1px. Nothing shows outside the corners.</dd>
           </dl>
         </div>
         <div class="scn" id="DS-LIST-02">
@@ -1010,6 +1229,498 @@ sequenceDiagram
 
     </div>
 </article>
+<article class="service" id="s11">
+  <header>
+    <span class="code">S11 · overlay · <span class="mark new">new</span></span>
+    <h3>Overlay: Portal, Popover, placement</h3>
+    <p>The one way to float a box next to a control. The description, the calendar and the menus use it. Tooltip, Dialog and Toast build on it in 0.3.0.</p>
+  </header>
+    <div class="part">
+      <div class="partlabel"><span class="n">1</span><h4>Data</h4></div>
+<p>No stored data. <code>OverlayStack</code> holds the open layers in memory, in the order that they opened. <code>Popover</code> keeps no open state: its owner does.</p>
+    </div>
+    <div class="part">
+      <div class="partlabel"><span class="n">2</span><h4>Ports</h4></div>
+<p>None outside the DOM. <code>placementOf</code> is pure: the Popover measures the anchor, the box and the window, and gives the numbers. A test of the rules needs no DOM.</p>
+    </div>
+    <div class="part">
+      <div class="partlabel"><span class="n">3</span><h4>Interface</h4></div>
+<figure>
+  <figcaption>The overlay layer: one Portal, one stack, one position rule, one Popover.</figcaption>
+  <div class="diagram"><pre class="mermaid">
+classDiagram
+  class Portal {
+    children
+    container HTMLElement
+  }
+  class OverlayStack {
+    push(layer) remove
+    isTop(layer) boolean
+    isInside(layer, node) boolean
+  }
+  class placementOf {
+    placementOf(input) PlacementResult
+  }
+  class Popover {
+    anchor ref
+    open boolean
+    onClose(reason)
+    role dialog menu
+    label string
+    placement Placement
+    offset number
+    flip boolean
+    focus first box none
+  }
+  class Placement {
+    side top bottom start end
+    align start center end
+  }
+  Popover ..> Portal
+  Popover ..> OverlayStack
+  Popover ..> placementOf
+  placementOf ..> Placement
+  InfoTip ..> Popover
+  DateInput ..> Popover
+  PopoverMenu ..> Popover
+  </pre></div>
+</figure>
+<div class="tablewrap"><table><thead><tr><th>Export</th><th>Use</th></tr></thead><tbody><tr><td><code>Portal</code></td><td>Draws into one shared fixed div in body (.sui-portal). A scroll box never clips it.</td></tr><tr><td><code>Popover</code></td><td>A box next to an anchor: position, flip, Escape, a click outside, a Tab out, focus on open, focus back on close.</td></tr><tr><td><code>placementOf</code></td><td>The pure position rule. Side and align, offset, margin, flip, rtl.</td></tr><tr><td><code>OverlayStack</code>, <code>OverlayContext</code></td><td>Only the top overlay takes Escape. A click in a child overlay is not outside for its parent.</td></tr></tbody></table></div>
+
+    </div>
+    <div class="part">
+      <div class="partlabel"><span class="n">4</span><h4>Behavior</h4></div>
+<figure>
+  <figcaption>How a popover finds its place.</figcaption>
+  <div class="diagram"><pre class="mermaid">
+flowchart TD
+  A["side and align asked"] --> B["put it at offset from the anchor"]
+  B --> C{"past the window on the main axis?"}
+  C -->|"no"| E
+  C -->|"yes"| D{"the other side fits?"}
+  D -->|"yes"| D1["use the other side"]
+  D -->|"no"| D2["use the side with more room"]
+  D1 --> E{"past the window on the cross axis?"}
+  D2 --> E
+  E -->|"no"| G["clamp 8 px inside the window"]
+  E -->|"yes"| F["try the other alignment"]
+  F --> G
+  </pre></div>
+</figure>
+<figure>
+  <figcaption>How a popover closes.</figcaption>
+  <div class="diagram"><pre class="mermaid">
+sequenceDiagram
+  participant P as Person
+  participant A as Anchor
+  participant O as Popover
+  participant W as Owner
+  P->>A: click
+  A->>W: toggle
+  W->>O: open true
+  O->>O: focus first, box or none
+  P->>O: Escape
+  O->>W: onClose escape
+  W->>O: open false
+  O->>A: focus back
+  </pre></div>
+</figure>
+<div class="tablewrap"><table><thead><tr><th>Close reason</th><th>When</th><th>Focus after</th></tr></thead><tbody><tr><td>escape</td><td>Escape, and this popover is the top layer</td><td>back to the anchor</td></tr><tr><td>outside</td><td>a pointer down not in the box, the anchor or a child overlay</td><td>where the pointer put it</td></tr><tr><td>focus_out</td><td>the focus moves to an element outside it</td><td>where it went</td></tr></tbody></table></div>
+<p>Kept from @j13b/ui: the shared fixed platform; the mount in a layout effect; the position written to CSS variables, not through React state; one ResizeObserver from a stable callback ref; flip one axis at a time, then the least overflow, then the clamp; rtl turns start and end. Not kept: the four anchor and origin knobs (side and align say the same with two words), and Frame (drag and resize have no use in stage-ui now).</p>
+    </div>
+    <div class="part">
+      <div class="partlabel"><span class="n">5</span><h4>Test scenarios</h4></div>
+      <div class="scns">
+        <div class="scn" id="DS-PLACE-01">
+          <div class="scn-head"><code>DS-PLACE-01</code><span class="pri p0">P0</span><span class="layer">service</span></div>
+          <p class="scn-title">A popover goes where it is asked. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>placementOf with viewport 1000 x 800, box 200 x 100, offset 8, margin 8, ltr, flip on.</dd>
+            <dt>When</dt><dd>Anchor {left 100, top 100, width 40, height 20} with bottom/start; anchor {left 500, top 100, 40, 20} with bottom/end; the same with bottom/center; the same with end/start.</dd>
+            <dt>Then</dt><dd>{top 128, left 100, bottom/start}; {top 128, left 340, bottom/end}; {top 128, left 420, bottom/center}; {top 100, left 548, end/start}.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-PLACE-02">
+          <div class="scn-head"><code>DS-PLACE-02</code><span class="pri p0">P0</span><span class="layer">service</span></div>
+          <p class="scn-title">It flips to the other side at the bottom of the window. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>placementOf as DS-PLACE-01.</dd>
+            <dt>When</dt><dd>Anchor {left 100, top 700, 40, 20} with bottom/start.</dd>
+            <dt>Then</dt><dd>{top 592, left 100, top/start}.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-PLACE-03">
+          <div class="scn-head"><code>DS-PLACE-03</code><span class="pri p0">P0</span><span class="layer">service</span></div>
+          <p class="scn-title">It flips its alignment at the right edge. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>placementOf as DS-PLACE-01.</dd>
+            <dt>When</dt><dd>Anchor {left 900, top 100, 40, 20} with bottom/start.</dd>
+            <dt>Then</dt><dd>{top 128, left 740, bottom/end}.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-PLACE-04">
+          <div class="scn-head"><code>DS-PLACE-04</code><span class="pri p0">P0</span><span class="layer">service</span></div>
+          <p class="scn-title">In rtl, start is the right edge. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>placementOf as DS-PLACE-01, direction rtl.</dd>
+            <dt>When</dt><dd>Anchor {left 500, top 100, 40, 20} with bottom/start.</dd>
+            <dt>Then</dt><dd>{top 128, left 340, bottom/start}.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-PLACE-05">
+          <div class="scn-head"><code>DS-PLACE-05</code><span class="pri p0">P0</span><span class="layer">service</span></div>
+          <p class="scn-title">When no side fits, it takes the side with more room and stays in the window. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>placementOf with viewport 1000 x 300, box 200 x 200, offset 8, margin 8.</dd>
+            <dt>When</dt><dd>Anchor {left 100, top 120, 40, 20} with bottom/start.</dd>
+            <dt>Then</dt><dd>{top 92, left 100, bottom/start}.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-PLACE-06">
+          <div class="scn-head"><code>DS-PLACE-06</code><span class="pri p1">P1</span><span class="layer">service</span></div>
+          <p class="scn-title">With flip off it only clamps. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>placementOf as DS-PLACE-01, flip off.</dd>
+            <dt>When</dt><dd>Anchor {left 100, top 700, 40, 20} with bottom/start.</dd>
+            <dt>Then</dt><dd>{top 692, left 100, bottom/start}.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-STACK-01">
+          <div class="scn-head"><code>DS-STACK-01</code><span class="pri p0">P0</span><span class="layer">service</span></div>
+          <p class="scn-title">Only the top layer is the top. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A new OverlayStack and layers A and B.</dd>
+            <dt>When</dt><dd>push A; push B; remove B; remove B again.</dd>
+            <dt>Then</dt><dd>After push B: isTop(B) true, isTop(A) false. After remove B: isTop(A) true. The second remove changes nothing.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-STACK-02">
+          <div class="scn-head"><code>DS-STACK-02</code><span class="pri p0">P0</span><span class="layer">service</span></div>
+          <p class="scn-title">A child overlay is inside its parent. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>An OverlayStack with A (element a, anchor x), then B (element b).</dd>
+            <dt>When</dt><dd>isInside(A, node in b); isInside(B, node in a); isInside(A, x); isInside(A, document.body).</dd>
+            <dt>Then</dt><dd>true, false, true, false.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-POP-01">
+          <div class="scn-head"><code>DS-POP-01</code><span class="pri p0">P0</span><span class="layer">service</span></div>
+          <p class="scn-title">An open popover is drawn in the portal. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A mounted Popover with role dialog, label "About Name", open false; then open true.</dd>
+            <dt>When</dt><dd>Read the DOM.</dd>
+            <dt>Then</dt><dd>Closed: no box. Open: div.pop in .sui-portal under document.body, role="dialog", aria-label="About Name", data-side and data-align set.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-POP-02">
+          <div class="scn-head"><code>DS-POP-02</code><span class="pri p0">P0</span><span class="layer">service</span></div>
+          <p class="scn-title">Escape closes it, stops there, and gives the focus back. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A mounted open Popover with focus "first", a recording onClose, and a keydown listener on document that records.</dd>
+            <dt>When</dt><dd>Press Escape in the box.</dd>
+            <dt>Then</dt><dd>onClose recorded ["escape"]. The document listener recorded nothing. The anchor has the focus after the owner sets open false.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-POP-03">
+          <div class="scn-head"><code>DS-POP-03</code><span class="pri p0">P0</span><span class="layer">service</span></div>
+          <p class="scn-title">A click outside closes it; a click on the anchor does not. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A mounted open Popover with a recording onClose.</dd>
+            <dt>When</dt><dd>Pointer down on the anchor; then in the box; then on document.body.</dd>
+            <dt>Then</dt><dd>onClose recorded ["outside"] (only for the body).</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-POP-04">
+          <div class="scn-head"><code>DS-POP-04</code><span class="pri p0">P0</span><span class="layer">service</span></div>
+          <p class="scn-title">Escape closes only the top popover. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A mounted open Popover A, and an open Popover B whose anchor is inside A. Each has a recording onClose.</dd>
+            <dt>When</dt><dd>Press Escape in B; pointer down in B.</dd>
+            <dt>Then</dt><dd>B recorded ["escape"]. A recorded nothing for either.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-POP-05">
+          <div class="scn-head"><code>DS-POP-05</code><span class="pri p1">P1</span><span class="layer">service</span></div>
+          <p class="scn-title">Focus on open, and a Tab out. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A mounted Popover with two buttons and focus "first"; then with focus "box".</dd>
+            <dt>When</dt><dd>Open it; then move the focus to a button outside.</dd>
+            <dt>Then</dt><dd>"first": the first button has the focus. "box": the box (tabindex -1) has it. The move out records ["focus_out"].</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-POP-06">
+          <div class="scn-head"><code>DS-POP-06</code><span class="pri p1">P1</span><span class="layer">browser</span></div>
+          <p class="scn-title">A popover in a clipping box is not cut. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>The gallery: a Popover sample inside a box with overflow hidden, near the bottom of the window.</dd>
+            <dt>When</dt><dd>Open it.</dd>
+            <dt>Then</dt><dd>The box shows whole, above its anchor (flipped). Scroll the page: it stays next to its anchor.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-MENU-01">
+          <div class="scn-head"><code>DS-MENU-01</code><span class="pri p0">P0</span><span class="layer">service</span></div>
+          <p class="scn-title">PopoverMenu uses the Popover. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A mounted PopoverMenu with two items.</dd>
+            <dt>When</dt><dd>Open it; press Escape.</dd>
+            <dt>Then</dt><dd>Open: a role="menu" box in .sui-portal; the first item has the focus. After Escape: closed; the trigger has the focus.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-MENU-02">
+          <div class="scn-head"><code>DS-MENU-02</code><span class="pri p1">P1</span><span class="layer">browser</span></div>
+          <p class="scn-title">A menu at the bottom of the window opens up. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>The gallery: MoreMenu in the last row of a scroll box.</dd>
+            <dt>When</dt><dd>Open it.</dd>
+            <dt>Then</dt><dd>The menu opens above its button and nothing cuts it.</dd>
+          </dl>
+        </div>
+      </div>
+
+    </div>
+</article>
+<article class="service" id="s12">
+  <header>
+    <span class="code">S12 · components · <span class="mark new">new</span></span>
+    <h3>DateInput: the calendar field</h3>
+    <p>A day in a form row, picked from a calendar popover that the keyboard can drive.</p>
+  </header>
+    <div class="part">
+      <div class="partlabel"><span class="n">1</span><h4>Data</h4></div>
+<p>A day is an <code>IsoDay</code>: the text "YYYY-MM-DD", with no time and no time zone. It is the format that the native date input gave, so an app keeps its stored values. All day math works on these texts, never on a local Date.</p>
+    </div>
+    <div class="part">
+      <div class="partlabel"><span class="n">2</span><h4>Ports</h4></div>
+<div class="tablewrap"><table><thead><tr><th>Port</th><th>Owner</th><th>Real one</th><th>Test one</th></tr></thead><tbody><tr><td><code>Today = () =&gt; IsoDay</code></td><td>stage-ui (DatePickerPresenter reads it)</td><td><code>localToday</code>: the local date of the machine</td><td><code>() =&gt; "2026-12-27"</code></td></tr></tbody></table></div>
+
+    </div>
+    <div class="part">
+      <div class="partlabel"><span class="n">3</span><h4>Interface</h4></div>
+<figure>
+  <figcaption>The date field.</figcaption>
+  <div class="diagram"><pre class="mermaid">
+classDiagram
+  class DateInput {
+    id string
+    describedBy string
+    value IsoDay or null
+    placeholder string
+    min IsoDay
+    max IsoDay
+    clearable boolean
+    today Today
+    onChange(day or null)
+  }
+  class DatePickerPresenter {
+    open boolean
+    month MonthRef
+    focused IsoDay
+    today IsoDay
+    isAllowed(day) boolean
+    handleOpen(value)
+    handleKey(key) DateKeyOutcome
+    handlePick(day) DatePickOutcome
+    handleMonth(step)
+    handleClose()
+    dispose()
+  }
+  class DayMath {
+    parseIsoDay(text)
+    isoDayOf(parts)
+    addDays(day, n)
+    addMonths(day, n)
+    compareDays(a, b)
+    monthGridOf(month, weekStart)
+    formatDay(day)
+    formatDayLong(day)
+    formatMonth(month)
+  }
+  DateInput ..> DatePickerPresenter
+  DateInput ..> Popover
+  DatePickerPresenter ..> DayMath
+  DatePickerPresenter ..> Today
+  </pre></div>
+</figure>
+<pre><code>type DatePickOutcome =
+  | { kind: "picked"; day: IsoDay }
+  | { kind: "refused"; reason: "before_min" | "after_max" };
+type DateKeyOutcome = { kind: "moved"; focused: IsoDay } | DatePickOutcome | { kind: "none" };</code></pre>
+    </div>
+    <div class="part">
+      <div class="partlabel"><span class="n">4</span><h4>Behavior</h4></div>
+<div class="spec"><div class="sp-group"><div class="sp-fr">Starts on<span class="v">Dec 27, 2026</span></div></div><br><div class="sp-cal"><div class="hd"><span>&lsaquo;</span><span>December 2026</span><span>&rsaquo;</span></div><div class="g"><span class="w">S</span><span class="w">M</span><span class="w">T</span><span class="w">W</span><span class="w">T</span><span class="w">F</span><span class="w">S</span><span class="o">29</span><span class="o">30</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>20</span><span>21</span><span>22</span><span>23</span><span>24</span><span>25</span><span>26</span><span class="t s">27</span><span>28</span><span>29</span><span>30</span><span>31</span><span class="o">1</span><span class="o">2</span></div></div><div class="lab">A DateInput in a row, and its calendar open (two weeks are left out here). The value has the fill; today has a thin ring; days of other months are faint.</div></div>
+<div class="tablewrap"><table><thead><tr><th>Key</th><th>Move</th></tr></thead><tbody><tr><td>Arrow left / right</td><td>one day (swapped in rtl)</td></tr><tr><td>Arrow up / down</td><td>one week</td></tr><tr><td>Page up / down</td><td>one month (held to the month end)</td></tr><tr><td>Home / End</td><td>the start / the end of the week</td></tr><tr><td>Enter, Space</td><td>pick the focused day, close, focus back to the field</td></tr><tr><td>Escape</td><td>close with no pick, focus back to the field</td></tr></tbody></table></div>
+<p>A move never goes before min or after max. The month on screen always follows the focused day. The grid is always 6 weeks, so the box does not change height.</p>
+    </div>
+    <div class="part">
+      <div class="partlabel"><span class="n">5</span><h4>Test scenarios</h4></div>
+      <div class="scns">
+        <div class="scn" id="DS-DAY-01">
+          <div class="scn-head"><code>DS-DAY-01</code><span class="pri p0">P0</span><span class="layer">service</span></div>
+          <p class="scn-title">Only real days parse. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>The pure parseIsoDay and isoDayOf.</dd>
+            <dt>When</dt><dd>parseIsoDay of "2026-12-27", "2024-02-29", "2026-02-30", "2026-13-01", "", "27/12/2026"; isoDayOf({2026, 3, 7}).</dd>
+            <dt>Then</dt><dd>{2026,12,27}, {2024,2,29}, null, null, null, null; "2026-03-07".</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-DAY-02">
+          <div class="scn-head"><code>DS-DAY-02</code><span class="pri p0">P0</span><span class="layer">service</span></div>
+          <p class="scn-title">Day and month steps cross the edges. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>The pure addDays, addMonths and compareDays.</dd>
+            <dt>When</dt><dd>addDays("2026-12-31", 1); addDays("2024-03-01", -1); addMonths("2026-01-31", 1); addMonths("2026-01-15", -1); compareDays("2026-12-27", "2027-01-01").</dd>
+            <dt>Then</dt><dd>"2027-01-01"; "2024-02-29"; "2026-02-28"; "2025-12-15"; a number less than 0.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-DAY-03">
+          <div class="scn-head"><code>DS-DAY-03</code><span class="pri p0">P0</span><span class="layer">service</span></div>
+          <p class="scn-title">The grid is always 6 weeks from Sunday. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>The pure monthGridOf with week start 0.</dd>
+            <dt>When</dt><dd>{2026, 12}; {2026, 2}.</dd>
+            <dt>Then</dt><dd>42 days in 6 rows of 7 each time. December: first "2026-11-29", last "2027-01-09". February: first "2026-02-01", last "2026-03-14".</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-DAY-04">
+          <div class="scn-head"><code>DS-DAY-04</code><span class="pri p1">P1</span><span class="layer">service</span></div>
+          <p class="scn-title">The words of a day are fixed en-US. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>The pure formatDay, formatDayLong and formatMonth.</dd>
+            <dt>When</dt><dd>"2026-12-27"; "2026-12-27"; {2026, 12}.</dd>
+            <dt>Then</dt><dd>"Dec 27, 2026"; "Sunday, December 27, 2026"; "December 2026".</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-DATE-01">
+          <div class="scn-head"><code>DS-DATE-01</code><span class="pri p0">P0</span><span class="layer">service</span></div>
+          <p class="scn-title">The calendar opens on the value, else on today. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A DatePickerPresenter with today "2026-12-27".</dd>
+            <dt>When</dt><dd>handleOpen(null); handleClose(); handleOpen("2026-03-07").</dd>
+            <dt>Then</dt><dd>First: open true, month {2026, 12}, focused "2026-12-27". Then: month {2026, 3}, focused "2026-03-07".</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-DATE-02">
+          <div class="scn-head"><code>DS-DATE-02</code><span class="pri p0">P0</span><span class="layer">service</span></div>
+          <p class="scn-title">The keys move the focused day. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A DatePickerPresenter with today "2026-12-27", opened with null. The test records each focused value.</dd>
+            <dt>When</dt><dd>ArrowRight, ArrowDown, PageUp, Home, End.</dd>
+            <dt>Then</dt><dd>Recorded ["2026-12-28", "2027-01-04", "2026-12-04", "2026-11-29", "2026-12-05"]. The month follows: {2026,12}, {2027,1}, {2026,12}, {2026,11}, {2026,12}.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-DATE-03">
+          <div class="scn-head"><code>DS-DATE-03</code><span class="pri p0">P0</span><span class="layer">service</span></div>
+          <p class="scn-title">A move stops at min and max. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A DatePickerPresenter with today "2026-12-27", min "2026-12-20", max "2026-12-31", opened with null.</dd>
+            <dt>When</dt><dd>ArrowDown, ArrowUp, PageUp.</dd>
+            <dt>Then</dt><dd>Recorded ["2026-12-31", "2026-12-24", "2026-12-20"].</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-DATE-04">
+          <div class="scn-head"><code>DS-DATE-04</code><span class="pri p0">P0</span><span class="layer">service</span></div>
+          <p class="scn-title">Today outside the limits opens on the nearest limit. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A DatePickerPresenter with today "2026-12-27" and min "2027-01-10".</dd>
+            <dt>When</dt><dd>handleOpen(null).</dd>
+            <dt>Then</dt><dd>focused "2027-01-10", month {2027, 1}.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-DATE-05">
+          <div class="scn-head"><code>DS-DATE-05</code><span class="pri p0">P0</span><span class="layer">service</span></div>
+          <p class="scn-title">A pick in the limits closes; a pick outside is refused. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A DatePickerPresenter with today "2026-12-27", max "2026-12-31", opened.</dd>
+            <dt>When</dt><dd>handlePick("2027-02-01"); then handlePick("2026-12-30").</dd>
+            <dt>Then</dt><dd>First: {refused, after_max}, open stays true. Then: {picked, "2026-12-30"}, open false.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-DATE-06">
+          <div class="scn-head"><code>DS-DATE-06</code><span class="pri p1">P1</span><span class="layer">service</span></div>
+          <p class="scn-title">Enter and Space pick the focused day. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>Two DatePickerPresenters, each opened on "2026-12-27".</dd>
+            <dt>When</dt><dd>handleKey("Enter") on the first; handleKey(" ") on the second.</dd>
+            <dt>Then</dt><dd>{picked, "2026-12-27"} each time; each is closed.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-DATE-07">
+          <div class="scn-head"><code>DS-DATE-07</code><span class="pri p1">P1</span><span class="layer">service</span></div>
+          <p class="scn-title">The month buttons keep the day in the month. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A DatePickerPresenter opened on "2026-01-31".</dd>
+            <dt>When</dt><dd>handleMonth(1); handleMonth(-1).</dd>
+            <dt>Then</dt><dd>month {2026, 2}, focused "2026-02-28"; then month {2026, 1}, focused "2026-01-28".</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-DATE-08">
+          <div class="scn-head"><code>DS-DATE-08</code><span class="pri p1">P1</span><span class="layer">service</span></div>
+          <p class="scn-title">In rtl, the arrows swap. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A DatePickerPresenter with direction rtl, opened on "2026-12-27".</dd>
+            <dt>When</dt><dd>handleKey("ArrowLeft").</dd>
+            <dt>Then</dt><dd>{moved, "2026-12-28"}.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-DATE-09">
+          <div class="scn-head"><code>DS-DATE-09</code><span class="pri p0">P0</span><span class="layer">service</span></div>
+          <p class="scn-title">The closed field names its day. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>DateInput in a FieldRow "Starts on", today "2026-12-27": value "2026-12-27"; value null; value null in a disabled row.</dd>
+            <dt>When</dt><dd>Read the markup.</dd>
+            <dt>Then</dt><dd>button#&lt;id&gt; with the text "Dec 27, 2026", aria-haspopup="dialog", aria-expanded="false", and the calendar icon. Null: the text "Choose a day" with the class faint. Disabled: the button has the disabled attribute.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-DATE-10">
+          <div class="scn-head"><code>DS-DATE-10</code><span class="pri p0">P0</span><span class="layer">service</span></div>
+          <p class="scn-title">Open, pick, and the focus comes back. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A mounted DateInput, value "2026-12-27", today "2026-12-27", a recording onChange.</dd>
+            <dt>When</dt><dd>Click the field. Then click the day "2026-12-30".</dd>
+            <dt>Then</dt><dd>Open: a role=dialog box "Choose a date" with a role=grid of 42 day buttons; only "2026-12-27" has tabindex 0 and the focus; it has aria-selected="true" and aria-current="date". After the pick: onChange recorded ["2026-12-30"]; no box; the field button has the focus.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-DATE-11">
+          <div class="scn-head"><code>DS-DATE-11</code><span class="pri p0">P0</span><span class="layer">service</span></div>
+          <p class="scn-title">Escape closes with no pick. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A mounted open DateInput with a recording onChange.</dd>
+            <dt>When</dt><dd>Press ArrowRight, then Escape.</dd>
+            <dt>Then</dt><dd>onChange recorded nothing. No box. The field button has the focus.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-DATE-12">
+          <div class="scn-head"><code>DS-DATE-12</code><span class="pri p1">P1</span><span class="layer">service</span></div>
+          <p class="scn-title">A day outside the limits cannot be picked. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A mounted open DateInput with max "2026-12-31" and a recording onChange.</dd>
+            <dt>When</dt><dd>Click the cell of "2027-01-02".</dd>
+            <dt>Then</dt><dd>The cell has aria-disabled="true". onChange recorded nothing. The box stays open.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-DATE-13">
+          <div class="scn-head"><code>DS-DATE-13</code><span class="pri p1">P1</span><span class="layer">service</span></div>
+          <p class="scn-title">Clear empties the field. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A mounted open DateInput with clearable and value "2026-12-27".</dd>
+            <dt>When</dt><dd>Click Clear.</dd>
+            <dt>Then</dt><dd>onChange recorded [null]. No box.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-DATE-14">
+          <div class="scn-head"><code>DS-DATE-14</code><span class="pri p1">P1</span><span class="layer">browser</span></div>
+          <p class="scn-title">Jared uses the calendar. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>The gallery: DateInput rest and open; a DateInput near the bottom of the window.</dd>
+            <dt>When</dt><dd>Open it with a click; use the arrow keys and Page down; pick a day; open the low one.</dd>
+            <dt>Then</dt><dd>The ring moves cell by cell; Page down shows "January 2027"; the pick shows in the field. The low one opens above. The native date popover never shows.</dd>
+          </dl>
+        </div>
+      </div>
+
+    </div>
+</article>
 </section>
 <div class="divider" role="presentation"></div>
 <section id="whole"><div class="eyebrow">Whole system</div><h2>How the parts join</h2>
@@ -1021,6 +1732,10 @@ classDiagram
   class FormGroup
   class FieldRow
   class TextInput
+  class DateInput
+  class InfoTip
+  class Popover
+  class Portal
   class TextArea
   class SelectRow
   class Tick
@@ -1037,6 +1752,11 @@ classDiagram
   FormGroup ..> SelectRow
   FormGroup ..> Tick
   FieldRow ..> TextInput
+  FieldRow ..> DateInput
+  FieldRow ..> InfoTip
+  InfoTip ..> Popover
+  DateInput ..> Popover
+  Popover ..> Portal
   Button ..> Ring
   TextInput ..> Ring
   Audit ..> App
@@ -1053,12 +1773,21 @@ classDiagram
             <dt>Then</dt><dd>The focus goes Name, Purpose, the tier, each Tick, AGENTS.md, Cancel, Save, in that order. Each stop shows the light.</dd>
           </dl>
         </div>
+        <div class="scn" id="DS-E2E-02">
+          <div class="scn-head"><code>DS-E2E-02</code><span class="pri p1">P1</span><span class="layer">browser</span></div>
+          <p class="scn-title">Tab order in a row with a description. (DS-G)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>The gallery: a FormGroup with "Name" (a description) and "Starts on" (a DateInput, a description).</dd>
+            <dt>When</dt><dd>Press Tab from the top.</dd>
+            <dt>Then</dt><dd>The focus goes: the Name info button, the Name input, the Starts on info button, the Starts on field. Enter on the field opens the calendar; Escape closes it; Tab goes on to the next control.</dd>
+          </dl>
+        </div>
       </div>
 </section>
 <div class="divider" role="presentation"></div>
 <section id="details"><div class="eyebrow">Details</div><h2>Details</h2>
 <h2 id="catalog">Full catalog and releases</h2>
-<div class="tablewrap"><table><thead><tr><th>Kind</th><th>Release</th><th>Component</th><th>Card</th></tr></thead><tbody><tr><td>Tokens and focus ring</td><td>0.2.0</td><td>css</td><td>S1</td></tr><tr><td>Button, icon button</td><td>0.2.0</td><td>Button</td><td>S2</td></tr><tr><td>TextLink, ExternalLink</td><td>0.2.0</td><td>TextLink, ExternalLink (replaces the squad WebLink)</td><td>S2</td></tr><tr><td>Form layout</td><td>0.2.0</td><td>FormGroup, FieldRow, ValueRow</td><td>S3</td></tr><tr><td>Text, password, number, money, date</td><td>0.2.0</td><td>TextInput</td><td>S4</td></tr><tr><td>Field alone</td><td>0.2.0</td><td>TextField</td><td>S4</td></tr><tr><td>Search</td><td>0.2.0 (changed)</td><td>SearchField</td><td>S4</td></tr><tr><td>Text area</td><td>0.2.0</td><td>TextArea</td><td>S5</td></tr><tr><td>Select</td><td>0.2.0</td><td>SelectRow</td><td>S6</td></tr><tr><td>On/off</td><td>0.2.0</td><td>Tick</td><td>S6</td></tr><tr><td>Tabs / named views</td><td>exists, 0.2.0 change</td><td>Segmented</td><td>S6</td></tr><tr><td>Filter chip</td><td>0.2.0</td><td>Chip</td><td>S6</td></tr><tr><td>List, list row</td><td>0.2.0</td><td>List, ListRow</td><td>S7</td></tr><tr><td>Audit</td><td>0.2.0</td><td>rawControlsOf</td><td>S8</td></tr><tr><td>Gallery</td><td>0.2.0</td><td>gallery/, DesignGallery</td><td>S9</td></tr><tr><td>Menu, popover</td><td>exists</td><td>MoreMenu, PopoverMenu (0.3.0: arrow keys, ring-in)</td><td>-</td></tr><tr><td>Disclosure</td><td>exists</td><td>DisclosurePresenter (0.3.0: a Disclosure view)</td><td>-</td></tr><tr><td>Skeleton</td><td>exists</td><td>SkeletonRows</td><td>-</td></tr><tr><td>Panels, stack, navigation</td><td>exists</td><td>PanelStack, StackPresenter, NavPresenter</td><td>-</td></tr><tr><td>Surfaces: card, section, divider</td><td>0.3.0</td><td>Card, Section, Divider</td><td>-</td></tr><tr><td>Layout primitives</td><td>0.3.0</td><td>Stack (row, column, gap from the space tokens): replaces inline style gap</td><td>-</td></tr><tr><td>Badge / count mark</td><td>0.3.0</td><td>CountMark (the tile badge of the squad)</td><td>-</td></tr><tr><td>Tag</td><td>0.3.0</td><td>Tag (static, the Chip shape)</td><td>-</td></tr><tr><td>Avatar / initials</td><td>0.3.0</td><td>Avatar (color, initials, size sm md)</td><td>-</td></tr><tr><td>Dialog, confirm</td><td>0.3.0</td><td>Dialog, ConfirmDialog (focus trap, Escape, the danger confirm)</td><td>-</td></tr><tr><td>Toast view</td><td>0.3.0</td><td>ToastView over ToastPresenter (exists)</td><td>-</td></tr><tr><td>Banner, inline alert</td><td>0.3.0</td><td>Banner (info, warn, bad), InlineNote</td><td>-</td></tr><tr><td>Empty state</td><td>0.3.0</td><td>EmptyState (one line, one action)</td><td>-</td></tr><tr><td>Progress, spinner</td><td>0.3.0</td><td>Spinner (in Button busy), ProgressBar (the limit charts)</td><td>-</td></tr><tr><td>Tooltip</td><td>0.3.0</td><td>Tooltip (on hover and focus, a delay through a schedule port)</td><td>-</td></tr><tr><td>Code / mono block</td><td>0.3.0</td><td>CodeBlock (mono, a Copy button)</td><td>-</td></tr><tr><td>Tile, tile shelf</td><td>0.3.0</td><td>Tile and TileShelf view (general); the shelf presenter stays in the app</td><td>-</td></tr><tr><td>Breadcrumbs</td><td>0.3.0</td><td>Crumbs (the Files path)</td><td>-</td></tr><tr><td>Table</td><td>0.4.0</td><td>Table (header, rows, sort mark, cursor pages)</td><td>-</td></tr><tr><td>Light theme</td><td>0.4.0</td><td>tokens only; no component changes</td><td>-</td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>Kind</th><th>Release</th><th>Component</th><th>Card</th></tr></thead><tbody><tr><td>Tokens and focus ring</td><td>0.2.0</td><td>css</td><td>S1</td></tr><tr><td>Button, icon button</td><td>0.2.0</td><td>Button</td><td>S2</td></tr><tr><td>TextLink, ExternalLink</td><td>0.2.0</td><td>TextLink, ExternalLink (replaces the squad WebLink)</td><td>S2</td></tr><tr><td>Form layout</td><td>0.2.0</td><td>FormGroup, FieldRow, ValueRow</td><td>S3</td></tr><tr><td>Text, password, number, money</td><td>0.2.0 (changed: no date)</td><td>TextInput</td><td>S4</td></tr><tr><td>Date <span class="mark new">new</span></td><td>0.2.0</td><td>DateInput (a calendar popover)</td><td>S12</td></tr><tr><td>Overlay <span class="mark new">new</span></td><td>0.2.0</td><td>Portal, Popover, placementOf, OverlayStack</td><td>S11</td></tr><tr><td>Field description and error mark <span class="mark new">new</span></td><td>0.2.0</td><td>FieldLabel and InfoTip, inside FieldRow, SelectRow and TextArea (not exported)</td><td>S3</td></tr><tr><td>Field alone</td><td>0.2.0</td><td>TextField</td><td>S4</td></tr><tr><td>Search</td><td>0.2.0 (changed)</td><td>SearchField</td><td>S4</td></tr><tr><td>Text area</td><td>0.2.0</td><td>TextArea</td><td>S5</td></tr><tr><td>Select</td><td>0.2.0</td><td>SelectRow</td><td>S6</td></tr><tr><td>On/off</td><td>0.2.0</td><td>Tick</td><td>S6</td></tr><tr><td>Tabs / named views</td><td>exists, 0.2.0 change</td><td>Segmented</td><td>S6</td></tr><tr><td>Filter chip</td><td>0.2.0</td><td>Chip</td><td>S6</td></tr><tr><td>List, list row</td><td>0.2.0</td><td>List, ListRow</td><td>S7</td></tr><tr><td>Audit</td><td>0.2.0</td><td>rawControlsOf</td><td>S8</td></tr><tr><td>Gallery</td><td>0.2.0</td><td>gallery/, DesignGallery</td><td>S9</td></tr><tr><td>Menu</td><td>exists, 0.2.0 change</td><td>MoreMenu, PopoverMenu: on Popover now (0.3.0: arrow keys, ring-in)</td><td>S11</td></tr><tr><td>Disclosure</td><td>exists</td><td>DisclosurePresenter (0.3.0: a Disclosure view)</td><td>-</td></tr><tr><td>Skeleton</td><td>exists</td><td>SkeletonRows</td><td>-</td></tr><tr><td>Panels, stack, navigation</td><td>exists</td><td>PanelStack, StackPresenter, NavPresenter</td><td>-</td></tr><tr><td>Surfaces: card, section, divider</td><td>0.3.0</td><td>Card, Section, Divider</td><td>-</td></tr><tr><td>Layout primitives</td><td>0.3.0</td><td>Stack (row, column, gap from the space tokens): replaces inline style gap</td><td>-</td></tr><tr><td>Badge / count mark</td><td>0.3.0</td><td>CountMark (the tile badge of the squad)</td><td>-</td></tr><tr><td>Tag</td><td>0.3.0</td><td>Tag (static, the Chip shape)</td><td>-</td></tr><tr><td>Avatar / initials</td><td>0.3.0</td><td>Avatar (color, initials, size sm md)</td><td>-</td></tr><tr><td>Dialog, confirm</td><td>0.3.0</td><td>Dialog, ConfirmDialog (focus trap, Escape, the danger confirm)</td><td>-</td></tr><tr><td>Toast view</td><td>0.3.0</td><td>ToastView over ToastPresenter (exists)</td><td>-</td></tr><tr><td>Banner, inline alert</td><td>0.3.0</td><td>Banner (info, warn, bad), InlineNote</td><td>-</td></tr><tr><td>Empty state</td><td>0.3.0</td><td>EmptyState (one line, one action)</td><td>-</td></tr><tr><td>Progress, spinner</td><td>0.3.0</td><td>Spinner (in Button busy), ProgressBar (the limit charts)</td><td>-</td></tr><tr><td>Tooltip</td><td>0.3.0</td><td>Tooltip (on hover and focus, a delay through a schedule port), on Portal and placementOf</td><td>-</td></tr><tr><td>Code / mono block</td><td>0.3.0</td><td>CodeBlock (mono, a Copy button)</td><td>-</td></tr><tr><td>Tile, tile shelf</td><td>0.3.0</td><td>Tile and TileShelf view (general); the shelf presenter stays in the app</td><td>-</td></tr><tr><td>Breadcrumbs</td><td>0.3.0</td><td>Crumbs (the Files path)</td><td>-</td></tr><tr><td>Table</td><td>0.4.0</td><td>Table (header, rows, sort mark, cursor pages)</td><td>-</td></tr><tr><td>Light theme</td><td>0.4.0</td><td>tokens only; no component changes</td><td>-</td></tr></tbody></table></div>
 <p>0.2.0 is what the squad needs to stop drift: the ring, the form controls, the buttons and the list. 0.3.0 and 0.4.0 do not block the squad migration.</p>
 <h2 id="decisions">Decisions</h2>
 <dl class="decision">
@@ -1080,6 +1809,71 @@ classDiagram
   <dt>Decision</dt><dd>The SearchField light runs only with attention (breaking, 0.2.0).</dd>
   <dt>Reason</dt><dd>"Its sometimes there and sometimes not": today it runs whenever the field is empty.</dd>
   <dt>Rejected</dt><dd>Keep the light on every empty field.</dd>
+</dl>
+<dl class="decision">
+  <dt>Decision</dt><dd>(DS-AT1, 2, 4) Named test seams: rowsFor(lineCount, minRows, maxRows) is exported from text_area.tsx; SearchField has the props type SearchFieldProps with size (pill or list) and attention; the ListRow detail has the classes d ellip; the textarea has the class tarea, and css/base.css has .tarea { resize: none; }.</dd>
+  <dt>Reason</dt><dd>The tests must assert a name, not guess one. The class ellip already exists in base.css. A CSS rule keeps style out of the markup.</dd>
+  <dt>Rejected</dt><dd>Inline resize style; a new class for the ellipsis; size and attention only in comments.</dd>
+</dl>
+<dl class="decision">
+  <dt>Decision</dt><dd>(DS-G) One overlay layer in stage-ui: Portal, OverlayStack, the pure placementOf and Popover. InfoTip, DateInput and PopoverMenu use it now; Tooltip, Dialog and Toast build on it in 0.3.0.</dd>
+  <dt>Reason</dt><dd>Jared: "make sure we take a lot of the good things we found in the j13b/ui with portals, popovers and placements". The PopoverMenu box today is position absolute in its wrapper, so a scroll box cuts it and it never flips. A second floating box (the description, the calendar) would copy that fault. One layer gives one set of rules for Escape, a click outside and the focus.</dd>
+  <dt>Rejected</dt><dd>Import @j13b/ui overlay: stage-ui does not depend on @j13b/ui, and Frame, the stacks and their CSS come with it. A copy in each control: three ways to do one job.</dd>
+</dl>
+<dl class="decision">
+  <dt>Decision</dt><dd>(DS-G) The position words are side and align (Placement), not the four anchor and origin knobs of @j13b/ui.</dd>
+  <dt>Reason</dt><dd>Every use needs only "below, at the end" or "above, at the start". Two words cover it, and a test reads them at once.</dd>
+  <dt>Rejected</dt><dd>The four knobs: more ways to write the same place, and more ways to get it wrong.</dd>
+</dl>
+<dl class="decision">
+  <dt>Decision</dt><dd>(DS-G) The alignment flips (start to end) before the clamp, as in @j13b/ui; the main axis flips to the other side, or to the side with more room.</dd>
+  <dt>Reason</dt><dd>The box stays aligned with an edge of its anchor, so it reads as part of it.</dd>
+  <dt>Rejected</dt><dd>Slide the box along the cross axis only (no alignment flip): it can float with no edge in line.</dd>
+</dl>
+<dl class="decision">
+  <dt>Decision</dt><dd>(DS-G) Escape and the outside test go through one OverlayStack. Only the top layer takes Escape; a click in a child overlay is not outside for its parent.</dd>
+  <dt>Reason</dt><dd>A Dialog with a description in it (0.3.0) must close the description first. Two document listeners in capture order cannot know which one is on top.</dd>
+  <dt>Rejected</dt><dd>A stopPropagation race between listeners.</dd>
+</dl>
+<dl class="decision">
+  <dt>Decision</dt><dd>(DS-G) A field description is an InfoTip after the label: a button with its own popover. A hidden copy of the text stays in the DOM as the description of the control.</dd>
+  <dt>Reason</dt><dd>Jared asked for the icon and the popover. The hidden copy keeps the text read with the control for a screen reader, with no click.</dd>
+  <dt>Rejected</dt><dd>A help line under the row (the old way). A hover tooltip: a mouse-only act that the keyboard cannot reach.</dd>
+</dl>
+<dl class="decision">
+  <dt>Decision</dt><dd>(DS-G) The info button is in the Tab order, before the control of its row.</dd>
+  <dt>Reason</dt><dd>It must be keyboard reachable. Its place in the DOM is after the label, so the order follows the eye.</dd>
+  <dt>Rejected</dt><dd>tabindex -1 with a shortcut key: nobody finds it.</dd>
+</dl>
+<dl class="decision">
+  <dt>Decision</dt><dd>(DS-G) The error mark is a mark only (aria-hidden). The error text stays as the line under the row.</dd>
+  <dt>Reason</dt><dd>An error must be readable with no click, and a screen reader reads the line through aria-describedby. Jared asked for the circle; he did not ask to hide the text (product question 5).</dd>
+  <dt>Rejected</dt><dd>The text only in a popover behind the circle: a person must click to learn what is wrong.</dd>
+</dl>
+<dl class="decision">
+  <dt>Decision</dt><dd>(DS-G) Disabled moves to the row: FieldRow disabled sets the class off on the whole row, and the control reads it from FieldContext. TextInput loses its disabled prop.</dd>
+  <dt>Reason</dt><dd>Jared: the label must dim too. With the prop on the input, the row cannot know, and the label stays bright. One owner of the state cannot disagree with itself.</dd>
+  <dt>Rejected</dt><dd>A CSS :has(:disabled) rule on the row: it hides the state in CSS and fails for a custom control with aria-disabled.</dd>
+</dl>
+<dl class="decision">
+  <dt>Decision</dt><dd>(DS-G) DateInput replaces TextInput kind date. The value stays the text "YYYY-MM-DD" (IsoDay). Day math works on the text; Today is a port.</dd>
+  <dt>Reason</dt><dd>The stored values of the apps do not change. A Date in local time moves a day across a time zone. A Today port lets a test fix the day.</dd>
+  <dt>Rejected</dt><dd>A Date value: the time zone fault. A date library: a dependency for a few pure functions.</dd>
+</dl>
+<dl class="decision">
+  <dt>Decision</dt><dd>(DS-G) The calendar is a grid with a roving focus and the keys of the WAI date picker pattern. No typed date in this release (product question 6).</dd>
+  <dt>Reason</dt><dd>The keyboard reaches every day. A typed date needs a parse and an error state for each format.</dd>
+  <dt>Rejected</dt><dd>A text field with a mask beside the calendar.</dd>
+</dl>
+<dl class="decision">
+  <dt>Decision</dt><dd>(DS-G) The TextLink ring sits 3 px from the text by padding 6px 8px with margin -6px -8px and the ring at inset 0. The layout does not change.</dd>
+  <dt>Reason</dt><dd>Jared: more space, with no taller element. The negative margin gives the space back. The ring stays inside the box, so DS-RING-04 (no negative inset) holds.</dd>
+  <dt>Rejected</dt><dd>A ring at a negative inset: the DS-RING rule exists because a parent cuts it. An outline-offset: it cannot carry the travelling light.</dd>
+</dl>
+<dl class="decision">
+  <dt>Decision</dt><dd>(DS-G) The skeleton line is between rows only (:not(:first-child)).</dd>
+  <dt>Reason</dt><dd>The first row of a list has nothing above it. A skeleton after a real row still needs its line.</dd>
+  <dt>Rejected</dt><dd>.skelrow:first-child with no line: it is the same today, but a header row before it breaks it.</dd>
 </dl>
 <dl class="decision">
   <dt>Decision</dt><dd>One audit function in the library, used by both repositories.</dd>
@@ -1111,6 +1905,17 @@ classDiagram
 <li>Squad: delete the window/ui duplicates and window/search/search_field.tsx.</li>
 <li>Squad: mount DesignGallery on Platform, Design system (if Jared says yes).</li>
 </ol>
+<p>DS-G (gallery feedback, 2026-12-28), before the 0.2.0 publish:</p>
+<ol>
+<li>Write the day math (src/date) and localToday.</li>
+<li>Write placementOf and OverlayStack, then Portal and Popover.</li>
+<li>Move PopoverMenu onto Popover. Remove the old .popover position rules.</li>
+<li>Write FieldLabel, InfoTip and the new FieldRow, SelectRow and TextArea.</li>
+<li>Write DatePickerPresenter, then DateInput.</li>
+<li>Write the CSS of the contract block at the end of css/base.css.</li>
+<li>Add the gallery samples: FieldRow disabled and open, DateInput, Popover, Portal.</li>
+<li>Run check:types, test:run and build. Jared checks the browser scenarios in the gallery.</li>
+</ol>
 <p>Before the publish, the squad can do no code work: the audit needs rawControlsOf from 0.2.0. The spec and this list are ready now.</p>
 <h2 id="migration">Squad migration list</h2>
 <p>From src/window of code-squad-secretary on 2026-12-27: 156 raw controls. Batch A 69, batch B 46, batch C 41. The allow-list (with a reason): the composer editor (a rich text editor with its own focus box, MSG-SLACK-56) and the voice orb (a custom round control). 111 inline styles exist. In 0.2.0 the audit refuses only those on controls. The layout ones go with Stack in 0.3.0. The rows of window/ui are the files that the squad deletes.</p>
@@ -1121,6 +1926,9 @@ classDiagram
 <li>Should buttons show the light also after a mouse click, or only with the keyboard? Fields always show it. <span class="rec">Only with the keyboard.</span></li>
 <li>Do you want the gallery inside the app as Platform, Design system, as well as in stage-ui? <span class="rec">Yes: it shows drift where it happens.</span></li>
 <li>Is a light theme necessary? <span class="rec">Not now: dark only. The tokens are ready for a light theme in 0.4.0.</span></li>
+<li>(DS-G) A field with an error shows the red circle after its label. Do you also want the error words to stay under the field, or only in a popover when you click the circle? <span class="rec">Keep the words under the field: the person sees what is wrong with no click.</span></li>
+<li>(DS-G) The new date picker: is it enough to pick from the calendar (the arrow keys work), or must a person also type a date? <span class="rec">The calendar only for now. Typing can come later if a form needs it.</span></li>
+<li>(DS-G) Should the calendar weeks start on Sunday or on Monday? <span class="rec">Sunday, as the native picker did on this Mac.</span></li>
 </ol>
 </section>
 </main>
