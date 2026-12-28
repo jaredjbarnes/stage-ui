@@ -1,6 +1,10 @@
 // Placeholder rows that show while a list loads, so the list never says it
 // is empty before it knows. `columns` is the row's grid (the list's own
 // columns), and `widths` is the width of a bar in each column, in pixels.
+// (DS-G) The line is BETWEEN rows only: `.skelrow:not(:first-child) { border-top }`. The first row
+// of a list has no top line, so nothing pokes past the round corners of the box. A skeleton row
+// after a real list row still gets its line. Jared: "The skeleton row has an extra border on the
+// first row that is going outside the bounds of the rounded corners."
 export function SkeletonRows({
   columns,
   widths,

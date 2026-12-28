@@ -29,6 +29,36 @@
   --sans: "Inter Variable", Inter, system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* (design system 0.2.0) The scales. */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --t-xs: 12px;
+  --t-sm: 13px;
+  --t-md: 15px;
+  --t-lg: 17px;
+  --t-h2: 22px;
+  --t-h1: 30px;
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-pill: 999px;
+  --h-sm: 40px;
+  --h-md: 48px;
+  --h-row: 50px;
+  --h-lrow: 60px;
+  --h-field: 44px;
+  --e1: var(--raise);
+  --e2: var(--raise2);
+  --e-pop: var(--pop);
+  --e-pop-shadow: 0 12px 40px #0008;
+  --d-fast: 120ms;
+  --d-move: 240ms;
+  /* (DS-G) The overlay platform, above the panels. */
+  --z-pop: 50;
 }
 
 * {
@@ -88,6 +118,32 @@ p {
   white-space: nowrap;
 }
 
+/* ─── (design system 0.2.0) contract ──────────────────────────────
+ * FOCUS RING. One look: the travelling light (below). One rule: the ring is drawn INSIDE the box of
+ * the control or of its row, never outside it, so no parent with overflow can clip it.
+ *   .ring-in            on the focusable element (button, a, [tabindex]): ::after at inset 3px with
+ *                       radius calc(var(--r) - 3px), on :focus-visible.
+ *   .ring-in-within     on the wrapper of an input, a textarea or a select (they cannot draw
+ *                       ::after): ::after at inset 3px, on :focus-within. A text input shows the
+ *                       ring on ANY focus (the browser gives :focus-visible to text fields on click).
+ *   [data-ring="on"]    the same ring with no focus: the gallery and the tests use it to show the
+ *                       focus state still.
+ *   On a primary button the light is --onp (dark on light), set by .btn.primary { --light: var(--onp);
+ *   --track: rgba(13,15,18,.25) }.
+ *   The old outer rule (inset -7px) stays only for elements with no ring-in class (back compat).
+ *   (DS-G) The row ring is the ring of its control: it does not show while an info or error button
+ *   (.ftip) of the row has the focus (that button draws its own), and the DateInput button (.dval)
+ *   draws no ring of its own, as an input. Both use :where, so no weight changes.
+ *   .attn runs the light only where a component asks (SearchField attention).
+ * SCALES (new tokens): --s1 4px, --s2 8px, --s3 12px, --s4 16px, --s5 24px, --s6 32px;
+ *   type --t-xs 12px, --t-sm 13px, --t-md 15px, --t-lg 17px, --t-h2 22px, --t-h1 30px;
+ *   radius --r-sm 8px, --r-md 12px, --r-lg 16px, --r-pill 999px;
+ *   heights --h-sm 40px, --h-md 48px, --h-row 50px, --h-lrow 60px, --h-field 44px;
+ *   elevation --e1 (raise), --e2 (raise2), --e-pop (popover: --pop + shadow 0 12px 40px #0008);
+ *   motion --ease, --d-fast 120ms, --d-move 240ms; reduced motion: no sweep, a still light ring.
+ * Dark only in 0.2.0. A light theme (0.4.0) overrides only the color tokens.
+ */
+
 /* ─── travelling light ─────────────────────────────────────────── */
 
 @property --sweep {
@@ -117,7 +173,7 @@ p {
   outline: none;
 }
 
-:is(a, button, [tabindex], summary):focus-visible::after,
+:is(a, button, [tabindex], summary):not(:where(.dval)):focus-visible::after,
 .fx:focus-within::after,
 .fx.attn::after,
 .ring::after {
@@ -141,7 +197,7 @@ p {
 }
 
 /* Field rows inside a group: an inner ring, so the group's corners don't clip it. */
-.fr:focus-within::after {
+.fr:focus-within:not(:has(:where(.ftip:focus)))::after {
   content: "";
   position: absolute;
   inset: 3px;
@@ -167,12 +223,67 @@ p {
   border-radius: 16px;
 }
 
+/* (design system 0.2.0) The ring INSIDE the box. These rules come after the old outer rule and
+   have the same weight, so a control with ring-in never gets the outer ring (inset -7px) that a
+   parent with overflow clips. `--r` is the radius of the control; a box with no --r (a form row)
+   gets 12px. */
+.ring-in,
+.ring-in-within {
+  position: relative;
+  outline: none;
+}
+
+.ring-in:focus-visible::after,
+.ring-in-within:focus-within:not(:has(:where(.ftip:focus)))::after,
+.ring-in-within.attn::after,
+.ring-in[data-ring="on"]::after,
+.ring-in-within[data-ring="on"]::after,
+[data-ring="on"] :is(.ring-in, .ring-in-within)::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: max(calc(var(--r, 15px) - 3px), 0px);
+  padding: 3px;
+  background: conic-gradient(
+    from var(--sweep),
+    var(--track) 0deg 230deg,
+    var(--light) 330deg,
+    var(--track) 360deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: sweep 3.2s linear infinite;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* A list row keeps its own inner ring: inset 4px, radius 16. */
+.lrow.ring-in:focus-visible::after,
+.lrow.ring-in[data-ring="on"]::after,
+[data-ring="on"] .lrow.ring-in::after {
+  inset: 4px;
+  border-radius: 16px;
+}
+
+/* A primary button is light, so its light is dark. */
+.btn.primary {
+  --light: var(--onp);
+  --track: rgba(13, 15, 18, 0.25);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  :is(a, button, [tabindex], summary):focus-visible::after,
+  :is(a, button, [tabindex], summary):not(:where(.dval)):focus-visible::after,
   .fx:focus-within::after,
   .fx.attn::after,
   .ring::after,
-  .fr:focus-within::after {
+  .fr:focus-within:not(:has(:where(.ftip:focus)))::after,
+  .ring-in:focus-visible::after,
+  .ring-in-within:focus-within:not(:has(:where(.ftip:focus)))::after,
+  .ring-in-within.attn::after,
+  .ring-in[data-ring="on"]::after,
+  .ring-in-within[data-ring="on"]::after,
+  [data-ring="on"] :is(.ring-in, .ring-in-within)::after {
     animation: none;
     background: var(--light);
   }

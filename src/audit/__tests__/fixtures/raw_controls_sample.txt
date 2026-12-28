@@ -1,0 +1,11 @@
+import { Button } from "@j13b/stage-ui";
+export function Sample({ name }: { name: string }) {
+  const field = <input value={name} onChange={() => {}} />;
+  const label = "a name";
+  const go = <button style={{ color: "red" }}>Go</button>;
+  const ok = <Button label="Save" onClick={() => {}} />;
+  const copied = <div className="btn sm">Copy</div>;
+  return (
+    <div>{/* <button is only words in a comment */}{field}{go}{ok}{copied}{label}</div>
+  );
+}

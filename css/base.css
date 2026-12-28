@@ -535,30 +535,17 @@ button.chip:hover {
   padding: 0 13px;
 }
 
-.popover {
-  position: absolute;
-  right: 0;
-  top: 54px;
-  z-index: 10;
+/* PopoverMenu: a Popover (.pop, in the portal) with role menu. The place comes from placementOf, so
+   the old absolute rules (top 54px, .up, .left) are gone. */
+.pop.menu {
   width: 280px;
   padding: 8px;
-  border-radius: 22px;
-  background: var(--pop);
-  border: 1px solid var(--line2);
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.5);
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
-.popover.up {
-  top: auto;
-  bottom: 48px;
-  left: 0;
-  right: auto;
-}
-
-.popover button {
+.pop.menu button {
   --r: 14px;
   display: flex;
   align-items: center;
@@ -573,11 +560,11 @@ button.chip:hover {
   width: 100%;
 }
 
-.popover button:hover {
+.pop.menu button:hover {
   background: var(--raise2);
 }
 
-.popover .mi {
+.pop.menu .mi {
   flex: none;
   width: 34px;
   height: 34px;
@@ -588,31 +575,24 @@ button.chip:hover {
   justify-content: center;
 }
 
-.popover .tt {
+.pop.menu .tt {
   font-size: 14px;
   font-weight: 600;
   display: block;
 }
 
-.popover .dd {
+.pop.menu .dd {
   font-size: 12px;
   color: var(--muted);
   display: block;
 }
 
-/* A popover under a chip on the left of a row (the header's subchat menu). */
-.popover.left {
-  left: 0;
-  right: auto;
-  top: 38px;
-}
-
-.popover.wide {
+.pop.menu.wide {
   width: 380px;
 }
 
 /* A long list scrolls inside the popover. */
-.popover .pop-list {
+.pop.menu .pop-list {
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -620,20 +600,20 @@ button.chip:hover {
   overflow-y: auto;
 }
 
-.popover .sub-state {
+.pop.menu .sub-state {
   font-weight: 500;
   color: var(--muted);
 }
 
-.popover .sub-state.running {
+.pop.menu .sub-state.running {
   color: var(--ok);
 }
 
-.popover .sub-state.failed {
+.pop.menu .sub-state.failed {
   color: var(--bad);
 }
 
-.popover button.pop-more {
+.pop.menu button.pop-more {
   justify-content: center;
   margin-top: 4px;
   border-top: 1px solid var(--line);
@@ -642,18 +622,18 @@ button.chip:hover {
   color: var(--muted);
 }
 
-.popover button.pop-more:disabled {
+.pop.menu button.pop-more:disabled {
   cursor: default;
 }
 
-.popover .pfield {
+.pop.menu .pfield {
   display: flex;
   flex-direction: column;
   gap: 6px;
   padding: 10px 12px 8px;
 }
 
-.popover .pfield input {
+.pop.menu .pfield input {
   height: 40px;
   border-radius: 12px;
   border: 1px solid var(--line2);
@@ -663,12 +643,12 @@ button.chip:hover {
   font-size: 14px;
 }
 
-.popover .pfield input:focus {
+.pop.menu .pfield input:focus {
   border-color: var(--line2);
   background: var(--raise2);
 }
 
-.popover hr {
+.pop.menu hr {
   border: 0;
   height: 1px;
   background: var(--line);
@@ -842,6 +822,10 @@ kbd {
   align-items: center;
   gap: 16px;
   padding: 22px;
+}
+
+/* (DS-G) The line is between rows only: the first row has none. */
+.skelrow:not(:first-child) {
   border-top: 1px solid var(--line);
 }
 
@@ -1032,7 +1016,8 @@ kbd {
   position: absolute;
   inset: 0;
   width: 100%;
-  padding: 0 18px;
+  /* 18 row padding + 18 chevron + 8 gap: the value ends before the chevron. */
+  padding: 0 44px 0 18px;
 }
 
 .fr.pick .l {
@@ -1233,3 +1218,612 @@ kbd {
     display: none !important;
   }
 }
+
+/* ─── (design system 0.2.0) controls ───────────────────────────── */
+
+/* Button: kinds and sizes. secondary and md are the base .btn. */
+.btn.primary {
+  background: var(--p);
+  color: var(--onp);
+  border-color: transparent;
+  font-weight: 600;
+  padding: 0 28px;
+}
+
+.btn.primary:hover {
+  background: #fff;
+}
+
+.btn.primary:disabled:hover {
+  background: var(--p);
+}
+
+.btn.ghost {
+  border-color: transparent;
+  padding: 0 10px;
+  color: var(--muted);
+}
+
+.btn.ghost:hover {
+  color: var(--ink);
+}
+
+.btn.primary.sm {
+  padding: 0 20px;
+}
+
+.btn.icon {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  --r: 22px;
+  border-radius: 22px;
+}
+
+.btn.icon.sm {
+  width: 36px;
+  height: 36px;
+  --r: 18px;
+  border-radius: 18px;
+}
+
+.btn[aria-busy="true"] {
+  cursor: progress;
+}
+
+.btn:active:not(:disabled) {
+  background: var(--raise2);
+}
+
+.btn.primary:active:not(:disabled) {
+  background: var(--p);
+}
+
+.spin {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: spin 0.8s linear infinite;
+  flex: none;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* TextLink and ExternalLink: text that acts. */
+.tlink {
+  --r: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  /* (DS-G) Room for the inside ring; the negative margin gives the room back to the layout. */
+  padding: 6px 8px;
+  margin: -6px -8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.tlink:hover,
+.tlink:focus-visible {
+  text-decoration: underline;
+}
+
+/* (DS-G) The link ring at the edge of its padded box: the inner edge is 3 px from the text. */
+.tlink.ring-in:focus-visible::after,
+.tlink.ring-in[data-ring="on"]::after,
+[data-ring="on"] .tlink.ring-in::after {
+  inset: 0;
+}
+
+/* FormGroup: an optional caption, the card, an optional note. */
+.fgroup + .fgroup {
+  margin-top: 24px;
+}
+
+.fr.off {
+  opacity: 0.4;
+}
+
+.fr input.ti {
+  text-align: right;
+}
+
+.fr .pre {
+  color: var(--faint);
+  font: 14px var(--mono);
+  flex: none;
+  margin-left: auto;
+}
+
+.fr .pre + input {
+  flex: 0 1 auto;
+}
+
+/* SelectRow: the chevron lets clicks through to the select. (DS-G) It sits on the value side, at
+   the right edge of the row. */
+.fr.pick > svg {
+  pointer-events: none;
+  color: var(--faint);
+  margin-left: auto;
+}
+
+/* ValueRow: a fact, not a field. */
+.fr.value {
+  cursor: default;
+}
+
+.fr.value .v {
+  flex: 1;
+  text-align: right;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* TextArea: the one stacked field. It scrolls inside, so the ring of the row is never clipped. */
+.fr.stack {
+  flex-direction: column;
+  align-items: stretch;
+  padding: 14px 18px;
+  gap: 8px;
+}
+
+.tarea {
+  resize: none;
+  border: 0;
+  background: transparent;
+  outline: none;
+  padding: 0;
+  width: 100%;
+  overflow-y: auto;
+  font: 15px / 1.6 var(--sans);
+  color: var(--ink);
+}
+
+.tarea.mono {
+  font: 14px / 1.6 var(--mono);
+}
+
+.fr.stack .count {
+  align-self: flex-end;
+  font-size: 12px;
+  color: var(--faint);
+}
+
+/* Tick: the whole row toggles; a round check on the right. */
+.fr.tick {
+  cursor: pointer;
+  justify-content: space-between;
+}
+
+.fr.tick .tx {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 0;
+}
+
+.fr.tick .d {
+  font-size: 13px;
+  color: var(--faint);
+}
+
+.fr.tick .tk {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: transparent;
+  flex: none;
+}
+
+.fr.tick input:checked ~ .tk {
+  background: var(--p);
+  border-color: var(--p);
+  color: var(--onp);
+}
+
+/* TextField and the list SearchField: the 44 px pill. */
+.field.list {
+  --r: 22px;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 22px;
+  gap: 10px;
+}
+
+.field.list input {
+  font-size: 15px;
+}
+
+.field.bad {
+  border-color: var(--bad);
+}
+
+/* ListRow: the row button and its trailing part. The trailing part is outside the button, so its
+   own buttons are never inside a button; a click on its free space opens the row. */
+.litem {
+  display: flex;
+  align-items: center;
+  border-top: 1px solid var(--line);
+}
+
+.litem:first-child,
+.thead + .litem {
+  border-top: 0;
+}
+
+.litem:hover {
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.litem > .lrow {
+  border-top: 0;
+  flex: 1;
+  min-height: 60px;
+  justify-content: flex-start;
+}
+
+.litem > .lrow:hover {
+  background: transparent;
+}
+
+.litem > .lrow:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.lrow .tx {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.litem > .trail {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 22px;
+  flex: none;
+  cursor: pointer;
+}
+
+/* ─── (design system 0.2.0) the gallery ────────────────────────── */
+
+.dg {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  padding: 32px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.dg-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.dg-state {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dg-sample {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.dg-sample > .fgroup,
+.dg-sample > .list,
+.dg-sample > .field {
+  flex: 1 1 100%;
+}
+
+.dg-note {
+  color: var(--faint);
+  font-size: 14px;
+}
+
+/* (DS-G) A box that cuts what overflows, for the Popover sample (DS-POP-06). */
+.dg-clip {
+  flex: 1 1 100%;
+  height: 120px;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  padding: 12px;
+  border: 1px dashed var(--line2);
+  border-radius: 16px;
+}
+
+/* (DS-G) A short scroll box, for the menu of its last row (DS-MENU-02). */
+.dg-scroll {
+  flex: 1 1 100%;
+  max-height: 180px;
+  overflow-y: auto;
+  border: 1px dashed var(--line2);
+  border-radius: 16px;
+}
+
+.dg-scroll-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+}
+
+/* ─── (design system 0.2.0, DS-G) overlay, field tips, date ─────────────────── */
+
+/* The overlay platform: one fixed div in body. A child at position absolute uses viewport pixels,
+   so a scroll box never clips a popover. */
+.sui-portal {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: var(--z-pop);
+}
+
+.sui-portal > * {
+  pointer-events: auto;
+}
+
+/* Popover: placementOf writes --pop-top and --pop-left. */
+.pop {
+  position: absolute;
+  top: var(--pop-top, 0px);
+  left: var(--pop-left, 0px);
+  background: var(--e-pop);
+  border: 1px solid var(--line2);
+  border-radius: 22px;
+  box-shadow: var(--e-pop-shadow);
+  color: var(--ink);
+}
+
+.pop:focus {
+  outline: none;
+}
+
+.pop.tip {
+  max-width: 280px;
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.pop.tip.bad {
+  color: var(--bad);
+}
+
+/* (DS-G3) The error disc before the label and the info icon after it: a 22 x 22 box with no
+   padding and no background; the icon fills it but for the 3 px where the ring draws. */
+.fr .ftip {
+  --r: 11px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 11px;
+  background: none;
+  display: grid;
+  place-items: center;
+  flex: none;
+  cursor: pointer;
+}
+
+/* The tap target (32 x 44): larger than what shows, and it draws nothing. */
+.fr .ftip::before {
+  content: "";
+  position: absolute;
+  inset: -11px -5px;
+}
+
+/* The ring of a tip at the edge of its box. */
+.ftip.ring-in:focus-visible::after,
+.ftip.ring-in[data-ring="on"]::after,
+[data-ring="on"] .ftip.ring-in::after {
+  inset: 0;
+}
+
+/* The row gap is 12 px; a tip sits 4 px from the label. */
+.fr > .ftip.ferr {
+  margin-right: -8px;
+}
+
+.fr > .ftip.finfo {
+  margin-left: -8px;
+}
+
+.fr .ftip.finfo {
+  color: var(--faint);
+}
+
+.fr .ftip.finfo:hover {
+  color: var(--muted);
+}
+
+.fr .ftip.ferr {
+  color: var(--bad);
+}
+
+/* In a SelectRow the tips sit above the select, so a click on them does not open it. */
+.fr.pick .ftip {
+  position: relative;
+  z-index: 1;
+}
+
+/* The label row of a TextArea: the label, then the tips. */
+.fr.stack .fhead {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* DateInput: the value-side button, as .fr input. */
+.fr .dval {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font: 14px var(--mono);
+  color: var(--muted);
+  text-align: right;
+  cursor: pointer;
+}
+
+.fr .dval:focus {
+  color: var(--ink);
+}
+
+.fr .dval.faint {
+  color: var(--faint);
+}
+
+.fr .dval > svg {
+  color: var(--faint);
+}
+
+.fr .dval:disabled {
+  cursor: default;
+}
+
+/* The calendar popover. */
+.pop.cal {
+  width: 300px;
+  padding: 12px;
+}
+
+.cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.cal-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.pop.cal table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.pop.cal th {
+  padding: 4px 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--faint);
+}
+
+.pop.cal th abbr {
+  text-decoration: none;
+}
+
+.pop.cal td {
+  padding: 1px;
+  text-align: center;
+}
+
+.pop.cal td button {
+  --r: var(--r-sm);
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--ink);
+  font: 13px var(--mono);
+  cursor: pointer;
+}
+
+.pop.cal td button:hover {
+  background: var(--raise2);
+}
+
+.pop.cal td.other button {
+  color: var(--faint);
+}
+
+.pop.cal td[aria-current="date"] button {
+  box-shadow: inset 0 0 0 1px var(--line2);
+}
+
+.pop.cal td[aria-selected="true"] button {
+  background: var(--p);
+  color: var(--onp);
+}
+
+.pop.cal td[aria-disabled="true"] button {
+  color: var(--faint);
+  opacity: 0.5;
+  cursor: default;
+}
+
+.pop.cal td[aria-disabled="true"] button:hover {
+  background: transparent;
+}
+
+.cal-foot {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+/* ─── (design system 0.2.0, DS-G) contract: rules the developer writes ───────────
+ * TextLink   .tlink { padding: 6px 8px; margin: -6px -8px; --r: 10px }
+ *            .tlink.ring-in focus ring at inset 0 (the inner edge 3 px from the text). No height
+ *            or width change in the layout (DS-LINK-01, DS-LINK-02).
+ * Skeleton   .skelrow has no border-top; .skelrow:not(:first-child) { border-top: 1px solid
+ *            var(--line) } (DS-SKEL-01).
+ * SelectRow  .fr.pick > svg { margin-left: auto } (the chevron at the value side);
+ *            .fr.pick select { padding-right: 44px } (DS-SEL-01).
+ * FieldLabel (DS-G3) .fr .ftip (the .ferr and .finfo buttons): width and height 22px, padding 0,
+ *            border 0, background none, --r 11px, flex none, display grid, place-items center;
+ *            its ring-in ring at inset 0. .ftip::before { content: ""; position: absolute;
+ *            inset: -11px -5px } is the tap target (32 x 44); it draws nothing.
+ *            .finfo: color var(--faint), --muted on hover; Icon info 14 px, outline.
+ *            .ferr: color var(--bad); Icon alert 16 px, a filled disc with a --bg "!".
+ *            In .fr.pick they have position relative and z-index 1, above the select.
+ *            Order: ferr, label, finfo; gap 4 px. The row ring does not show while a .ftip has
+ *            the focus (DS-FORM-07).
+ *            .pop.tip.bad { color: var(--bad) }.
+ * No line    (DS-G) the error line goes: remove .fr:has(> .fnote), .fr > .fnote, .fr > .fnote.bad
+ *            and .fr.stack > .fnote. A row with an error keeps its 50 px height (DS-FORM-17).
+ * Disabled   .fr.off { opacity: 0.4 } on the whole row (exists); FieldRow now sets it (DS-FORM-06).
+ * Overlay    .sui-portal { position: fixed; inset: 0; pointer-events: none; z-index: var(--z-pop) }
+ *            .sui-portal > * { pointer-events: auto }
+ *            .pop { position: absolute; top: var(--pop-top); left: var(--pop-left); the --e-pop
+ *            look: background var(--pop), border 1px var(--line2), radius 22px, shadow }
+ *            .pop.tip { max-width: 280px; padding: 12px 14px; font-size: 13px; color: var(--muted) }
+ *            .pop.cal { padding: 12px; width: 300px }; .cal day cells 36 x 36, radius var(--r-sm).
+ *            The old .popover absolute rules (top 54px, .up, .left) go: PopoverMenu uses .pop.
+ * Token      --z-pop: 50 in tokens.css.
+ * DateInput  .fr .dval: the value-side button, as .fr input (14 px mono, --muted, --ink on focus,
+ *            right-aligned, flex 1), the calendar icon after the text.
+ */

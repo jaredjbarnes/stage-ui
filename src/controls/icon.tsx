@@ -45,7 +45,12 @@ export type IconName =
   | "link"
   | "list"
   | "list-ordered"
-  | "quote";
+  | "quote"
+  | "external"
+  | "eye"
+  | "info"
+  | "alert"
+  | "calendar";
 
 const PATHS: Record<IconName, ReactNode> = {
   back: <path d="M15 5l-7 7 7 7" />,
@@ -231,6 +236,36 @@ const PATHS: Record<IconName, ReactNode> = {
   ),
   tool: (
     <path d="M14.5 6.5a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.5-7.5zM5 5l3.5 3.5M4 9h3M9 4v3" />
+  ),
+  // (design system 0.2.0) ExternalLink and the password reveal.
+  external: <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />,
+  eye: (
+    <>
+      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
+      <circle cx="12" cy="12" r="3" />
+    </>
+  ),
+  // (DS-G) The InfoTip button, the error mark of a form row, and the DateInput button.
+  info: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 11v5M12 8h.01" />
+    </>
+  ),
+  // (DS-G3) The error mark is a FILLED disc with the "!" cut in the page color (--bg), so it never
+  // reads as an upside-down "info": fill against outline, red against grey. --bg, not white: the
+  // dark theme --bad is a light red, and a white "!" on it has too little contrast.
+  alert: (
+    <>
+      <circle cx="12" cy="12" r="10" fill="currentColor" stroke="none" />
+      <path d="M12 7v6.5M12 17h.01" stroke="var(--bg, #0d0f12)" strokeWidth="2.6" />
+    </>
+  ),
+  calendar: (
+    <>
+      <rect x="4" y="5.5" width="16" height="14.5" rx="2" />
+      <path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" />
+    </>
   ),
 };
 
