@@ -3,7 +3,9 @@ import { describe, expect, it } from "vitest";
 import { type CssRule, declarationOf, stageCssRules } from "../../testing/css_rules";
 import { classesOf, markupOf } from "../../testing/markup";
 import { Button } from "../button";
+import { fixedToday } from "../../time/fixed_today";
 import { Chip } from "../chip";
+import { DateInput } from "../date_input";
 import { FieldRow } from "../field_row";
 import { ListRow } from "../list_row";
 import { SearchField } from "../search_field";
@@ -32,6 +34,27 @@ const CONTROLS: Readonly<Record<string, ReactElement>> = {
     <FieldRow label="Name">
       {(id, describedBy) => (
         <TextInput id={id} describedBy={describedBy} value="" onChange={none} />
+      )}
+    </FieldRow>
+  ),
+  // (DS-G) A described row draws the info button too.
+  DescribedFieldRow: (
+    <FieldRow label="Name" description="The name of the agent.">
+      {(id, describedBy) => (
+        <TextInput id={id} describedBy={describedBy} value="" onChange={none} />
+      )}
+    </FieldRow>
+  ),
+  DateInput: (
+    <FieldRow label="Starts on">
+      {(id, describedBy) => (
+        <DateInput
+          id={id}
+          describedBy={describedBy}
+          value="2026-12-27"
+          today={fixedToday("2026-12-27")}
+          onChange={none}
+        />
       )}
     </FieldRow>
   ),
@@ -78,14 +101,16 @@ function isRingRule({ selector }: CssRule): boolean {
 }
 
 describe("The ring (design system 0.2.0)", () => {
-  it("DS-RING-01: each control class has an inside ring", () => {
-    const rules = stageCssRules();
-    const ringRules = rules.filter(isRingRule);
+  // (DS-G) DS-RING-01 is retired (it asked for an inset of 3px or more): DS-RING-04 replaces it.
+  it("DS-RING-04: each control class has an inside ring; none is drawn outside the box", () => {
+    const ringRules = stageCssRules().filter(isRingRule);
     const insets = ringRules.flatMap(({ selector, body }) => {
       const inset = declarationOf(body, "inset");
 
       return inset == null ? [] : [{ selector, lengths: insetLengths(inset) }];
     });
+    const insetOf = (test: (selector: string) => boolean) =>
+      insets.filter(({ selector }) => test(selector)).map(({ lengths }) => lengths);
     const withoutRing = Object.entries(CONTROLS).flatMap(([name, element]) => {
       const classes = [...markupOf(element).matchAll(/class="([^"]*)"/g)].flatMap((m) =>
         classesOf(`class="${m[1]}"`)
@@ -94,12 +119,16 @@ describe("The ring (design system 0.2.0)", () => {
       return classes.includes("ring-in") || classes.includes("ring-in-within") ? [] : [name];
     });
 
-    expect(ringRules.some(({ selector }) => /\.ring-in(?![\w-])/.test(selector))).toBe(true);
     expect(ringRules.some(({ selector }) => selector.includes(".ring-in-within"))).toBe(true);
-    expect(insets.length).toBeGreaterThan(0);
     expect(
-      insets.filter(({ lengths }) => lengths.some((n) => !(n >= 3))).map(({ selector }) => selector)
+      insets.filter(({ lengths }) => lengths.some((n) => !(n >= 0))).map(({ selector }) => selector)
     ).toEqual([]);
+    // The default ring: the plain .ring-in rule, at 3px.
+    expect(
+      insetOf((selector) => selector.startsWith(".ring-in:focus-visible::after"))
+    ).toContainEqual([3]);
+    // The link ring: a .tlink ring rule, at 0.
+    expect(insetOf((selector) => selector.includes(".tlink"))).toContainEqual([0]);
     expect(withoutRing).toEqual([]);
   });
 

@@ -1,15 +1,18 @@
 import { describe, expect, it } from "vitest";
+import { fixedToday } from "../../time/fixed_today";
 import { declarationOf, stageCssRules } from "../../testing/css_rules";
 import { attrOf, classesOf, markupOf, tagsOf, textOf } from "../../testing/markup";
 import { Button } from "../button";
 import { Chip } from "../chip";
+import { DateInput } from "../date_input";
 import { FieldRow } from "../field_row";
 import { FormGroup } from "../form_group";
+import { Icon } from "../icon";
 import { List, ListRow } from "../list_row";
 import { SearchField } from "../search_field";
 import { Segmented } from "../segmented";
 import { TextArea } from "../text_area";
-import { TextInput, type TextInputKind } from "../text_input";
+import { INPUT_OF, TextInput, type TextInputKind } from "../text_input";
 import { TextLink } from "../text_link";
 import { Tick } from "../tick";
 import { ValueRow } from "../value_row";
@@ -21,16 +24,50 @@ import { ValueRow } from "../value_row";
 const none = () => {};
 
 // A FieldRow "Name" with a TextInput, as an app composes it.
-function nameRow(error?: string, help?: string) {
+// (DS-G) `help` is gone; `disabled` is on the row.
+function nameRow(disabled?: boolean) {
   return markupOf(
     <FormGroup>
-      <FieldRow label="Name" error={error} help={help}>
+      <FieldRow label="Name" disabled={disabled}>
         {(id, describedBy) => (
           <TextInput id={id} describedBy={describedBy} value="ada" onChange={none} />
         )}
       </FieldRow>
     </FormGroup>
   );
+}
+
+
+// (DS-G) Each open tag of the markup with its place, its name and its attribute text.
+interface PlacedTag {
+  at: number;
+  name: string;
+  attrs: string;
+}
+
+// The first tag of this name (with this class, when given), or a tag at -1 when there is none.
+function firstTag(markup: string, name: string, className?: string): PlacedTag {
+  const tags = [...markup.matchAll(/<(\w+)(\s[^>]*)?>/g)].map((m) => ({
+    at: m.index ?? -1,
+    name: m[1] ?? "",
+    attrs: m[2] ?? "",
+  }));
+
+  return (
+    tags.find(
+      (tag) => tag.name === name && (className == null || classesOf(tag.attrs).includes(className))
+    ) ?? { at: -1, name, attrs: "" }
+  );
+}
+
+// The attribute text of the open tag right before a text ("" when there is none).
+function tagBeforeText(markup: string, text: string): string {
+  return [...markup.matchAll(/<\w+(\s[^>]*)?>([^<]*)</g)].find((m) => m[2] === text)?.[1] ?? "";
+}
+
+// The d of the first path of an icon, to find that icon in a markup.
+function iconPathOf(name: "calendar"): string {
+  return attrOf(tagsOf(markupOf(<Icon name={name} />), "path")[0] ?? "", "d") ?? "";
 }
 
 describe("Button and TextLink (design system 0.2.0)", () => {
@@ -80,16 +117,16 @@ describe("Form layout (design system 0.2.0)", () => {
     expect(attrOf(label ?? "", "for")).toBe(id);
   });
 
-  it("DS-FORM-02: an error is tied to its control", () => {
-    const markup = nameRow("Write a name", "The name of the agent.");
-    const [input] = tagsOf(markup, "input");
-    const describedBy = attrOf(input ?? "", "aria-describedby") ?? "";
-    const errorTag = [...markup.matchAll(/<(\w+)(\s[^>]*)?>Write a name</g)][0]?.[2] ?? "";
+  // (DS-G) DS-FORM-02 is retired. Its successors DS-FORM-04 and DS-FORM-05 (the error mark and line)
+  // are on hold while the architect revises the field error.
+  it("DS-FORM-06: a disabled row dims its label too", () => {
+    const markup = nameRow(true);
+    const row = firstTag(markup, "div", "fr");
+    const label = firstTag(markup, "label");
 
-    expect(attrOf(input ?? "", "aria-invalid")).toBe("true");
-    expect(describedBy).not.toBe("");
-    expect(attrOf(errorTag, "id")).toBe(describedBy);
-    expect(markup).not.toContain("The name of the agent.");
+    expect(classesOf(row.attrs)).toContain("off");
+    expect(attrOf(firstTag(markup, "input").attrs, "disabled")).not.toBeNull();
+    expect(label.at).toBeGreaterThan(row.at);
   });
 
   it("DS-FORM-03: a read-only fact is not focusable", () => {
@@ -116,9 +153,16 @@ describe("Form layout (design system 0.2.0)", () => {
 });
 
 describe("Text inputs (design system 0.2.0)", () => {
-  it("DS-INPUT-01: each kind gives the right input", () => {
+  // (DS-G) DS-INPUT-01 is retired: DS-INPUT-05 replaces it.
+  it("DS-INPUT-05: each kind gives the right input; date is not a kind", () => {
     const inputOf = (kind: TextInputKind) => {
-      const markup = markupOf(<TextInput id={`f-${kind}`} kind={kind} value="" onChange={none} />);
+      const markup = markupOf(
+        <FieldRow label={`A ${kind}`}>
+          {(id, describedBy) => (
+            <TextInput id={id} describedBy={describedBy} kind={kind} value="" onChange={none} />
+          )}
+        </FieldRow>
+      );
 
       return { markup, input: tagsOf(markup, "input")[0] ?? "" };
     };
@@ -127,7 +171,8 @@ describe("Text inputs (design system 0.2.0)", () => {
     const password = inputOf("password");
     const number = inputOf("number");
     const money = inputOf("money");
-    const date = inputOf("date");
+    // @ts-expect-error (DS-G) date is not a kind of TextInput: DateInput replaces it.
+    const dateKind: TextInputKind = "date";
 
     expect(attrOf(text.input, "type") ?? "text").toBe("text");
     expect(attrOf(email.input, "type")).toBe("email");
@@ -135,7 +180,29 @@ describe("Text inputs (design system 0.2.0)", () => {
     expect(attrOf(number.input, "inputmode")).toBe("numeric");
     expect(attrOf(money.input, "inputmode")).toBe("decimal");
     expect(textOf(money.markup)).toContain("$");
-    expect(attrOf(date.input, "type")).toBe("date");
+    expect(Object.keys(INPUT_OF)).not.toContain(dateKind);
+  });
+
+  it("DS-INPUT-06: the reveal button follows the row", () => {
+    const markup = markupOf(
+      <FieldRow label="Key" disabled>
+        {(id, describedBy) => (
+          <TextInput
+            id={id}
+            describedBy={describedBy}
+            kind="password"
+            revealable
+            value="secret"
+            onChange={none}
+          />
+        )}
+      </FieldRow>
+    );
+    const buttons = tagsOf(markup, "button");
+
+    expect(attrOf(tagsOf(markup, "input")[0] ?? "", "disabled")).not.toBeNull();
+    expect(buttons).toHaveLength(1);
+    expect(attrOf(buttons[0] ?? "", "disabled")).not.toBeNull();
   });
 
   it("DS-INPUT-02: the search light runs only on request (breaking change)", () => {
@@ -175,6 +242,42 @@ describe("TextArea (design system 0.2.0)", () => {
 
     expect(hasNoResize(mono)).toBe(true);
     expect(hasNoResize(prose)).toBe(true);
+  });
+});
+
+describe("DateInput (DS-G)", () => {
+  // A DateInput in a FieldRow "Starts on", with the fixed day 2026-12-27.
+  const startsOn = (value: "2026-12-27" | null, disabled?: boolean) =>
+    markupOf(
+      <FieldRow label="Starts on" disabled={disabled}>
+        {(id, describedBy) => (
+          <DateInput
+            id={id}
+            describedBy={describedBy}
+            value={value}
+            today={fixedToday("2026-12-27")}
+            onChange={none}
+          />
+        )}
+      </FieldRow>
+    );
+
+  it("DS-DATE-09: the closed field names its day", () => {
+    const set = startsOn("2026-12-27");
+    const empty = startsOn(null);
+    const off = startsOn(null, true);
+    const button = firstTag(set, "button");
+    const labelFor = attrOf(firstTag(set, "label").attrs, "for");
+    const calendarAt = set.indexOf(`d="${iconPathOf("calendar")}"`);
+
+    expect(attrOf(button.attrs, "id")).toBe(labelFor);
+    expect(textOf(set)).toContain("Dec 27, 2026");
+    expect(attrOf(button.attrs, "aria-haspopup")).toBe("dialog");
+    expect(attrOf(button.attrs, "aria-expanded")).toBe("false");
+    expect(calendarAt).toBeGreaterThan(button.at);
+    expect(textOf(empty)).toContain("Choose a day");
+    expect(classesOf(tagBeforeText(empty, "Choose a day"))).toContain("faint");
+    expect(attrOf(firstTag(off, "button").attrs, "disabled")).not.toBeNull();
   });
 });
 
