@@ -36,17 +36,12 @@ function tlinkRingBodies(): string[] {
 }
 
 describe("Control CSS (DS-G)", () => {
-  it("DS-LINK-01: the link ring has room, and the layout gives the room back", () => {
-    const rings = tlinkRingBodies();
-    const radius =
-      valueOf(".tlink", "--r") ??
-      rings.map((body) => declarationOf(body, "--r")).find((value) => value != null) ??
-      null;
-
+  // (DS-G ruling 4) DS-LINK-01 is retired: DS-LINK-03 replaces it. --r is on .tlink itself.
+  it("DS-LINK-03: the link ring has room, and the layout gives the room back", () => {
     expect(valueOf(".tlink", "padding")).toBe("6px 8px");
     expect(valueOf(".tlink", "margin")).toBe("-6px -8px");
-    expect(rings.map((body) => declarationOf(body, "inset"))).toContain("0");
-    expect(radius).toBe("10px");
+    expect(valueOf(".tlink", "--r")).toBe("10px");
+    expect(tlinkRingBodies().map((body) => declarationOf(body, "inset"))).toContain("0");
   });
 
   it("DS-SEL-01: the chevron sits on the value side", () => {

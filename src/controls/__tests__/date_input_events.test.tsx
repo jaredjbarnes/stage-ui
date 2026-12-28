@@ -48,9 +48,12 @@ function dayButton(label: string): HTMLButtonElement {
   return one<HTMLButtonElement>(calendar() ?? document, `[role="grid"] button[aria-label="${label}"]`);
 }
 
-// An attribute of a day: on its button, else on its gridcell.
+// (DS-G ruling 1) An attribute of the gridcell <td> of a day button. The day state (aria-selected,
+// aria-current, aria-disabled) is on the gridcell; the roving tabindex and the focus are on the button.
 function cellAttr(button: HTMLElement, name: string): string | null {
-  return button.getAttribute(name) ?? button.closest('[role="gridcell"]')?.getAttribute(name) ?? null;
+  const cell = button.closest("td");
+
+  return cell?.getAttribute("role") === "gridcell" ? cell.getAttribute(name) : null;
 }
 
 describe("DateInput (DS-G)", () => {
@@ -105,6 +108,7 @@ describe("DateInput (DS-G)", () => {
     click(late);
 
     expect(cellAttr(late, "aria-disabled")).toBe("true");
+    expect(late.hasAttribute("disabled")).toBe(false);
     expect(changes).toEqual([]);
     expect(calendar()).not.toBeNull();
   });

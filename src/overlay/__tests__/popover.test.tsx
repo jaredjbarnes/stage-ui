@@ -2,12 +2,11 @@
 import { type ReactNode, useRef, useState } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { click, focusOn, key, mount, one, pointerDown, portal, unmountAll } from "../../testing/dom_mount";
-import { OverlayContext } from "../../overlay/overlay_context";
-import { OverlayStack } from "../../overlay/overlay_stack";
-import { Popover, type PopoverCloseReason, type PopoverFocus } from "../../overlay/popover";
+import { OverlayContext } from "../overlay_context";
+import { OverlayStack } from "../overlay_stack";
+import { Popover, type PopoverCloseReason, type PopoverFocus } from "../popover";
 
-// (design system 0.2.0, DS-G) Popover in happy-dom, over its own OverlayStack. (It is in controls/
-// because the raw-control audit allows raw buttons only there.) Each onClose records
+// (design system 0.2.0, DS-G) Popover in happy-dom, over its own OverlayStack. Each onClose records
 // its reason. The owner keeps the open state, as an app does. Nothing waits on time.
 
 afterEach(unmountAll);

@@ -7,7 +7,8 @@ import { FieldRow } from "../field_row";
 import { TextInput } from "../text_input";
 
 // (design system 0.2.0, DS-G) The description of a field behind its info button, in happy-dom.
-// A browser turns Enter on a button into a click; happy-dom does not, so "press Enter" clicks.
+// (DS-G ruling 2) A browser turns Enter on a button into a click; happy-dom does not, so the test
+// clicks the button to stand for Enter. The browser scenarios check the real keys.
 // Nothing waits on time.
 
 afterEach(unmountAll);
@@ -36,6 +37,7 @@ describe("The description of a field (DS-G)", () => {
     const container = nameRow();
     const info = one<HTMLButtonElement>(container, "button.finfo");
 
+    // Enter on the info button (a click stands for it).
     click(info);
     const box = tipBox();
     const opened = {

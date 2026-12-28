@@ -44,15 +44,25 @@ describe("rawControlsOf (design system 0.2.0)", () => {
     );
   });
 
-  it("DS-AUDIT-02: stage-ui keeps raw elements in its controls", () => {
-    const files = sourceFiles(SRC).filter((file) => !file.startsWith("controls/"));
+  // (DS-G ruling 3) DS-AUDIT-02 is retired: DS-AUDIT-04 replaces it. The caller picks the files;
+  // rawControlsOf stays pure.
+  it("DS-AUDIT-04: stage-ui keeps raw elements in its controls; tests are not audited", () => {
+    const isTest = (file: string) => file.includes("__tests__/") || file.includes(".test.");
+    const all = sourceFiles(SRC);
+    const files = all.filter((file) => !file.startsWith("controls/") && !isTest(file));
     const hits = files.flatMap((file) =>
       rawControlsOf(readFileSync(join(SRC, file), "utf8")).map(
         ({ line, rule }) => `${file}:${line} ${rule}`
       )
     );
+    // A test file with raw buttons (the Popover anchors) is left out of the audit.
+    const popoverTest = "overlay/__tests__/popover.test.tsx";
+    const popoverTestHits = rawControlsOf(readFileSync(join(SRC, popoverTest), "utf8"));
 
     expect(files.length).toBeGreaterThan(10);
     expect(hits).toEqual([]);
+    expect(all).toContain(popoverTest);
+    expect(files).not.toContain(popoverTest);
+    expect(popoverTestHits.length).toBeGreaterThan(0);
   });
 });
