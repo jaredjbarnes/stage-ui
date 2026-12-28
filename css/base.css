@@ -1780,10 +1780,14 @@ kbd {
  *            var(--line) } (DS-SKEL-01).
  * SelectRow  .fr.pick > svg { margin-left: auto } (the chevron at the value side);
  *            .fr.pick select { padding-right: 44px } (DS-SEL-01).
- * FieldLabel .fr .ftip (the .finfo and .ferr buttons): 28 x 28 round ghost button with a 16 px
- *            icon, flex none, its own ring-in; .finfo --faint (--ink on hover), .ferr --bad.
+ * FieldLabel (DS-G3) .fr .ftip (the .ferr and .finfo buttons): width and height 22px, padding 0,
+ *            border 0, background none, --r 11px, flex none, display grid, place-items center;
+ *            its ring-in ring at inset 0. .ftip::before { content: ""; position: absolute;
+ *            inset: -11px -5px } is the tap target (32 x 44); it draws nothing.
+ *            .finfo: color var(--faint), --muted on hover; Icon info 14 px, outline.
+ *            .ferr: color var(--bad); Icon alert 16 px, a filled disc with a --bg "!".
  *            In .fr.pick they have position relative and z-index 1, above the select.
- *            Order: label, finfo, ferr; gap 6 px. The row ring does not show while a .ftip has
+ *            Order: ferr, label, finfo; gap 4 px. The row ring does not show while a .ftip has
  *            the focus (DS-FORM-07).
  *            .pop.tip.bad { color: var(--bad) }.
  * No line    (DS-G) the error line goes: remove .fr:has(> .fnote), .fr > .fnote, .fr > .fnote.bad

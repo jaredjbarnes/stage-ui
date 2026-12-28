@@ -3,7 +3,8 @@ import { TipButton } from "./tip_button";
 // (design system 0.2.0, DS-G) The error of a field, behind a red circle after its label. Jared:
 // "Lets have the circle error clickable and tapable." No error line under the row: the row keeps
 // its centered layout and its 50 px height.
-// = TipButton with id `${rowId}-err`, icon "alert", label "Error: <label>", tone "bad". The class
+// = TipButton with id `${rowId}-err`, icon "alert", label "Error: <label>", tone "bad". (DS-G3) It
+// sits LEFT of the label (Jared: "error on the left of the label and the info on the right side"). The class
 // `ferr` is on the button too.
 // A new error does NOT open the popover by itself: it would cover the next row and take the focus
 // while the person types. The red circle, the `bad` row class and aria-invalid on the control are

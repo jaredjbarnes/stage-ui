@@ -7,10 +7,16 @@ import { Icon, type IconName } from "./icon";
 // (design system 0.2.0, DS-G) The one "icon that opens a short text" of a form row. InfoTip and
 // ErrorTip are this button with a fixed icon, label and tone, so the two behave the same.
 //
-// Draw: <button type="button" id={id} class="ib ftip ring-in {tone}"> with Icon `icon` (16 px),
-// aria-label `label`, aria-expanded, aria-controls = `${id}-pop`. Its hit box is 28 x 28 inside the
-// 50 px row (no taller row). In a SelectRow it sits above the select (z-index), so a click or a tap
-// on it does not open the select. Tone "info": --faint, --ink on hover. Tone "bad": --bad.
+// Draw: <button type="button" id={id} class="ftip ring-in {tone}"> with Icon `icon`, aria-label
+// `label`, aria-expanded, aria-controls = `${id}-pop`. (DS-G3, Jared: "too much padding on it")
+// The VISIBLE box is 22 x 22 with no padding, no background and no border (not the .ib look):
+// the icon fills it but for 3 px, and the ring (inset 0, --r 11px) draws in that 3 px.
+// The TAP target is larger than what shows: a ::before at inset -11px -5px (32 x 44) takes the
+// click and the tap, with nothing drawn. In a SelectRow the button sits above the select
+// (z-index), so a click or a tap on it does not open the select.
+// Tone "info": Icon "info" 14 px, outline, --faint (--muted on hover): small and quiet.
+// Tone "bad":  Icon "alert" 16 px, a FILLED --bad disc with a "!" in --bg: larger and loud.
+// Fill, color and size all differ, so the two never look like mirror glyphs (also in grey).
 // (DS-G ruling 2) No key handler: a native button turns Enter and Space into a click, and a second
 // handler would toggle two times. A service test clicks to stand for Enter; the browser scenarios
 // check the real keys.

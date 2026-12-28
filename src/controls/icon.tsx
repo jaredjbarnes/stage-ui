@@ -252,10 +252,13 @@ const PATHS: Record<IconName, ReactNode> = {
       <path d="M12 11v5M12 8h.01" />
     </>
   ),
+  // (DS-G3) The error mark is a FILLED disc with the "!" cut in the page color (--bg), so it never
+  // reads as an upside-down "info": fill against outline, red against grey. --bg, not white: the
+  // dark theme --bad is a light red, and a white "!" on it has too little contrast.
   alert: (
     <>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 7.5v5.5M12 16.5h.01" />
+      <circle cx="12" cy="12" r="10" fill="currentColor" stroke="none" />
+      <path d="M12 7v6.5M12 17h.01" stroke="var(--bg, #0d0f12)" strokeWidth="2.6" />
     </>
   ),
   calendar: (

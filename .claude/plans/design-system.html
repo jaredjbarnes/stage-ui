@@ -163,7 +163,7 @@ html { scroll-behavior: smooth; }
 .sp-list{width:420px;border-radius:16px;background:rgba(255,255,255,.045)}.sp-lrow{position:relative;display:flex;gap:12px;align-items:center;min-height:60px;padding:0 18px;border-radius:16px}.sp-lrow .t{font-weight:600}.sp-lrow .d{color:#a3a9b2;font-size:14px}
 .sp-link{position:relative;text-decoration:underline;border-radius:6px;padding:0 2px}
 .sp-i,.sp-e{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;font:600 10px Inter,system-ui,sans-serif;margin-left:-6px}
-.sp-i{border:1.5px solid #8a919b;color:#8a919b}.sp-e{border:1.5px solid #f2a3a3;color:#f2a3a3}
+.sp-i{width:13px;height:13px;border:1.2px solid #8a919b;color:#8a919b;font-size:9px;margin-left:-8px}.sp-e{background:#f2a3a3;color:#0d0f12;font-weight:800;margin:0 -8px 0 0}
 .sp-off{opacity:.4}
 .sp-pop{display:inline-block;max-width:280px;padding:12px 14px;border-radius:22px;background:#1c2026;border:1px solid rgba(255,255,255,.14);box-shadow:0 12px 40px #0008;font-size:13px;color:#a3a9b2;margin:6px 0}
 .sp-cal{display:inline-block;padding:12px;border-radius:22px;background:#1c2026;border:1px solid rgba(255,255,255,.14);box-shadow:0 12px 40px #0008;font-size:13px}
@@ -216,7 +216,7 @@ html { scroll-behavior: smooth; }
     <div class="cell"><span class="k">Repository</span><span class="v">~/Documents/projects/stage-ui (worktree stage-ui-ds); consumer code-squad</span></div>
     <div class="cell"><span class="k">Module</span><span class="v">src/controls, src/audit, src/testing/gallery_catalog.ts, css/tokens.css, css/base.css</span></div>
     <div class="cell"><span class="k">Detail level</span><span class="v">Full for 0.2.0. Look and rules only for 0.3.0 and 0.4.0.</span></div>
-    <div class="cell"><span class="k">Revision</span><span class="v">DS-G2 · 2026-12-28 · Error answer: the error circle is a button with a popover; no error line. DS-G · 2026-12-28 · Gallery feedback: the overlay layer (S11), DateInput (S12), field descriptions and the error mark, disabled rows, the SelectRow chevron, the TextLink ring and the skeleton line. DS · 2026-12-27 · First issue.</span></div>
+    <div class="cell"><span class="k">Revision</span><span class="v">DS-G3 · 2026-12-28 · Feedback 2: the error disc left of the label, the info right; filled against outline; no visible padding. DS-G2 · 2026-12-28 · Error answer: the error circle is a button with a popover; no error line. DS-G · 2026-12-28 · Gallery feedback: the overlay layer (S11), DateInput (S12), field descriptions and the error mark, disabled rows, the SelectRow chevron, the TextLink ring and the skeleton line. DS · 2026-12-27 · First issue.</span></div>
   </div>
   <div class="legend"><span class="mark new">new</span> <span class="mark changed">changed</span> <span class="mark removed">removed</span></div>
 </div>
@@ -507,8 +507,8 @@ classDiagram
     </div>
     <div class="part">
       <div class="partlabel"><span class="n">4</span><h4>Behavior</h4></div>
-<div class="spec"><div class="sp-group"><div class="sp-fr">Name <span class="sp-i">i</span><span class="v">ada</span></div><div class="sp-fr sp-ring">Client ID <span class="sp-i">i</span> <span class="sp-e">!</span><span class="v">abc-123</span></div><div class="sp-fr sp-off">Region<span class="v">us-east</span></div><div class="sp-fr">Created<span class="v">Dec 26, 2026</span></div></div><div class="lab">A FormGroup: a FieldRow with a description (the info icon), a focused FieldRow with an error (the error circle; a click shows the words, and no line pushes the row), a disabled FieldRow (the label dims too), and a ValueRow.</div></div>
-<div class="tablewrap"><table><thead><tr><th>Rule</th><th>Value</th></tr></thead><tbody><tr><td>The one layout</td><td>Label left, control right, 50 px rows in a card. No stacked fields, except TextArea.</td></tr><tr><td>Description <span class="mark changed">changed</span></td><td>An info icon after the label. A click, Enter or Space opens a popover with the text; Escape closes it and the focus goes back to the icon. A hidden copy of the text is the description of the control. No help line. (DS-G)</td></tr><tr><td>Error <span class="mark changed">changed</span></td><td>A circle with "!" in --bad right of the label (and of the info icon). It is a button: a click, a tap, Enter or Space opens the words in a popover; Escape closes it. No line under the row, so the row keeps its height. A hidden copy of the words is the description of the control; aria-invalid. It never opens by itself. (DS-G answer)</td></tr><tr><td>Read only</td><td>A ValueRow, not a disabled input.</td></tr><tr><td>Disabled <span class="mark changed">changed</span></td><td>FieldRow disabled: opacity 0.4 on the whole row, the label too. The control reads it from the row. (DS-G)</td></tr><tr><td>Space</td><td>24 px between groups; the title 8 px above its card.</td></tr></tbody></table></div>
+<div class="spec"><div class="sp-group"><div class="sp-fr">Name <span class="sp-i">i</span><span class="v">ada</span></div><div class="sp-fr sp-ring"><span class="sp-e">!</span>Client ID <span class="sp-i">i</span><span class="v">abc-123</span></div><div class="sp-fr sp-off">Region<span class="v">us-east</span></div><div class="sp-fr">Created<span class="v">Dec 26, 2026</span></div></div><div class="lab">A FormGroup: a FieldRow with a description (the info icon), a focused FieldRow with an error (the filled red disc left of the label; a click shows the words, and no line pushes the row), a disabled FieldRow (the label dims too), and a ValueRow.</div></div>
+<div class="tablewrap"><table><thead><tr><th>Rule</th><th>Value</th></tr></thead><tbody><tr><td>The one layout</td><td>Label left, control right, 50 px rows in a card. No stacked fields, except TextArea.</td></tr><tr><td>Description <span class="mark changed">changed</span></td><td>An info icon after the label. A click, Enter or Space opens a popover with the text; Escape closes it and the focus goes back to the icon. A hidden copy of the text is the description of the control. No help line. (DS-G)</td></tr><tr><td>Error <span class="mark changed">changed</span></td><td>A filled --bad disc with a dark "!", LEFT of the label (DS-G3). The info is a small grey outline "i" RIGHT of the label. Both are 22 px buttons with no visible padding and a 32 x 44 tap target. The error is a button: a click, a tap, Enter or Space opens the words in a popover; Escape closes it. No line under the row, so the row keeps its height. A hidden copy of the words is the description of the control; aria-invalid. It never opens by itself. (DS-G answer)</td></tr><tr><td>Read only</td><td>A ValueRow, not a disabled input.</td></tr><tr><td>Disabled <span class="mark changed">changed</span></td><td>FieldRow disabled: opacity 0.4 on the whole row, the label too. The control reads it from the row. (DS-G)</td></tr><tr><td>Space</td><td>24 px between groups; the title 8 px above its card.</td></tr></tbody></table></div>
 
     </div>
     <div class="part">
@@ -613,9 +613,9 @@ classDiagram
             <dt>Then</dt><dd>The box opens with the text. The input stays disabled.</dd>
           </dl>
         </div>
-        <div class="scn" id="DS-FORM-13">
+        <div class="scn retired" id="DS-FORM-13">
           <div class="scn-head"><code>DS-FORM-13</code><span class="pri p0">P0</span><span class="layer">service</span></div>
-          <p class="scn-title">An error is a circle button, tied to its control, with no line. (DS-G answer)</p>
+          <p class="scn-title"><span class="mark removed">retired</span> DS-G3: the error button is before the label. Replaced by DS-FORM-19. Old rule: An error is a circle button, tied to its control, with no line. (DS-G answer)</p>
           <dl class="gwt">
             <dt>Given</dt><dd>A FieldRow "Name" with the error "Write a name." and no description.</dd>
             <dt>When</dt><dd>Read the markup.</dd>
@@ -631,13 +631,49 @@ classDiagram
             <dt>Then</dt><dd>First click: a role=dialog box labelled "Error: Name" in the portal holds "Write a name."; aria-expanded="true". Second click: no box. Enter: the box again, and it has the focus. Escape: no box; the focus is on the error button.</dd>
           </dl>
         </div>
-        <div class="scn" id="DS-FORM-15">
+        <div class="scn retired" id="DS-FORM-15">
           <div class="scn-head"><code>DS-FORM-15</code><span class="pri p1">P1</span><span class="layer">service</span></div>
-          <p class="scn-title">Tab goes info, error, then the control. (DS-G answer)</p>
+          <p class="scn-title"><span class="mark removed">retired</span> DS-G3: the order is error, info, control. Replaced by DS-FORM-18. Old rule: Tab goes info, error, then the control. (DS-G answer)</p>
           <dl class="gwt">
             <dt>Given</dt><dd>A mounted FieldRow "Name" with a description and an error.</dd>
             <dt>When</dt><dd>Read the focusable elements of the row in DOM order.</dd>
             <dt>Then</dt><dd>button.finfo, button.ferr, the input. No other element of the row is focusable.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-FORM-18">
+          <div class="scn-head"><code>DS-FORM-18</code><span class="pri p1">P1</span><span class="layer">service</span></div>
+          <p class="scn-title">Tab goes error, info, then the control. (DS-G3)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A mounted FieldRow "Name" with a description and an error.</dd>
+            <dt>When</dt><dd>Read the focusable elements of the row in DOM order.</dd>
+            <dt>Then</dt><dd>button.ferr, button.finfo, the input. No other element of the row is focusable.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-FORM-19">
+          <div class="scn-head"><code>DS-FORM-19</code><span class="pri p0">P0</span><span class="layer">service</span></div>
+          <p class="scn-title">An error is a circle button before the label, tied to its control, with no line. (DS-G3)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A FieldRow "Name" with the error "Write a name." and no description.</dd>
+            <dt>When</dt><dd>Read the markup.</dd>
+            <dt>Then</dt><dd>In order: button.ferr with aria-label "Error: Name", aria-expanded="false" and aria-controls, then the label, then the input. A span.sr with id &lt;id&gt;-error holds "Write a name.". The input has aria-invalid="true" and aria-describedby="&lt;id&gt;-error". The row has the class bad. No div.fnote and no popover are drawn.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-FORM-21">
+          <div class="scn-head"><code>DS-FORM-21</code><span class="pri p0">P0</span><span class="layer">service</span></div>
+          <p class="scn-title">The tip buttons are small, with a larger tap target. (DS-G3)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>The rules of .ftip in css/base.css.</dd>
+            <dt>When</dt><dd>The test parses the rules.</dd>
+            <dt>Then</dt><dd>.ftip: width 22px, height 22px, padding 0, no background, --r 11px; its focus ring rule has inset 0. .ftip::before has content "" and inset -11px -5px.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-FORM-22">
+          <div class="scn-head"><code>DS-FORM-22</code><span class="pri p0">P0</span><span class="layer">service</span></div>
+          <p class="scn-title">The error and the info icons differ in fill, color and size. (DS-G3)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A FieldRow with a description and an error.</dd>
+            <dt>When</dt><dd>Read the markup of the two svgs.</dd>
+            <dt>Then</dt><dd>The ferr svg is 16 px and has a circle with fill="currentColor" and a path with the --bg stroke; the button has the class bad. The finfo svg is 14 px and has no fill on its circle (outline only).</dd>
           </dl>
         </div>
         <div class="scn" id="DS-FORM-16">
@@ -658,9 +694,18 @@ classDiagram
             <dt>Then</dt><dd>The two heights are equal (50 px). The label and the value stay centered on one line. A tap on the circle shows the words below it.</dd>
           </dl>
         </div>
-        <div class="scn" id="DS-FORM-12">
+        <div class="scn" id="DS-FORM-20">
+          <div class="scn-head"><code>DS-FORM-20</code><span class="pri p1">P1</span><span class="layer">browser</span></div>
+          <p class="scn-title">Jared sees the error left and the info right, clearly different. (DS-G3)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>The gallery: FieldRow rest, error, disabled, open; and a row with both icons.</dd>
+            <dt>When</dt><dd>Look at each state. Click the error disc and the info icon.</dd>
+            <dt>Then</dt><dd>A filled red disc with a dark "!" sits left of the label; a small grey outline "i" sits right of it. No visible padding around either. Each opens its popover below it. A tap a few px off the icon still opens it.</dd>
+          </dl>
+        </div>
+        <div class="scn retired" id="DS-FORM-12">
           <div class="scn-head"><code>DS-FORM-12</code><span class="pri p1">P1</span><span class="layer">browser</span></div>
-          <p class="scn-title">Jared sees the new row parts. (DS-G)</p>
+          <p class="scn-title"><span class="mark removed">retired</span> DS-G3: the error is left of the label and the two icons differ. Replaced by DS-FORM-20. Old rule: Jared sees the new row parts. (DS-G)</p>
           <dl class="gwt">
             <dt>Given</dt><dd>The gallery: FieldRow rest, error, disabled, open.</dd>
             <dt>When</dt><dd>Look at each state.</dd>
@@ -862,13 +907,22 @@ flowchart LR
             <dt>Then</dt><dd>Above the textarea: the label, button.finfo, svg.ferr. The textarea has aria-describedby="&lt;id&gt;-desc &lt;id&gt;-error". The error line is under it. No help line.</dd>
           </dl>
         </div>
-        <div class="scn" id="DS-AREA-05">
+        <div class="scn retired" id="DS-AREA-05">
           <div class="scn-head"><code>DS-AREA-05</code><span class="pri p0">P0</span><span class="layer">service</span></div>
-          <p class="scn-title">The text area uses the same label parts, with no error line. (DS-G answer)</p>
+          <p class="scn-title"><span class="mark removed">retired</span> DS-G3: the error button is before the label. Replaced by DS-AREA-06. Old rule: The text area uses the same label parts, with no error line. (DS-G answer)</p>
           <dl class="gwt">
             <dt>Given</dt><dd>A TextArea "Purpose" with the description "One or two lines." and the error "Write a purpose.".</dd>
             <dt>When</dt><dd>Read the markup.</dd>
             <dt>Then</dt><dd>Above the textarea: the label, button.finfo, button.ferr ("Error: Purpose"). The textarea has aria-describedby="&lt;id&gt;-desc &lt;id&gt;-error" and aria-invalid="true". No div.fnote. The count, when max is given, stays.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-AREA-06">
+          <div class="scn-head"><code>DS-AREA-06</code><span class="pri p0">P0</span><span class="layer">service</span></div>
+          <p class="scn-title">The text area uses the same label parts. (DS-G3)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A TextArea "Purpose" with the description "One or two lines." and the error "Write a purpose.".</dd>
+            <dt>When</dt><dd>Read the markup.</dd>
+            <dt>Then</dt><dd>Above the textarea: button.ferr ("Error: Purpose"), the label, button.finfo. The textarea has aria-describedby="&lt;id&gt;-desc &lt;id&gt;-error" and aria-invalid="true". No div.fnote.</dd>
           </dl>
         </div>
         <div class="scn" id="DS-AREA-03">
@@ -979,13 +1033,22 @@ classDiagram
             <dt>Then</dt><dd>In order: the label, button.finfo, svg.ferr, the select, the chevron svg. The select has aria-describedby="&lt;id&gt;-desc &lt;id&gt;-error" and aria-invalid="true".</dd>
           </dl>
         </div>
-        <div class="scn" id="DS-SEL-05">
+        <div class="scn retired" id="DS-SEL-05">
           <div class="scn-head"><code>DS-SEL-05</code><span class="pri p0">P0</span><span class="layer">service</span></div>
-          <p class="scn-title">A select row has the label parts in order. (DS-G answer)</p>
+          <p class="scn-title"><span class="mark removed">retired</span> DS-G3: the error button is before the label. Replaced by DS-SEL-06. Old rule: A select row has the label parts in order. (DS-G answer)</p>
           <dl class="gwt">
             <dt>Given</dt><dd>A SelectRow "Week starts on" with the description "The first day of a week." and the error "Choose a day.".</dd>
             <dt>When</dt><dd>Read the markup.</dd>
             <dt>Then</dt><dd>In order: the label, button.finfo, button.ferr, the select, the chevron svg. The select has aria-describedby="&lt;id&gt;-desc &lt;id&gt;-error" and aria-invalid="true". No div.fnote.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-SEL-06">
+          <div class="scn-head"><code>DS-SEL-06</code><span class="pri p0">P0</span><span class="layer">service</span></div>
+          <p class="scn-title">A select row has the label parts in order. (DS-G3)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A SelectRow "Week starts on" with the description "The first day of a week." and the error "Choose a day.".</dd>
+            <dt>When</dt><dd>Read the markup.</dd>
+            <dt>Then</dt><dd>In order: button.ferr, the label, button.finfo, the select, the chevron svg. The select has aria-describedby="&lt;id&gt;-desc &lt;id&gt;-error" and aria-invalid="true".</dd>
           </dl>
         </div>
         <div class="scn" id="DS-SEL-03">
@@ -1966,9 +2029,19 @@ classDiagram
   <dt>Rejected</dt><dd>Open the popover when an error appears. A pulse animation on the circle: a time-based look that the tests cannot pin, and noise while the person types.</dd>
 </dl>
 <dl class="decision">
-  <dt>Decision</dt><dd>(DS-G answer) Tab order in a row: the info button, the error button, then the control.</dd>
-  <dt>Reason</dt><dd>The DOM order is the visual order, left to right. Both buttons must be keyboard reachable.</dd>
-  <dt>Rejected</dt><dd>The error button before the info button: the Tab order then does not follow the eye.</dd>
+  <dt>Decision</dt><dd><span class="mark changed">changed</span> (DS-G3) Order in a row: the error button, the label, the info button, then the control. The Tab order is the same.</dd>
+  <dt>Reason</dt><dd>Jared: "I would prefer to have the error on the left of the label and the info on the right side". The DOM order stays the visual order.</dd>
+  <dt>Rejected</dt><dd>The first DS-G3 order (label, info, error).</dd>
+</dl>
+<dl class="decision">
+  <dt>Decision</dt><dd>(DS-G3) The error is a filled --bad disc with a "!" in --bg, 16 px. The info is a 14 px outline "i" in --faint.</dd>
+  <dt>Reason</dt><dd>Jared: "it has one i and an upside down i". Fill against outline, red against grey and 16 against 14 px: three differences, and the fill shows also in grey. --bg for the "!": the dark-theme --bad is a light red, and white on it has too little contrast.</dd>
+  <dt>Rejected</dt><dd>A warning triangle: a third shape to learn, and it reads as a warning, not an error. A white "!".</dd>
+</dl>
+<dl class="decision">
+  <dt>Decision</dt><dd>(DS-G3) The tip buttons show a 22 px box with no padding. A ::before at inset -11px -5px gives a 32 x 44 tap target that draws nothing.</dd>
+  <dt>Reason</dt><dd>Jared: "too much padding on it". The ring still fits inside the box (inset 0), so DS-RING-04 holds, and a finger still hits it.</dd>
+  <dt>Rejected</dt><dd>A smaller real box: the tap target falls under 32 px. Padding: it shows.</dd>
 </dl>
 <dl class="decision">
   <dt>Decision</dt><dd>(DS-G) Disabled moves to the row: FieldRow disabled sets the class off on the whole row, and the control reads it from FieldContext. TextInput loses its disabled prop.</dd>
