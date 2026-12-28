@@ -2,6 +2,9 @@
 // the text (the one stacked field). Rules:
 //   - it grows with its text from `minRows` (default 3) to `maxRows` (default 12), then it scrolls
 //     inside; no drag handle (resize: none);
+//   - (DS-AT4) the <textarea> has the class `tarea`. `resize: none` is a CSS rule of that class in
+//     css/base.css (`.tarea { resize: none; }`), not an inline style;
+//   - (DS-AT1) its rows attribute is rowsFor(line count of the value, minRows, maxRows);
 //   - `mono`: 14 px mono for code and Markdown files (AGENTS.md); else 15 px sans for prose
 //     (a purpose);
 //   - help and error as FieldRow; a count "123 / 2000" in --faint at the bottom right when `max`
@@ -25,6 +28,12 @@ export interface TextAreaProps {
 
 export const TEXT_AREA_MIN_ROWS = 3;
 export const TEXT_AREA_MAX_ROWS = 12;
+
+// (DS-AT1) Pure. The rows of the textarea for a text of `lineCount` lines: lineCount held between
+// minRows and maxRows (both included). A lineCount under 1 counts as 1. The scroll starts above maxRows.
+export function rowsFor(_lineCount: number, _minRows: number, _maxRows: number): number {
+  throw new Error("not implemented");
+}
 
 export function TextArea(_props: TextAreaProps): JSX.Element {
   throw new Error("not implemented");

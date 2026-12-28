@@ -6,6 +6,22 @@ import { Icon } from "./icon";
 // the ring INSIDE the pill (ring-in), on any focus. A list search is `size="list"` (44 px, 15 px,
 // as the squad's own list search today), and Escape clears a non-empty value (onChange("")). The
 // squad's window/search/search_field.tsx is then deleted.
+// (DS-AT2) The props, typed. `size` and `attention` are the contract of 0.2.0; the body reads them
+// when the developer builds DS-INPUT-02.
+export type SearchFieldSize = "pill" | "list";
+
+export interface SearchFieldProps {
+  value: string;
+  onChange: (v: string) => void;
+  placeholder: string;
+  inputRef?: RefObject<HTMLInputElement>;
+  onEnter?: () => void;
+  // "pill" (default): 60 px. "list": 44 px, 15 px text, for a list search.
+  size?: SearchFieldSize;
+  // The travelling light runs only when true. Default false.
+  attention?: boolean;
+}
+
 // The 60px search pill. It runs the travelling light while it waits for input
 // (`attn`), and `/` anywhere on its panel focuses it (see `useSlashFocus`).
 export function SearchField({
@@ -14,13 +30,7 @@ export function SearchField({
   placeholder,
   inputRef,
   onEnter,
-}: {
-  value: string;
-  onChange: (v: string) => void;
-  placeholder: string;
-  inputRef?: RefObject<HTMLInputElement>;
-  onEnter?: () => void;
-}) {
+}: SearchFieldProps) {
   return (
     <label className={`field fx${value === "" ? " attn" : ""}`}>
       <Icon name="search" color="var(--muted)" />
