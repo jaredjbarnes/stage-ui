@@ -57,6 +57,8 @@
   --e-pop-shadow: 0 12px 40px #0008;
   --d-fast: 120ms;
   --d-move: 240ms;
+  /* (DS-G) The overlay platform, above the panels. */
+  --z-pop: 50;
 }
 
 * {
@@ -129,6 +131,9 @@ p {
  *   On a primary button the light is --onp (dark on light), set by .btn.primary { --light: var(--onp);
  *   --track: rgba(13,15,18,.25) }.
  *   The old outer rule (inset -7px) stays only for elements with no ring-in class (back compat).
+ *   (DS-G) The row ring is the ring of its control: it does not show while an info or error button
+ *   (.ftip) of the row has the focus (that button draws its own), and the DateInput button (.dval)
+ *   draws no ring of its own, as an input. Both use :where, so no weight changes.
  *   .attn runs the light only where a component asks (SearchField attention).
  * SCALES (new tokens): --s1 4px, --s2 8px, --s3 12px, --s4 16px, --s5 24px, --s6 32px;
  *   type --t-xs 12px, --t-sm 13px, --t-md 15px, --t-lg 17px, --t-h2 22px, --t-h1 30px;
@@ -168,7 +173,7 @@ p {
   outline: none;
 }
 
-:is(a, button, [tabindex], summary):focus-visible::after,
+:is(a, button, [tabindex], summary):not(:where(.dval)):focus-visible::after,
 .fx:focus-within::after,
 .fx.attn::after,
 .ring::after {
@@ -192,7 +197,7 @@ p {
 }
 
 /* Field rows inside a group: an inner ring, so the group's corners don't clip it. */
-.fr:focus-within::after {
+.fr:focus-within:not(:has(:where(.ftip:focus)))::after {
   content: "";
   position: absolute;
   inset: 3px;
@@ -229,7 +234,7 @@ p {
 }
 
 .ring-in:focus-visible::after,
-.ring-in-within:focus-within::after,
+.ring-in-within:focus-within:not(:has(:where(.ftip:focus)))::after,
 .ring-in-within.attn::after,
 .ring-in[data-ring="on"]::after,
 .ring-in-within[data-ring="on"]::after,
@@ -268,13 +273,13 @@ p {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :is(a, button, [tabindex], summary):focus-visible::after,
+  :is(a, button, [tabindex], summary):not(:where(.dval)):focus-visible::after,
   .fx:focus-within::after,
   .fx.attn::after,
   .ring::after,
-  .fr:focus-within::after,
+  .fr:focus-within:not(:has(:where(.ftip:focus)))::after,
   .ring-in:focus-visible::after,
-  .ring-in-within:focus-within::after,
+  .ring-in-within:focus-within:not(:has(:where(.ftip:focus)))::after,
   .ring-in-within.attn::after,
   .ring-in[data-ring="on"]::after,
   .ring-in-within[data-ring="on"]::after,

@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useLayoutEffect, useState } from "react";
+import { createPortal } from "react-dom";
 
 // (design system 0.2.0, DS-G) Draws its children into the overlay platform: one
 // <div class="sui-portal"> in document.body, made the first time it is needed and then shared. The
@@ -16,6 +17,28 @@ export interface PortalProps {
 
 export const PORTAL_CLASS = "sui-portal";
 
-export function Portal(_props: PortalProps): JSX.Element | null {
-  throw new Error("not implemented");
+export function Portal({ children, container }: PortalProps): JSX.Element | null {
+  const [target, setTarget] = useState<HTMLElement | null>(null);
+
+  // A layout effect, so the target is set before the paint (and never on the server).
+  useLayoutEffect(() => {
+    setTarget(container ?? platformOf(document));
+  }, [container]);
+
+  if (target == null) return null;
+
+  return createPortal(children, target);
+}
+
+// The shared platform of the page: found, or made the first time.
+function platformOf(page: Document): HTMLElement {
+  const found = page.body.querySelector<HTMLElement>(`:scope > .${PORTAL_CLASS}`);
+
+  if (found != null) return found;
+  const platform = page.createElement("div");
+
+  platform.className = PORTAL_CLASS;
+  page.body.append(platform);
+
+  return platform;
 }

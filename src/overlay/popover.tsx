@@ -1,5 +1,8 @@
-import type { ReactNode, RefObject } from "react";
-import type { Placement } from "./placement";
+import { type ReactNode, type RefObject, useLayoutEffect, useRef, useState } from "react";
+import { useOverlayStack } from "./overlay_context";
+import { DEFAULT_PLACEMENT, type Placement } from "./placement";
+import { PopoverBox } from "./popover_box";
+import { Portal } from "./portal";
 
 // (design system 0.2.0, DS-G) A box that floats next to an anchor element. It is the one overlay of
 // the library: the field description (InfoTip), the date picker (DateInput) and PopoverMenu use it;
@@ -45,6 +48,38 @@ export interface PopoverProps {
   children: ReactNode;
 }
 
-export function Popover(_props: PopoverProps): JSX.Element | null {
-  throw new Error("not implemented");
+export function Popover(props: PopoverProps): JSX.Element | null {
+  const stack = useOverlayStack();
+  const latest = useRef({ props, stack });
+
+  latest.current = { props, stack };
+  // One box for the life of the Popover, so its callback ref is stable.
+  const [box] = useState(
+    () => new PopoverBox({ props: () => latest.current.props, stack: () => latest.current.stack })
+  );
+
+  // A new placement, offset or content: place again before the paint.
+  useLayoutEffect(() => {
+    box.place();
+  });
+
+  if (!props.open) return null;
+  const { side, align } = props.placement ?? DEFAULT_PLACEMENT;
+
+  return (
+    <Portal>
+      <div
+        ref={box.ref}
+        id={props.id}
+        className={`pop${props.className != null && props.className !== "" ? ` ${props.className}` : ""}`}
+        role={props.role}
+        aria-label={props.label}
+        tabIndex={props.focus === "box" ? -1 : undefined}
+        data-side={side}
+        data-align={align}
+      >
+        {props.children}
+      </div>
+    </Portal>
+  );
 }

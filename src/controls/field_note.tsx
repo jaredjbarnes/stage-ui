@@ -10,9 +10,14 @@
 // one space. undefined when there are none. "" counts as none.
 // describedByOf("r1", "The name.", "Write a name.") = "r1-desc r1-error".
 export function describedByOf(
-  _rowId: string,
-  _description: string | undefined,
-  _error: string | null | undefined
+  rowId: string,
+  description: string | undefined,
+  error: string | null | undefined
 ): string | undefined {
-  throw new Error("not implemented");
+  const ids = [
+    description != null && description !== "" ? `${rowId}-desc` : null,
+    error != null && error !== "" ? `${rowId}-error` : null,
+  ].filter((id): id is string => id != null);
+
+  return ids.length === 0 ? undefined : ids.join(" ");
 }

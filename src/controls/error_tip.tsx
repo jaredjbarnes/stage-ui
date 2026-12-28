@@ -1,3 +1,5 @@
+import { TipButton } from "./tip_button";
+
 // (design system 0.2.0, DS-G) The error of a field, behind a red circle after its label. Jared:
 // "Lets have the circle error clickable and tapable." No error line under the row: the row keeps
 // its centered layout and its 50 px height.
@@ -12,6 +14,6 @@ export interface ErrorTipProps {
   text: string;
 }
 
-export function ErrorTip(_props: ErrorTipProps): JSX.Element {
-  throw new Error("not implemented");
+export function ErrorTip({ rowId, label, text }: ErrorTipProps): JSX.Element {
+  return <TipButton id={`${rowId}-err`} icon="alert" label={`Error: ${label}`} text={text} tone="bad" />;
 }

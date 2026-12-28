@@ -1,5 +1,18 @@
-import type { IsoDay } from "../date/iso_day";
+import { useSignalValue } from "@j13b/react-state";
+import { type KeyboardEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { type DateKey, DatePickerPresenter } from "../date/date_picker_presenter";
+import { formatDay } from "../date/format_day";
+import { formatDayLong } from "../date/format_day_long";
+import { formatMonth } from "../date/format_month";
+import { type IsoDay, WEEK_START } from "../date/iso_day";
+import { monthGridOf } from "../date/month_grid_of";
+import { WEEKDAY_NAMES } from "../date/day_words";
+import { Popover } from "../overlay/popover";
+import { localToday } from "../time/local_today";
 import type { Today } from "../time/today";
+import { Button } from "./button";
+import { useFieldState } from "./field_context";
+import { Icon } from "./icon";
 
 // (design system 0.2.0, DS-G) A day, in a FieldRow: the control that replaces TextInput kind "date".
 // Jared: "Lets build a custom date picker, the popover experience there is not very good."
@@ -48,6 +61,232 @@ export interface DateInputProps {
 
 export const DATE_PLACEHOLDER = "Choose a day";
 
-export function DateInput(_props: DateInputProps): JSX.Element {
-  throw new Error("not implemented");
+const CALENDAR_PLACEMENT = { side: "bottom", align: "end" } as const;
+
+const DATE_KEYS: ReadonlySet<string> = new Set<DateKey>([
+  "ArrowLeft",
+  "ArrowRight",
+  "ArrowUp",
+  "ArrowDown",
+  "PageUp",
+  "PageDown",
+  "Home",
+  "End",
+  "Enter",
+  " ",
+]);
+
+function isDateKey(key: string): key is DateKey {
+  return DATE_KEYS.has(key);
+}
+
+export function DateInput({
+  id,
+  describedBy,
+  value,
+  placeholder = DATE_PLACEHOLDER,
+  min,
+  max,
+  clearable = false,
+  today = localToday,
+  onChange,
+}: DateInputProps): JSX.Element {
+  const row = useFieldState();
+  const field = useRef<HTMLButtonElement>(null);
+  const picker = usePicker(field, today, min, max);
+  const open = useSignalValue(picker.open);
+  const calendarId = `${id}-cal`;
+
+  return (
+    <>
+      <button
+        ref={field}
+        type="button"
+        id={id}
+        // The empty field shows the placeholder in --faint.
+        className={`dval${value == null ? " faint" : ""}`}
+        disabled={row.disabled}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-controls={calendarId}
+        aria-describedby={describedBy}
+        aria-invalid={row.invalid ? true : undefined}
+        onClick={() => (open ? picker.handleClose() : picker.handleOpen(value))}
+      >
+        {value != null ? formatDay(value) : placeholder}
+        <Icon name="calendar" size={18} />
+      </button>
+      <Popover
+        anchor={field}
+        open={open}
+        onClose={() => picker.handleClose()}
+        role="dialog"
+        label="Choose a date"
+        id={calendarId}
+        placement={CALENDAR_PLACEMENT}
+        focus="none"
+        className="cal"
+      >
+        <Calendar
+          picker={picker}
+          value={value}
+          clearable={clearable}
+          onPick={(day) => {
+            if (picker.handlePick(day).kind === "picked") onChange(day);
+          }}
+          onClear={() => {
+            picker.handleClose();
+            onChange(null);
+          }}
+        />
+      </Popover>
+    </>
+  );
+}
+
+// The presenter of one DateInput. A new min, max or text direction makes a new one, and the old one
+// is disposed. `today` is read through a ref: an app that gives a new Today function on each draw
+// must not lose the open calendar.
+function usePicker(
+  field: { current: HTMLElement | null },
+  today: Today,
+  min: IsoDay | undefined,
+  max: IsoDay | undefined
+): DatePickerPresenter {
+  const latestToday = useRef(today);
+  const [direction, setDirection] = useState<"ltr" | "rtl">("ltr");
+
+  latestToday.current = today;
+  // The direction is known only after the field is in the page.
+  useLayoutEffect(() => {
+    setDirection(directionOf(field.current));
+  }, [field]);
+  const picker = useMemo(
+    () => new DatePickerPresenter({ today: () => latestToday.current(), min, max, direction }),
+    [min, max, direction]
+  );
+
+  useEffect(() => () => picker.dispose(), [picker]);
+
+  return picker;
+}
+
+function directionOf(element: HTMLElement | null): "ltr" | "rtl" {
+  const view = element?.ownerDocument.defaultView;
+
+  return element != null && view?.getComputedStyle(element).direction === "rtl" ? "rtl" : "ltr";
+}
+
+interface CalendarProps {
+  picker: DatePickerPresenter;
+  value: IsoDay | null;
+  clearable: boolean;
+  onPick: (day: IsoDay) => void;
+  onClear: () => void;
+}
+
+// The open calendar: the month header, the weekday heads, the 6-week grid and the Clear footer.
+function Calendar({ picker, value, clearable, onPick, onClear }: CalendarProps): JSX.Element {
+  const month = useSignalValue(picker.month);
+  const focused = useSignalValue(picker.focused);
+  const grid = useRef<HTMLTableElement>(null);
+  // The focus follows the focused day while the focus is in the grid, and on the first draw.
+  const focusIsOurs = useRef(true);
+
+  useLayoutEffect(() => {
+    if (!focusIsOurs.current) return;
+    grid.current?.querySelector<HTMLButtonElement>(`button[data-day="${focused}"]`)?.focus();
+  }, [focused]);
+
+  const onKey = (event: KeyboardEvent<HTMLTableElement>) => {
+    if (!isDateKey(event.key)) return;
+    event.preventDefault();
+    focusIsOurs.current = true;
+    const outcome = picker.handleKey(event.key);
+
+    if (outcome.kind === "picked") onPick(outcome.day);
+  };
+
+  return (
+    <>
+      <div className="cal-head">
+        <Button
+          label="Previous month"
+          kind="ghost"
+          size="sm"
+          icon="back"
+          iconOnly
+          onClick={() => {
+            focusIsOurs.current = false;
+            picker.handleMonth(-1);
+          }}
+        />
+        <span className="cal-title" aria-live="polite">
+          {formatMonth(month)}
+        </span>
+        <Button
+          label="Next month"
+          kind="ghost"
+          size="sm"
+          icon="forward"
+          iconOnly
+          onClick={() => {
+            focusIsOurs.current = false;
+            picker.handleMonth(1);
+          }}
+        />
+      </div>
+      <table ref={grid} role="grid" aria-label={formatMonth(month)} onKeyDown={onKey}>
+        <thead>
+          <tr>
+            {WEEKDAY_NAMES.map((_, index) => {
+              const name = WEEKDAY_NAMES[(index + WEEK_START) % 7] ?? "";
+
+              return (
+                <th key={name} scope="col">
+                  <abbr title={name}>{name.slice(0, 1)}</abbr>
+                </th>
+              );
+            })}
+          </tr>
+        </thead>
+        <tbody>
+          {monthGridOf(month, WEEK_START).map((week) => (
+            <tr key={week[0]}>
+              {week.map((day) => {
+                const isAllowed = picker.isAllowed(day);
+                const isOtherMonth = Number(day.slice(5, 7)) !== month.month;
+
+                return (
+                  <td
+                    key={day}
+                    role="gridcell"
+                    aria-selected={day === value}
+                    aria-current={day === picker.today ? "date" : undefined}
+                    aria-disabled={isAllowed ? undefined : true}
+                    className={isOtherMonth ? "other" : undefined}
+                  >
+                    <button
+                      type="button"
+                      data-day={day}
+                      tabIndex={day === focused ? 0 : -1}
+                      aria-label={formatDayLong(day)}
+                      onClick={() => onPick(day)}
+                    >
+                      {Number(day.slice(8, 10))}
+                    </button>
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {clearable ? (
+        <div className="cal-foot">
+          <Button label="Clear" kind="ghost" size="sm" onClick={onClear} />
+        </div>
+      ) : null}
+    </>
+  );
 }

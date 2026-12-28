@@ -1,6 +1,11 @@
-import type { IBroadcast } from "@j13b/state/core";
+import { type IBroadcast, Signal } from "@j13b/state/core";
 import type { Today } from "../time/today";
-import type { IsoDay, MonthRef } from "./iso_day";
+import { addDays } from "./add_days";
+import { addMonths } from "./add_months";
+import { compareDays } from "./compare_days";
+import { weekdayOf } from "./day_number_of";
+import { type IsoDay, type MonthRef, WEEK_START } from "./iso_day";
+import { partsOf } from "./parts_of";
 
 // (design system 0.2.0, DS-G) The state of one calendar popover. DateInput owns one (an uncontrolled
 // widget, as PopoverMenu owns its DisclosurePresenter). The view only draws these broadcasts and
@@ -49,53 +54,151 @@ export interface DatePickerConfig {
 }
 
 export class DatePickerPresenter {
-  constructor(_config: DatePickerConfig) {
-    throw new Error("not implemented");
+  private readonly _open = new Signal<boolean>(false);
+  private readonly _month: Signal<MonthRef>;
+  private readonly _focused: Signal<IsoDay>;
+  private readonly _today: Today;
+  private readonly _min: IsoDay | null;
+  private readonly _max: IsoDay | null;
+  private readonly _isRtl: boolean;
+
+  constructor(config: DatePickerConfig) {
+    if (config.min != null && config.max != null && compareDays(config.min, config.max) > 0) {
+      throw new Error(
+        `DatePickerPresenter: min must not be after max, got min ${config.min} and max ${config.max}`
+      );
+    }
+    this._today = config.today;
+    this._min = config.min ?? null;
+    this._max = config.max ?? null;
+    this._isRtl = config.direction === "rtl";
+    const start = this._held(this._today());
+
+    this._focused = new Signal<IsoDay>(start);
+    this._month = new Signal<MonthRef>(monthOf(start));
   }
 
   get open(): IBroadcast<boolean> {
-    throw new Error("not implemented");
+    return this._open.broadcast;
   }
 
   get month(): IBroadcast<MonthRef> {
-    throw new Error("not implemented");
+    return this._month.broadcast;
   }
 
   get focused(): IBroadcast<IsoDay> {
-    throw new Error("not implemented");
+    return this._focused.broadcast;
   }
 
   // The day of the Today port, for aria-current="date".
   get today(): IsoDay {
-    throw new Error("not implemented");
+    return this._today();
   }
 
   // True when `day` is in min..max (both included).
-  isAllowed(_day: IsoDay): boolean {
-    throw new Error("not implemented");
+  isAllowed(day: IsoDay): boolean {
+    return refusalOf(day, this._min, this._max) == null;
   }
 
-  handleOpen(_value: IsoDay | null): void {
-    throw new Error("not implemented");
+  handleOpen(value: IsoDay | null): void {
+    this._focus(value ?? this._today());
+    this._open.set(true);
   }
 
-  handleKey(_key: DateKey): DateKeyOutcome {
-    throw new Error("not implemented");
+  handleKey(key: DateKey): DateKeyOutcome {
+    if (key === "Enter" || key === " ") return this.handlePick(this._focused.get());
+
+    const focused = this._focus(this._stepOf(key, this._focused.get()));
+
+    return { kind: "moved", focused };
   }
 
-  handlePick(_day: IsoDay): DatePickOutcome {
-    throw new Error("not implemented");
+  handlePick(day: IsoDay): DatePickOutcome {
+    const reason = refusalOf(day, this._min, this._max);
+
+    if (reason != null) return { kind: "refused", reason };
+    this._open.set(false);
+
+    return { kind: "picked", day };
   }
 
-  handleMonth(_step: -1 | 1): void {
-    throw new Error("not implemented");
+  handleMonth(step: -1 | 1): void {
+    this._focus(addMonths(this._focused.get(), step));
   }
 
   handleClose(): void {
-    throw new Error("not implemented");
+    this._open.set(false);
   }
 
   dispose(): void {
-    throw new Error("not implemented");
+    this._open.dispose();
+    this._month.dispose();
+    this._focused.dispose();
   }
+
+  // The day that a move key gives, before the limits.
+  private _stepOf(key: Exclude<DateKey, "Enter" | " ">, from: IsoDay): IsoDay {
+    const back = (weekdayOf(partsOf(from)) - WEEK_START + 7) % 7;
+
+    switch (key) {
+      case "ArrowLeft":
+        return addDays(from, this._isRtl ? 1 : -1);
+      case "ArrowRight":
+        return addDays(from, this._isRtl ? -1 : 1);
+      case "ArrowUp":
+        return addDays(from, -7);
+      case "ArrowDown":
+        return addDays(from, 7);
+      case "PageUp":
+        return addMonths(from, -1);
+      case "PageDown":
+        return addMonths(from, 1);
+      case "Home":
+        return addDays(from, -back);
+      case "End":
+        return addDays(from, 6 - back);
+      default: {
+        const never: never = key;
+
+        throw new Error(`DatePickerPresenter: unknown key ${String(never)}`);
+      }
+    }
+  }
+
+  // Moves the focus to `day` held in min..max. The month follows the focused day.
+  private _focus(day: IsoDay): IsoDay {
+    const held = this._held(day);
+
+    this._focused.set(held);
+    const month = monthOf(held);
+    const shown = this._month.get();
+
+    if (shown.year !== month.year || shown.month !== month.month) this._month.set(month);
+
+    return held;
+  }
+
+  private _held(day: IsoDay): IsoDay {
+    if (this._min != null && compareDays(day, this._min) < 0) return this._min;
+    if (this._max != null && compareDays(day, this._max) > 0) return this._max;
+
+    return day;
+  }
+}
+
+function monthOf(day: IsoDay): MonthRef {
+  const { year, month } = partsOf(day);
+
+  return { year, month };
+}
+
+function refusalOf(
+  day: IsoDay,
+  min: IsoDay | null,
+  max: IsoDay | null
+): "before_min" | "after_max" | null {
+  if (min != null && compareDays(day, min) < 0) return "before_min";
+  if (max != null && compareDays(day, max) > 0) return "after_max";
+
+  return null;
 }

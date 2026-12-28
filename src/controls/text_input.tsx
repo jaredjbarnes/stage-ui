@@ -1,3 +1,7 @@
+import { useState } from "react";
+import { Button } from "./button";
+import { useFieldState } from "./field_context";
+
 // (design system 0.2.0) The input INSIDE a FieldRow. Right-aligned, 14 px mono, --muted at rest and
 // --ink when focused (the stage-ui `.fr input` look). Never used outside a FieldRow.
 //   text | email     plain text.
@@ -26,8 +30,59 @@ export interface TextInputProps {
   onEnter?: () => void;
 }
 
-export function TextInput(_props: TextInputProps): JSX.Element {
-  throw new Error("not implemented");
+export function TextInput({
+  id,
+  describedBy,
+  kind = "text",
+  value,
+  placeholder,
+  readOnly,
+  invalid,
+  revealable = false,
+  onChange,
+  onEnter,
+}: TextInputProps): JSX.Element {
+  const row = useFieldState();
+  const [shown, setShown] = useState(false);
+  const { type, inputMode } = INPUT_OF[kind];
+
+  return (
+    <>
+      {kind === "money" ? <span className="pre">$</span> : null}
+      <input
+        id={id}
+        className="ti"
+        type={kind === "password" && shown ? "text" : type}
+        inputMode={inputMode}
+        value={value}
+        placeholder={placeholder}
+        disabled={row.disabled}
+        readOnly={readOnly}
+        aria-invalid={invalid || row.invalid ? true : undefined}
+        aria-describedby={describedBy}
+        autoComplete="off"
+        spellCheck={false}
+        onChange={(e) => onChange(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && onEnter != null) {
+            e.preventDefault();
+            onEnter();
+          }
+        }}
+      />
+      {kind === "password" && revealable ? (
+        <Button
+          label={shown ? "Hide the password" : "Show the password"}
+          kind="ghost"
+          size="sm"
+          icon="eye"
+          iconOnly
+          disabled={row.disabled}
+          onClick={() => setShown((was) => !was)}
+        />
+      ) : null}
+    </>
+  );
 }
 
 type InputMode = "numeric" | "decimal" | undefined;

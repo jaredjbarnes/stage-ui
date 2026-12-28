@@ -1,4 +1,8 @@
-import type { IconName } from "./icon";
+import { useSignalValue } from "@j13b/react-state";
+import { useEffect, useRef, useState } from "react";
+import { Popover } from "../overlay/popover";
+import { DisclosurePresenter } from "./disclosure_presenter";
+import { Icon, type IconName } from "./icon";
 
 // (design system 0.2.0, DS-G) The one "icon that opens a short text" of a form row. InfoTip and
 // ErrorTip are this button with a fixed icon, label and tone, so the two behave the same.
@@ -26,6 +30,46 @@ export interface TipButtonProps {
   tone: TipTone;
 }
 
-export function TipButton(_props: TipButtonProps): JSX.Element {
-  throw new Error("not implemented");
+// The class that the CSS and the tests find each tone by.
+const TONE_CLASS: Readonly<Record<TipTone, string>> = { info: "finfo", bad: "ferr" };
+
+const TIP_PLACEMENT = { side: "bottom", align: "start" } as const;
+
+export function TipButton({ id, icon, label, text, tone }: TipButtonProps): JSX.Element {
+  const [tip] = useState(() => new DisclosurePresenter());
+  const open = useSignalValue(tip.open);
+  const anchor = useRef<HTMLButtonElement>(null);
+  const popId = `${id}-pop`;
+
+  useEffect(() => () => tip.dispose(), [tip]);
+
+  return (
+    <>
+      <button
+        ref={anchor}
+        type="button"
+        id={id}
+        className={`ib ftip ring-in ${tone} ${TONE_CLASS[tone]}`}
+        aria-label={label}
+        aria-expanded={open}
+        aria-controls={popId}
+        onClick={() => tip.handleToggle()}
+      >
+        <Icon name={icon} size={16} />
+      </button>
+      <Popover
+        anchor={anchor}
+        open={open}
+        onClose={() => tip.handleClose()}
+        role="dialog"
+        label={label}
+        id={popId}
+        placement={TIP_PLACEMENT}
+        focus="box"
+        className={`tip ${tone}`}
+      >
+        {text}
+      </Popover>
+    </>
+  );
 }

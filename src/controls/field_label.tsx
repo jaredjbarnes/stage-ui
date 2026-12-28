@@ -1,3 +1,6 @@
+import { ErrorTip } from "./error_tip";
+import { InfoTip } from "./info_tip";
+
 // (design system 0.2.0, DS-G) The left side of every form row: the label, then the info icon, then
 // the error circle. FieldRow, SelectRow and TextArea all draw it, so the three cannot drift.
 //
@@ -22,6 +25,27 @@ export interface FieldLabelProps {
   error?: string | null;
 }
 
-export function FieldLabel(_props: FieldLabelProps): JSX.Element {
-  throw new Error("not implemented");
+export function FieldLabel({ rowId, label, description, error }: FieldLabelProps): JSX.Element {
+  const hasDescription = description != null && description !== "";
+  const hasError = error != null && error !== "";
+
+  return (
+    <>
+      <label className="l" htmlFor={rowId}>
+        {label}
+      </label>
+      {hasDescription ? <InfoTip rowId={rowId} label={label} text={description} /> : null}
+      {hasError ? <ErrorTip rowId={rowId} label={label} text={error} /> : null}
+      {hasDescription ? (
+        <span id={`${rowId}-desc`} className="sr">
+          {description}
+        </span>
+      ) : null}
+      {hasError ? (
+        <span id={`${rowId}-error`} className="sr">
+          {error}
+        </span>
+      ) : null}
+    </>
+  );
 }

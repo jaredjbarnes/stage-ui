@@ -33,7 +33,7 @@ export function MoreMenu({
 }) {
   return (
     <PopoverMenu
-      className={up ? "up" : ""}
+      placement={up ? { side: "top", align: "start" } : undefined}
       trigger={(open, onToggle) => (
         <button
           type="button"

@@ -12,15 +12,32 @@ export interface OverlayLayer {
 }
 
 export class OverlayStack {
-  push(_layer: OverlayLayer): () => void {
-    throw new Error("not implemented");
+  private readonly _layers: OverlayLayer[] = [];
+
+  push(layer: OverlayLayer): () => void {
+    this._layers.push(layer);
+
+    return () => {
+      const at = this._layers.lastIndexOf(layer);
+
+      if (at >= 0) this._layers.splice(at, 1);
+    };
   }
 
-  isTop(_layer: OverlayLayer): boolean {
-    throw new Error("not implemented");
+  isTop(layer: OverlayLayer): boolean {
+    return this._layers.length > 0 && this._layers[this._layers.length - 1] === layer;
   }
 
-  isInside(_layer: OverlayLayer, _node: Node): boolean {
-    throw new Error("not implemented");
+  isInside(layer: OverlayLayer, node: Node): boolean {
+    if (holds(layer.element(), node) || holds(layer.anchor(), node)) return true;
+    const at = this._layers.indexOf(layer);
+
+    if (at < 0) return false;
+
+    return this._layers.slice(at + 1).some((above) => holds(above.element(), node));
   }
+}
+
+function holds(element: HTMLElement | null, node: Node): boolean {
+  return element != null && element.contains(node);
 }
