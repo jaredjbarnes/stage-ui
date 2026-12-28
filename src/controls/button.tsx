@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { IconName } from "./icon";
+import { Icon, type IconName } from "./icon";
 
 // (design system 0.2.0) The one button. Each press control of an app is a Button, a Chip, a
 // Segmented item, a ListRow, a Tick or a TextLink. An app never writes <button>.
@@ -32,6 +32,38 @@ export interface ButtonProps {
   trailing?: ReactNode;
 }
 
-export function Button(_props: ButtonProps): JSX.Element {
-  throw new Error("not implemented");
+export function Button({
+  label,
+  kind = "secondary",
+  size = "md",
+  icon,
+  iconOnly = false,
+  busy = false,
+  disabled = false,
+  type = "button",
+  onClick,
+  trailing,
+}: ButtonProps): JSX.Element {
+  const named = iconOnly ? label : undefined;
+
+  return (
+    <button
+      type={type}
+      className={`btn ${kind} ${size} ring-in${iconOnly ? " icon" : ""}`}
+      aria-busy={busy ? true : undefined}
+      aria-label={named}
+      title={named}
+      disabled={disabled}
+      // A busy button keeps its focus and its label, but a press does nothing.
+      onClick={busy ? undefined : onClick}
+    >
+      {busy ? (
+        <span className="spin" aria-hidden="true" />
+      ) : icon != null ? (
+        <Icon name={icon} size={size === "sm" ? 18 : 20} />
+      ) : null}
+      {iconOnly ? null : label}
+      {trailing}
+    </button>
+  );
 }

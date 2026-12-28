@@ -6,10 +6,20 @@ import type { ReactNode } from "react";
 // faint line under the card. Space: 24 px between groups, 8 px from title to card.
 // A field never stands alone in a form. A field outside a form (an "add a folder" box next to its
 // button, a list search) is a TextField or a SearchField.
-export function FormGroup(_props: {
+export function FormGroup({
+  title,
+  note,
+  children,
+}: {
   title?: string;
   note?: string;
   children: ReactNode;
 }): JSX.Element {
-  throw new Error("not implemented");
+  return (
+    <div className="fgroup">
+      {title != null ? <div className="cap gcap">{title}</div> : null}
+      <div className="group">{children}</div>
+      {note != null ? <div className="foot">{note}</div> : null}
+    </div>
+  );
 }

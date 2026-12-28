@@ -1,3 +1,6 @@
+import { useId } from "react";
+import { FieldNoteLine, fieldNoteOf } from "./field_note";
+
 // (design system 0.2.0) Multi-line text in a form. It is a row of a FormGroup with the label ABOVE
 // the text (the one stacked field). Rules:
 //   - it grows with its text from `minRows` (default 3) to `maxRows` (default 12), then it scrolls
@@ -31,10 +34,52 @@ export const TEXT_AREA_MAX_ROWS = 12;
 
 // (DS-AT1) Pure. The rows of the textarea for a text of `lineCount` lines: lineCount held between
 // minRows and maxRows (both included). A lineCount under 1 counts as 1. The scroll starts above maxRows.
-export function rowsFor(_lineCount: number, _minRows: number, _maxRows: number): number {
-  throw new Error("not implemented");
+export function rowsFor(lineCount: number, minRows: number, maxRows: number): number {
+  return Math.min(Math.max(Math.max(lineCount, 1), minRows), maxRows);
 }
 
-export function TextArea(_props: TextAreaProps): JSX.Element {
-  throw new Error("not implemented");
+export function TextArea({
+  label,
+  value,
+  placeholder,
+  minRows = TEXT_AREA_MIN_ROWS,
+  maxRows = TEXT_AREA_MAX_ROWS,
+  mono = false,
+  max,
+  help,
+  error,
+  disabled,
+  readOnly,
+  onChange,
+}: TextAreaProps): JSX.Element {
+  const id = useId();
+  const note = fieldNoteOf(id, help, error);
+  const invalid = note?.isError ?? false;
+
+  return (
+    <div className={`fr stack ring-in-within${invalid ? " bad" : ""}${disabled ? " off" : ""}`}>
+      <label className="l" htmlFor={id}>
+        {label}
+      </label>
+      <textarea
+        id={id}
+        className={`tarea${mono ? " mono" : ""}`}
+        rows={rowsFor(value.split("\n").length, minRows, maxRows)}
+        value={value}
+        placeholder={placeholder}
+        disabled={disabled}
+        readOnly={readOnly}
+        aria-invalid={invalid ? true : undefined}
+        aria-describedby={note?.id}
+        spellCheck={!mono}
+        onChange={(e) => onChange(e.target.value)}
+      />
+      {max != null ? (
+        <span className="count">
+          {value.length} / {max}
+        </span>
+      ) : null}
+      <FieldNoteLine note={note} />
+    </div>
+  );
 }

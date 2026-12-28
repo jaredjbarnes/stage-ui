@@ -1,3 +1,5 @@
+import { useRef } from "react";
+
 export interface SegOption<K extends string> {
   key: K;
   label: string;
@@ -22,15 +24,36 @@ export function Segmented<K extends string>({
   label: string;
   small?: boolean;
 }) {
+  const buttons = useRef<(HTMLButtonElement | null)[]>([]);
+  const selected = options.findIndex(({ key }) => key === value);
+  // With no match, the first segment is the one in the Tab order.
+  const tabbable = selected < 0 ? 0 : selected;
+
   return (
     <div className={`seg${small ? " sm" : ""}`} role="tablist" aria-label={label}>
-      {options.map((o) => (
+      {options.map((o, i) => (
         <button
           key={o.key}
+          ref={(el) => {
+            buttons.current[i] = el;
+          }}
           type="button"
           role="tab"
+          className="ring-in"
           aria-selected={o.key === value}
+          tabIndex={i === tabbable ? 0 : -1}
           onClick={() => onChange(o.key)}
+          onKeyDown={(e) => {
+            const next = segmentAfterKey(e.key, i, options.length);
+
+            if (next == null) return;
+            e.preventDefault();
+            const option = options[next];
+
+            if (option == null) return;
+            onChange(option.key);
+            buttons.current[next]?.focus();
+          }}
         >
           {o.label}
           {o.count != null && o.count > 0 ? <span className="n">{o.count}</span> : null}
@@ -38,4 +61,23 @@ export function Segmented<K extends string>({
       ))}
     </div>
   );
+}
+
+// Pure. The segment that a key moves to, or null for a key that does not move. The arrows wrap
+// around; Home and End go to the ends.
+export function segmentAfterKey(key: string, at: number, count: number): number | null {
+  switch (key) {
+    case "ArrowRight":
+    case "ArrowDown":
+      return (at + 1) % count;
+    case "ArrowLeft":
+    case "ArrowUp":
+      return (at - 1 + count) % count;
+    case "Home":
+      return 0;
+    case "End":
+      return count - 1;
+    default:
+      return null;
+  }
 }

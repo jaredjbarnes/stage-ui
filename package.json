@@ -29,6 +29,7 @@
   ],
   "scripts": {
     "build": "vite build",
+    "gallery": "vite --config gallery/vite.config.ts",
     "check:types": "tsc --noEmit",
     "test": "vitest",
     "test:run": "vitest run",

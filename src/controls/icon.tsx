@@ -45,7 +45,9 @@ export type IconName =
   | "link"
   | "list"
   | "list-ordered"
-  | "quote";
+  | "quote"
+  | "external"
+  | "eye";
 
 const PATHS: Record<IconName, ReactNode> = {
   back: <path d="M15 5l-7 7 7 7" />,
@@ -231,6 +233,14 @@ const PATHS: Record<IconName, ReactNode> = {
   ),
   tool: (
     <path d="M14.5 6.5a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.5-7.5zM5 5l3.5 3.5M4 9h3M9 4v3" />
+  ),
+  // (design system 0.2.0) ExternalLink and the password reveal.
+  external: <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />,
+  eye: (
+    <>
+      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
+      <circle cx="12" cy="12" r="3" />
+    </>
   ),
 };
 

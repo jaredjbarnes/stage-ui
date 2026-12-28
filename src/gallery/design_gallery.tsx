@@ -1,0 +1,55 @@
+import { GALLERY_CATALOG, type GalleryState } from "../testing/gallery_catalog";
+import { GALLERY_SAMPLES } from "./gallery_samples";
+
+// (design system 0.2.0) The gallery: each component of GALLERY_CATALOG in each of its states. The
+// package page (`npm run gallery`) mounts it, and an app can mount it too (the squad: Platform,
+// Design system), so a drift of the app CSS shows next to the library look. The focus state puts
+// data-ring="on" around the sample: the ring shows with no keyboard. A catalog entry with no sample
+// shows a line that says so.
+// The releases of the catalog. The type is here, not in src/testing, because dist ships no types of
+// src/testing and an app reads this one.
+export type GalleryRelease = "0.2.0" | "0.3.0" | "0.4.0";
+
+export function DesignGallery({ release }: { release?: GalleryRelease }): JSX.Element {
+  const entries = GALLERY_CATALOG.filter((entry) => release == null || entry.release === release);
+
+  return (
+    <div className="dg">
+      {entries.map((entry) => (
+        <section key={entry.component} className="dg-entry" aria-label={entry.component}>
+          <h2 className="h2">
+            {entry.component} <span className="faint small">{entry.release}</span>
+          </h2>
+          {entry.states.map((state) => (
+            <div key={state} className="dg-state">
+              <div className="cap">{STATE_WORDS[state]}</div>
+              <div className="dg-sample" data-ring={state === "focus" ? "on" : undefined}>
+                {sampleOf(entry.component, state)}
+              </div>
+            </div>
+          ))}
+        </section>
+      ))}
+    </div>
+  );
+}
+
+function sampleOf(component: string, state: GalleryState) {
+  const sample = GALLERY_SAMPLES[component];
+
+  return sample == null ? <p className="dg-note">No sample for {component}.</p> : sample(state);
+}
+
+const STATE_WORDS: Readonly<Record<GalleryState, string>> = {
+  rest: "Rest",
+  hover: "Hover",
+  focus: "Focus",
+  error: "Error",
+  disabled: "Disabled",
+  read_only: "Read only",
+  busy: "Busy",
+  on: "On",
+  off: "Off",
+  empty: "Empty",
+  long_text: "Long text",
+};

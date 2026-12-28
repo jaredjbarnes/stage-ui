@@ -1,4 +1,6 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useId } from "react";
+import { FieldContext } from "./field_context";
+import { FieldNoteLine, fieldNoteOf } from "./field_note";
 
 // (design system 0.2.0) One field of a form: the label on the LEFT, the control on the RIGHT, in a
 // row of 50 px min height. This is the ONLY form field layout. Exception: TextArea puts its label
@@ -16,6 +18,18 @@ export interface FieldRowProps {
   children: (id: string, describedBy: string | undefined) => ReactNode;
 }
 
-export function FieldRow(_props: FieldRowProps): JSX.Element {
-  throw new Error("not implemented");
+export function FieldRow({ label, help, error, children }: FieldRowProps): JSX.Element {
+  const id = useId();
+  const note = fieldNoteOf(id, help, error);
+  const invalid = note?.isError ?? false;
+
+  return (
+    <div className={`fr ring-in-within${invalid ? " bad" : ""}`}>
+      <label className="l" htmlFor={id}>
+        {label}
+      </label>
+      <FieldContext.Provider value={{ invalid }}>{children(id, note?.id)}</FieldContext.Provider>
+      <FieldNoteLine note={note} />
+    </div>
+  );
 }

@@ -1233,3 +1233,336 @@ kbd {
     display: none !important;
   }
 }
+
+/* ─── (design system 0.2.0) controls ───────────────────────────── */
+
+/* Button: kinds and sizes. secondary and md are the base .btn. */
+.btn.primary {
+  background: var(--p);
+  color: var(--onp);
+  border-color: transparent;
+  font-weight: 600;
+  padding: 0 28px;
+}
+
+.btn.primary:hover {
+  background: #fff;
+}
+
+.btn.primary:disabled:hover {
+  background: var(--p);
+}
+
+.btn.ghost {
+  border-color: transparent;
+  padding: 0 10px;
+  color: var(--muted);
+}
+
+.btn.ghost:hover {
+  color: var(--ink);
+}
+
+.btn.primary.sm {
+  padding: 0 20px;
+}
+
+.btn.icon {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  --r: 22px;
+  border-radius: 22px;
+}
+
+.btn.icon.sm {
+  width: 36px;
+  height: 36px;
+  --r: 18px;
+  border-radius: 18px;
+}
+
+.btn[aria-busy="true"] {
+  cursor: progress;
+}
+
+.btn:active:not(:disabled) {
+  background: var(--raise2);
+}
+
+.btn.primary:active:not(:disabled) {
+  background: var(--p);
+}
+
+.spin {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: spin 0.8s linear infinite;
+  flex: none;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* TextLink and ExternalLink: text that acts. */
+.tlink {
+  --r: 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px;
+  margin: -2px -4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.tlink:hover,
+.tlink:focus-visible {
+  text-decoration: underline;
+}
+
+/* FormGroup: an optional caption, the card, an optional note. */
+.fgroup + .fgroup {
+  margin-top: 24px;
+}
+
+/* Form rows: a help or error line under the row, inside the card. */
+.fr:has(> .fnote) {
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+}
+
+.fr > .fnote {
+  flex-basis: 100%;
+  margin-top: -6px;
+  font-size: 13px;
+  color: var(--faint);
+}
+
+.fr > .fnote.bad {
+  color: var(--bad);
+}
+
+.fr.off {
+  opacity: 0.4;
+}
+
+.fr input.ti {
+  text-align: right;
+}
+
+.fr .pre {
+  color: var(--faint);
+  font: 14px var(--mono);
+  flex: none;
+  margin-left: auto;
+}
+
+.fr .pre + input {
+  flex: 0 1 auto;
+}
+
+/* SelectRow: the chevron lets clicks through to the select. */
+.fr.pick > svg {
+  pointer-events: none;
+  color: var(--faint);
+}
+
+/* ValueRow: a fact, not a field. */
+.fr.value {
+  cursor: default;
+}
+
+.fr.value .v {
+  flex: 1;
+  text-align: right;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* TextArea: the one stacked field. It scrolls inside, so the ring of the row is never clipped. */
+.fr.stack {
+  flex-direction: column;
+  align-items: stretch;
+  padding: 14px 18px;
+  gap: 8px;
+}
+
+.fr.stack > .fnote {
+  margin-top: 0;
+}
+
+.tarea {
+  resize: none;
+  border: 0;
+  background: transparent;
+  outline: none;
+  padding: 0;
+  width: 100%;
+  overflow-y: auto;
+  font: 15px / 1.6 var(--sans);
+  color: var(--ink);
+}
+
+.tarea.mono {
+  font: 14px / 1.6 var(--mono);
+}
+
+.fr.stack .count {
+  align-self: flex-end;
+  font-size: 12px;
+  color: var(--faint);
+}
+
+/* Tick: the whole row toggles; a round check on the right. */
+.fr.tick {
+  cursor: pointer;
+  justify-content: space-between;
+}
+
+.fr.tick .tx {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 0;
+}
+
+.fr.tick .d {
+  font-size: 13px;
+  color: var(--faint);
+}
+
+.fr.tick .tk {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: transparent;
+  flex: none;
+}
+
+.fr.tick input:checked ~ .tk {
+  background: var(--p);
+  border-color: var(--p);
+  color: var(--onp);
+}
+
+/* TextField and the list SearchField: the 44 px pill. */
+.field.list {
+  --r: 22px;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 22px;
+  gap: 10px;
+}
+
+.field.list input {
+  font-size: 15px;
+}
+
+.field.bad {
+  border-color: var(--bad);
+}
+
+/* ListRow: the row button and its trailing part. The trailing part is outside the button, so its
+   own buttons are never inside a button; a click on its free space opens the row. */
+.litem {
+  display: flex;
+  align-items: center;
+  border-top: 1px solid var(--line);
+}
+
+.litem:first-child,
+.thead + .litem {
+  border-top: 0;
+}
+
+.litem:hover {
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.litem > .lrow {
+  border-top: 0;
+  flex: 1;
+  min-height: 60px;
+  justify-content: flex-start;
+}
+
+.litem > .lrow:hover {
+  background: transparent;
+}
+
+.litem > .lrow:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.lrow .tx {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.litem > .trail {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 22px;
+  flex: none;
+  cursor: pointer;
+}
+
+/* ─── (design system 0.2.0) the gallery ────────────────────────── */
+
+.dg {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  padding: 32px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.dg-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.dg-state {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dg-sample {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.dg-sample > .fgroup,
+.dg-sample > .list,
+.dg-sample > .field {
+  flex: 1 1 100%;
+}
+
+.dg-note {
+  color: var(--faint);
+  font-size: 14px;
+}
