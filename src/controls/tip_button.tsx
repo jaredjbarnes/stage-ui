@@ -39,6 +39,9 @@ export interface TipButtonProps {
 // The class that the CSS and the tests find each tone by.
 const TONE_CLASS: Readonly<Record<TipTone, string>> = { info: "finfo", bad: "ferr" };
 
+// (DS-G3) The info icon is small and quiet, the error disc larger and loud.
+const TONE_ICON_SIZE: Readonly<Record<TipTone, number>> = { info: 14, bad: 16 };
+
 const TIP_PLACEMENT = { side: "bottom", align: "start" } as const;
 
 export function TipButton({ id, icon, label, text, tone }: TipButtonProps): JSX.Element {
@@ -55,13 +58,13 @@ export function TipButton({ id, icon, label, text, tone }: TipButtonProps): JSX.
         ref={anchor}
         type="button"
         id={id}
-        className={`ib ftip ring-in ${tone} ${TONE_CLASS[tone]}`}
+        className={`ftip ring-in ${tone} ${TONE_CLASS[tone]}`}
         aria-label={label}
         aria-expanded={open}
         aria-controls={popId}
         onClick={() => tip.handleToggle()}
       >
-        <Icon name={icon} size={16} />
+        <Icon name={icon} size={TONE_ICON_SIZE[tone]} />
       </button>
       <Popover
         anchor={anchor}

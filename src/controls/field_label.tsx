@@ -33,11 +33,11 @@ export function FieldLabel({ rowId, label, description, error }: FieldLabelProps
 
   return (
     <>
+      {hasError ? <ErrorTip rowId={rowId} label={label} text={error} /> : null}
       <label className="l" htmlFor={rowId}>
         {label}
       </label>
       {hasDescription ? <InfoTip rowId={rowId} label={label} text={description} /> : null}
-      {hasError ? <ErrorTip rowId={rowId} label={label} text={error} /> : null}
       {hasDescription ? (
         <span id={`${rowId}-desc`} className="sr">
           {description}
