@@ -74,14 +74,12 @@ describe("The event paths of the controls (design system 0.2.0)", () => {
 
   it("DS-INPUT-03: Escape clears a list search", () => {
     const changes: string[] = [];
-    // `size` is the 0.2.0 prop of SearchField (see search_field.tsx).
-    const Search = SearchField as (props: Record<string, unknown>) => JSX.Element;
     const container = mount(
-      <Search
+      <SearchField
         size="list"
         value="ad"
         placeholder="Search agents"
-        onChange={(text: string) => changes.push(text)}
+        onChange={(text) => changes.push(text)}
       />
     );
 

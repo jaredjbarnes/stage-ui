@@ -139,10 +139,8 @@ describe("Text inputs (design system 0.2.0)", () => {
   });
 
   it("DS-INPUT-02: the search light runs only on request (breaking change)", () => {
-    // `attention` is the 0.2.0 prop of SearchField (see search_field.tsx).
-    const Search = SearchField as (props: Record<string, unknown>) => JSX.Element;
-    const quiet = markupOf(<Search value="" placeholder="Search agents" onChange={none} />);
-    const asked = markupOf(<Search value="" placeholder="Search agents" attention onChange={none} />);
+    const quiet = markupOf(<SearchField value="" placeholder="Search agents" onChange={none} />);
+    const asked = markupOf(<SearchField value="" placeholder="Search agents" attention onChange={none} />);
     const classesIn = (markup: string) => tagsOf(markup, "label").flatMap(classesOf);
 
     expect(classesIn(quiet)).not.toContain("attn");
@@ -248,7 +246,7 @@ describe("List and ListRow (design system 0.2.0)", () => {
     expect(titleAt).toBeGreaterThan(markup.indexOf("<button"));
     expect(detailAt).toBeGreaterThan(titleAt);
     expect(trailingAt).toBeGreaterThan(detailAt);
-    // The spec names no class: "ellipsis" or "ell" is accepted.
-    expect(classesOf(detailTag).some((name) => name === "ellipsis" || name === "ell")).toBe(true);
+    // The DS-AT4 ruling names the class: ellip.
+    expect(classesOf(detailTag)).toContain("ellip");
   });
 });

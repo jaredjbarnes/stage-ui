@@ -11,9 +11,10 @@ export function tagsOf(markup: string, name: string): string[] {
   return [...markup.matchAll(new RegExp(`<${name}(\\s[^>]*)?>`, "g"))].map((m) => m[1] ?? "");
 }
 
-// The value of one attribute in the attribute text of a tag, or null when it is absent.
+// The value of one attribute in the attribute text of a tag, or null when it is absent. HTML
+// attribute names have no case, so the read has none (React writes inputMode, for example).
 export function attrOf(tag: string, name: string): string | null {
-  const found = new RegExp(`(?:^|\\s)${name}(?:="([^"]*)")?(?=\\s|$|/)`).exec(tag);
+  const found = new RegExp(`(?:^|\\s)${name}(?:="([^"]*)")?(?=\\s|$|/)`, "i").exec(tag);
 
   if (found == null) return null;
 
