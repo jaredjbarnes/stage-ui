@@ -9,6 +9,9 @@
 // The caller decides where the rules apply (stage-ui: files outside src/controls; the squad: every
 // file under src/window) and passes an allow-list of { file, reason } (the hits of a listed file
 // are not reported). A JSX comment or a string that contains "<button" is not a hit.
+// (DS-G ruling 3) The repository audits (stage-ui DS-AUDIT-04, squad DS-AUDIT-05) do not read test
+// files (a path with /__tests__/ or a name with .test.). A test mounts a raw <button> as an anchor
+// or a fixture; it ships to no person. rawControlsOf itself stays pure: the caller picks the files.
 export type RawControlRule = "raw_control" | "inline_style" | "library_class";
 
 export interface RawControlHit {

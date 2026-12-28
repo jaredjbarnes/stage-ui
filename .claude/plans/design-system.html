@@ -216,7 +216,7 @@ html { scroll-behavior: smooth; }
     <div class="cell"><span class="k">Repository</span><span class="v">~/Documents/projects/stage-ui (worktree stage-ui-ds); consumer code-squad</span></div>
     <div class="cell"><span class="k">Module</span><span class="v">src/controls, src/audit, src/testing/gallery_catalog.ts, css/tokens.css, css/base.css</span></div>
     <div class="cell"><span class="k">Detail level</span><span class="v">Full for 0.2.0. Look and rules only for 0.3.0 and 0.4.0.</span></div>
-    <div class="cell"><span class="k">Revision</span><span class="v">DS-G · 2026-12-28 · Gallery feedback: the overlay layer (S11), DateInput (S12), field descriptions and the error mark, disabled rows, the SelectRow chevron, the TextLink ring and the skeleton line. DS · 2026-12-27 · First issue.</span></div>
+    <div class="cell"><span class="k">Revision</span><span class="v">DS-G2 · 2026-12-28 · Error answer: the error circle is a button with a popover; no error line. DS-G · 2026-12-28 · Gallery feedback: the overlay layer (S11), DateInput (S12), field descriptions and the error mark, disabled rows, the SelectRow chevron, the TextLink ring and the skeleton line. DS · 2026-12-27 · First issue.</span></div>
   </div>
   <div class="legend"><span class="mark new">new</span> <span class="mark changed">changed</span> <span class="mark removed">removed</span></div>
 </div>
@@ -404,13 +404,22 @@ classDiagram
             <dt>Then</dt><dd>class tlink ring-in; no btn class.</dd>
           </dl>
         </div>
-        <div class="scn" id="DS-LINK-01">
+        <div class="scn retired" id="DS-LINK-01">
           <div class="scn-head"><code>DS-LINK-01</code><span class="pri p0">P0</span><span class="layer">service</span></div>
-          <p class="scn-title">The link ring has room, and the layout gives the room back. (DS-G)</p>
+          <p class="scn-title"><span class="mark removed">retired</span> DS-G ruling 4: --r goes on .tlink, not on the ring rule. Replaced by DS-LINK-03. Old rule: The link ring has room, and the layout gives the room back. (DS-G)</p>
           <dl class="gwt">
             <dt>Given</dt><dd>The rules of .tlink in css/base.css.</dd>
             <dt>When</dt><dd>The test parses the rules.</dd>
             <dt>Then</dt><dd>padding 6px 8px and margin -6px -8px (each pair adds to 0). The focus ring rule of .tlink has inset 0 and --r 10px.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-LINK-03">
+          <div class="scn-head"><code>DS-LINK-03</code><span class="pri p0">P0</span><span class="layer">service</span></div>
+          <p class="scn-title">The link ring has room, and the layout gives the room back. (DS-G ruling 4)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>The rules of .tlink in css/base.css.</dd>
+            <dt>When</dt><dd>The test parses the rules.</dd>
+            <dt>Then</dt><dd>.tlink has padding 6px 8px, margin -6px -8px (each pair adds to 0) and --r 10px. The focus ring rule of .tlink has inset 0.</dd>
           </dl>
         </div>
         <div class="scn" id="DS-LINK-02">
@@ -469,9 +478,24 @@ classDiagram
     label string
     text string
   }
+  class ErrorTip {
+    rowId string
+    label string
+    text string
+  }
+  class TipButton {
+    id string
+    icon IconName
+    label string
+    text string
+    tone info bad
+  }
   FieldRow ..> FieldLabel
   FieldLabel ..> InfoTip
-  InfoTip ..> Popover
+  FieldLabel ..> ErrorTip
+  InfoTip ..> TipButton
+  ErrorTip ..> TipButton
+  TipButton ..> Popover
   class ValueRow {
     label string
     value
@@ -483,8 +507,8 @@ classDiagram
     </div>
     <div class="part">
       <div class="partlabel"><span class="n">4</span><h4>Behavior</h4></div>
-<div class="spec"><div class="sp-group"><div class="sp-fr">Name <span class="sp-i">i</span><span class="v">ada</span></div><div class="sp-fr sp-ring">Client ID <span class="sp-i">i</span> <span class="sp-e">!</span><span class="v">abc-123</span></div><div class="sp-note bad">The client ID must not be empty.</div><div class="sp-fr sp-off">Region<span class="v">us-east</span></div><div class="sp-fr">Created<span class="v">Dec 26, 2026</span></div></div><div class="lab">A FormGroup: a FieldRow with a description (the info icon), a focused FieldRow with an error (the error mark and the line), a disabled FieldRow (the label dims too), and a ValueRow.</div></div>
-<div class="tablewrap"><table><thead><tr><th>Rule</th><th>Value</th></tr></thead><tbody><tr><td>The one layout</td><td>Label left, control right, 50 px rows in a card. No stacked fields, except TextArea.</td></tr><tr><td>Description <span class="mark changed">changed</span></td><td>An info icon after the label. A click, Enter or Space opens a popover with the text; Escape closes it and the focus goes back to the icon. A hidden copy of the text is the description of the control. No help line. (DS-G)</td></tr><tr><td>Error <span class="mark changed">changed</span></td><td>A circle with "!" in --bad right of the label (and of the info icon). The text stays as the line under the row, inside the card, 13 px; aria-invalid and aria-describedby. (DS-G)</td></tr><tr><td>Read only</td><td>A ValueRow, not a disabled input.</td></tr><tr><td>Disabled <span class="mark changed">changed</span></td><td>FieldRow disabled: opacity 0.4 on the whole row, the label too. The control reads it from the row. (DS-G)</td></tr><tr><td>Space</td><td>24 px between groups; the title 8 px above its card.</td></tr></tbody></table></div>
+<div class="spec"><div class="sp-group"><div class="sp-fr">Name <span class="sp-i">i</span><span class="v">ada</span></div><div class="sp-fr sp-ring">Client ID <span class="sp-i">i</span> <span class="sp-e">!</span><span class="v">abc-123</span></div><div class="sp-fr sp-off">Region<span class="v">us-east</span></div><div class="sp-fr">Created<span class="v">Dec 26, 2026</span></div></div><div class="lab">A FormGroup: a FieldRow with a description (the info icon), a focused FieldRow with an error (the error circle; a click shows the words, and no line pushes the row), a disabled FieldRow (the label dims too), and a ValueRow.</div></div>
+<div class="tablewrap"><table><thead><tr><th>Rule</th><th>Value</th></tr></thead><tbody><tr><td>The one layout</td><td>Label left, control right, 50 px rows in a card. No stacked fields, except TextArea.</td></tr><tr><td>Description <span class="mark changed">changed</span></td><td>An info icon after the label. A click, Enter or Space opens a popover with the text; Escape closes it and the focus goes back to the icon. A hidden copy of the text is the description of the control. No help line. (DS-G)</td></tr><tr><td>Error <span class="mark changed">changed</span></td><td>A circle with "!" in --bad right of the label (and of the info icon). It is a button: a click, a tap, Enter or Space opens the words in a popover; Escape closes it. No line under the row, so the row keeps its height. A hidden copy of the words is the description of the control; aria-invalid. It never opens by itself. (DS-G answer)</td></tr><tr><td>Read only</td><td>A ValueRow, not a disabled input.</td></tr><tr><td>Disabled <span class="mark changed">changed</span></td><td>FieldRow disabled: opacity 0.4 on the whole row, the label too. The control reads it from the row. (DS-G)</td></tr><tr><td>Space</td><td>24 px between groups; the title 8 px above its card.</td></tr></tbody></table></div>
 
     </div>
     <div class="part">
@@ -517,9 +541,9 @@ classDiagram
             <dt>Then</dt><dd>The row has no tabindex. Only the Copy button is focusable.</dd>
           </dl>
         </div>
-        <div class="scn" id="DS-FORM-04">
+        <div class="scn retired" id="DS-FORM-04">
           <div class="scn-head"><code>DS-FORM-04</code><span class="pri p0">P0</span><span class="layer">service</span></div>
-          <p class="scn-title">An error shows a mark and a line, tied to its control. (DS-G)</p>
+          <p class="scn-title"><span class="mark removed">retired</span> DS-G answer: no error line; the circle is a button. Replaced by DS-FORM-13. Old rule: An error shows a mark and a line, tied to its control. (DS-G)</p>
           <dl class="gwt">
             <dt>Given</dt><dd>A FieldRow "Name" with the error "Write a name." and no description.</dd>
             <dt>When</dt><dd>Read the markup.</dd>
@@ -557,7 +581,7 @@ classDiagram
           <div class="scn-head"><code>DS-FORM-08</code><span class="pri p0">P0</span><span class="layer">service</span></div>
           <p class="scn-title">The description opens and closes from the keyboard. (DS-G)</p>
           <dl class="gwt">
-            <dt>Given</dt><dd>A mounted FieldRow "Name" with the description "The name of the agent.".</dd>
+            <dt>Given</dt><dd>A mounted FieldRow "Name" with the description "The name of the agent.". (The test clicks the button to stand for Enter: a browser turns Enter on a button into a click.)</dd>
             <dt>When</dt><dd>Press Enter on the info button. Then press Escape.</dd>
             <dt>Then</dt><dd>After Enter: a role=dialog box labelled "About Name" in the portal holds the text; aria-expanded="true"; the box has the focus. After Escape: no box; aria-expanded="false"; the focus is on the info button.</dd>
           </dl>
@@ -587,6 +611,51 @@ classDiagram
             <dt>Given</dt><dd>A mounted disabled FieldRow with a description.</dd>
             <dt>When</dt><dd>Click the info button.</dd>
             <dt>Then</dt><dd>The box opens with the text. The input stays disabled.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-FORM-13">
+          <div class="scn-head"><code>DS-FORM-13</code><span class="pri p0">P0</span><span class="layer">service</span></div>
+          <p class="scn-title">An error is a circle button, tied to its control, with no line. (DS-G answer)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A FieldRow "Name" with the error "Write a name." and no description.</dd>
+            <dt>When</dt><dd>Read the markup.</dd>
+            <dt>Then</dt><dd>In order: the label, button.ferr with aria-label "Error: Name", aria-expanded="false" and aria-controls, then the input. A span.sr with id &lt;id&gt;-error holds "Write a name.". The input has aria-invalid="true" and aria-describedby="&lt;id&gt;-error". The row has the class bad. No div.fnote and no popover are drawn.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-FORM-14">
+          <div class="scn-head"><code>DS-FORM-14</code><span class="pri p0">P0</span><span class="layer">service</span></div>
+          <p class="scn-title">The error words open from a click and from the keyboard. (DS-G answer)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A mounted FieldRow "Name" with the error "Write a name.".</dd>
+            <dt>When</dt><dd>Click the error button; click it again. Press Enter on it (the test clicks, as in DS-FORM-08); press Escape.</dd>
+            <dt>Then</dt><dd>First click: a role=dialog box labelled "Error: Name" in the portal holds "Write a name."; aria-expanded="true". Second click: no box. Enter: the box again, and it has the focus. Escape: no box; the focus is on the error button.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-FORM-15">
+          <div class="scn-head"><code>DS-FORM-15</code><span class="pri p1">P1</span><span class="layer">service</span></div>
+          <p class="scn-title">Tab goes info, error, then the control. (DS-G answer)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A mounted FieldRow "Name" with a description and an error.</dd>
+            <dt>When</dt><dd>Read the focusable elements of the row in DOM order.</dd>
+            <dt>Then</dt><dd>button.finfo, button.ferr, the input. No other element of the row is focusable.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-FORM-16">
+          <div class="scn-head"><code>DS-FORM-16</code><span class="pri p0">P0</span><span class="layer">service</span></div>
+          <p class="scn-title">A new error does not open by itself. (DS-G answer)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A mounted FieldRow "Name" with no error, and the focus in its input.</dd>
+            <dt>When</dt><dd>Render it again with the error "Write a name.".</dd>
+            <dt>Then</dt><dd>button.ferr shows. No box is in the portal. The input still has the focus.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-FORM-17">
+          <div class="scn-head"><code>DS-FORM-17</code><span class="pri p1">P1</span><span class="layer">browser</span></div>
+          <p class="scn-title">An error does not push the row. (DS-G answer)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>The gallery: FieldRow rest and error, side by side.</dd>
+            <dt>When</dt><dd>Measure the height of each row; look at the label and the value.</dd>
+            <dt>Then</dt><dd>The two heights are equal (50 px). The label and the value stay centered on one line. A tap on the circle shows the words below it.</dd>
           </dl>
         </div>
         <div class="scn" id="DS-FORM-12">
@@ -784,13 +853,22 @@ flowchart LR
             <dt>Then</dt><dd>The mono class; no mono class. resize none on both.</dd>
           </dl>
         </div>
-        <div class="scn" id="DS-AREA-04">
+        <div class="scn retired" id="DS-AREA-04">
           <div class="scn-head"><code>DS-AREA-04</code><span class="pri p0">P0</span><span class="layer">service</span></div>
-          <p class="scn-title">The text area uses the same label parts. (DS-G)</p>
+          <p class="scn-title"><span class="mark removed">retired</span> DS-G answer: no error line. Replaced by DS-AREA-05. Old rule: The text area uses the same label parts. (DS-G)</p>
           <dl class="gwt">
             <dt>Given</dt><dd>A TextArea "Purpose" with the description "One or two lines." and the error "Write a purpose.".</dd>
             <dt>When</dt><dd>Read the markup.</dd>
             <dt>Then</dt><dd>Above the textarea: the label, button.finfo, svg.ferr. The textarea has aria-describedby="&lt;id&gt;-desc &lt;id&gt;-error". The error line is under it. No help line.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-AREA-05">
+          <div class="scn-head"><code>DS-AREA-05</code><span class="pri p0">P0</span><span class="layer">service</span></div>
+          <p class="scn-title">The text area uses the same label parts, with no error line. (DS-G answer)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A TextArea "Purpose" with the description "One or two lines." and the error "Write a purpose.".</dd>
+            <dt>When</dt><dd>Read the markup.</dd>
+            <dt>Then</dt><dd>Above the textarea: the label, button.finfo, button.ferr ("Error: Purpose"). The textarea has aria-describedby="&lt;id&gt;-desc &lt;id&gt;-error" and aria-invalid="true". No div.fnote. The count, when max is given, stays.</dd>
           </dl>
         </div>
         <div class="scn" id="DS-AREA-03">
@@ -859,7 +937,7 @@ classDiagram
     <div class="part">
       <div class="partlabel"><span class="n">4</span><h4>Behavior</h4></div>
 <div class="spec"><div class="sp-group"><div class="sp-fr">Week starts on<span class="v">Monday &nbsp;&#9662;</span></div><div class="sp-fr sp-ring">Agents may use the network<span class="v"></span><span class="sp-check on"></span></div></div><span class="sp-seg"><span class="on">Home</span><span class="sp-ring">Apps</span></span><span class="sp-chip on">Open only</span><span class="sp-chip sp-ring">Mine 3</span><div class="lab">A SelectRow, a focused Tick that is on, Segmented with a focused segment, Chips on and off.</div></div>
-<p><span class="mark changed">changed</span> (DS-G) The SelectRow chevron is on the value side, at the right edge after the value. Its label side is FieldLabel: the label, the info icon, the error mark.</p><div class="tablewrap"><table><thead><tr><th>Choice</th><th>Component</th></tr></thead><tbody><tr><td>On or off</td><td>Tick</td></tr><tr><td>2 to 4 named views</td><td>Segmented</td></tr><tr><td>One of a list (5 or more, or values)</td><td>SelectRow</td></tr><tr><td>Filters of a list</td><td>Chip</td></tr></tbody></table></div>
+<p><span class="mark changed">changed</span> (DS-G) The SelectRow chevron is on the value side, at the right edge after the value. Its label side is FieldLabel: the label, the info button, the error button.</p><div class="tablewrap"><table><thead><tr><th>Choice</th><th>Component</th></tr></thead><tbody><tr><td>On or off</td><td>Tick</td></tr><tr><td>2 to 4 named views</td><td>Segmented</td></tr><tr><td>One of a list (5 or more, or values)</td><td>SelectRow</td></tr><tr><td>Filters of a list</td><td>Chip</td></tr></tbody></table></div>
 
     </div>
     <div class="part">
@@ -892,13 +970,22 @@ classDiagram
             <dt>Then</dt><dd>.fr.pick &gt; svg has margin-left auto. .fr.pick select has padding-right 44px.</dd>
           </dl>
         </div>
-        <div class="scn" id="DS-SEL-02">
+        <div class="scn retired" id="DS-SEL-02">
           <div class="scn-head"><code>DS-SEL-02</code><span class="pri p0">P0</span><span class="layer">service</span></div>
-          <p class="scn-title">A select row has the label parts in order. (DS-G)</p>
+          <p class="scn-title"><span class="mark removed">retired</span> DS-G answer: the error circle is a button. Replaced by DS-SEL-05. Old rule: A select row has the label parts in order. (DS-G)</p>
           <dl class="gwt">
             <dt>Given</dt><dd>A SelectRow "Week starts on" with the description "The first day of a week." and the error "Choose a day.".</dd>
             <dt>When</dt><dd>Read the markup.</dd>
             <dt>Then</dt><dd>In order: the label, button.finfo, svg.ferr, the select, the chevron svg. The select has aria-describedby="&lt;id&gt;-desc &lt;id&gt;-error" and aria-invalid="true".</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-SEL-05">
+          <div class="scn-head"><code>DS-SEL-05</code><span class="pri p0">P0</span><span class="layer">service</span></div>
+          <p class="scn-title">A select row has the label parts in order. (DS-G answer)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A SelectRow "Week starts on" with the description "The first day of a week." and the error "Choose a day.".</dd>
+            <dt>When</dt><dd>Read the markup.</dd>
+            <dt>Then</dt><dd>In order: the label, button.finfo, button.ferr, the select, the chevron svg. The select has aria-describedby="&lt;id&gt;-desc &lt;id&gt;-error" and aria-invalid="true". No div.fnote.</dd>
           </dl>
         </div>
         <div class="scn" id="DS-SEL-03">
@@ -916,7 +1003,7 @@ classDiagram
           <dl class="gwt">
             <dt>Given</dt><dd>The gallery: a SelectRow with a description.</dd>
             <dt>When</dt><dd>Click the info icon.</dd>
-            <dt>Then</dt><dd>The description popover opens. The native list does not open; the value does not change.</dd>
+            <dt>Then</dt><dd>The description popover opens. The native list does not open; the value does not change. The same for the error circle of a SelectRow with an error.</dd>
           </dl>
         </div>
         <div class="scn" id="DS-CHOICE-03">
@@ -1068,20 +1155,38 @@ classDiagram
             <dt>Then</dt><dd>[3 raw_control, 5 raw_control, 5 inline_style, 7 library_class]. Line 9 is not a hit.</dd>
           </dl>
         </div>
-        <div class="scn" id="DS-AUDIT-02">
+        <div class="scn retired" id="DS-AUDIT-02">
           <div class="scn-head"><code>DS-AUDIT-02</code><span class="pri p0">P0</span><span class="layer">service</span></div>
-          <p class="scn-title">stage-ui keeps raw elements in its controls.</p>
+          <p class="scn-title"><span class="mark removed">retired</span> DS-G ruling 3: the audit skips test files. Replaced by DS-AUDIT-04. Old rule: stage-ui keeps raw elements in its controls.</p>
           <dl class="gwt">
             <dt>Given</dt><dd>All files of stage-ui src.</dd>
             <dt>When</dt><dd>Run the audit outside src/controls.</dd>
             <dt>Then</dt><dd>No hit.</dd>
           </dl>
         </div>
-        <div class="scn" id="DS-AUDIT-03">
+        <div class="scn retired" id="DS-AUDIT-03">
           <div class="scn-head"><code>DS-AUDIT-03</code><span class="pri p0">P0</span><span class="layer">service</span></div>
-          <p class="scn-title">The squad only composes (after its migration).</p>
+          <p class="scn-title"><span class="mark removed">retired</span> DS-G ruling 3: the audit skips test files. Replaced by DS-AUDIT-05. Old rule: The squad only composes (after its migration).</p>
           <dl class="gwt">
             <dt>Given</dt><dd>All .tsx files under src/window, and the allow-list.</dd>
+            <dt>When</dt><dd>Run the audit.</dd>
+            <dt>Then</dt><dd>No hit. A failure prints each file:line and rule.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-AUDIT-04">
+          <div class="scn-head"><code>DS-AUDIT-04</code><span class="pri p0">P0</span><span class="layer">service</span></div>
+          <p class="scn-title">stage-ui keeps raw elements in its controls; tests are not audited. (DS-G ruling 3)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>All .ts and .tsx files of stage-ui src, less each path with /__tests__/ and each name with .test.</dd>
+            <dt>When</dt><dd>Run the audit outside src/controls.</dd>
+            <dt>Then</dt><dd>No hit. A raw button in a test file (a Popover anchor) is not read.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-AUDIT-05">
+          <div class="scn-head"><code>DS-AUDIT-05</code><span class="pri p0">P0</span><span class="layer">service</span></div>
+          <p class="scn-title">The squad only composes (after its migration); tests are not audited. (DS-G ruling 3)</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>All .tsx files under src/window, less test files, and the allow-list.</dd>
             <dt>When</dt><dd>Run the audit.</dd>
             <dt>Then</dt><dd>No hit. A failure prints each file:line and rule.</dd>
           </dl>
@@ -1678,7 +1783,7 @@ type DateKeyOutcome = { kind: "moved"; focused: IsoDay } | DatePickOutcome | { k
           <dl class="gwt">
             <dt>Given</dt><dd>A mounted DateInput, value "2026-12-27", today "2026-12-27", a recording onChange.</dd>
             <dt>When</dt><dd>Click the field. Then click the day "2026-12-30".</dd>
-            <dt>Then</dt><dd>Open: a role=dialog box "Choose a date" with a role=grid of 42 day buttons; only "2026-12-27" has tabindex 0 and the focus; it has aria-selected="true" and aria-current="date". After the pick: onChange recorded ["2026-12-30"]; no box; the field button has the focus.</dd>
+            <dt>Then</dt><dd>Open: a role=dialog box "Choose a date" with a role=grid of 42 day buttons; only the button of "2026-12-27" has tabindex 0 and the focus; its gridcell has aria-selected="true" and aria-current="date". After the pick: onChange recorded ["2026-12-30"]; no box; the field button has the focus.</dd>
           </dl>
         </div>
         <div class="scn" id="DS-DATE-11">
@@ -1696,7 +1801,7 @@ type DateKeyOutcome = { kind: "moved"; focused: IsoDay } | DatePickOutcome | { k
           <dl class="gwt">
             <dt>Given</dt><dd>A mounted open DateInput with max "2026-12-31" and a recording onChange.</dd>
             <dt>When</dt><dd>Click the cell of "2027-01-02".</dd>
-            <dt>Then</dt><dd>The cell has aria-disabled="true". onChange recorded nothing. The box stays open.</dd>
+            <dt>Then</dt><dd>The gridcell of "2027-01-02" has aria-disabled="true"; its button has no disabled attribute. onChange recorded nothing. The box stays open.</dd>
           </dl>
         </div>
         <div class="scn" id="DS-DATE-13">
@@ -1787,7 +1892,7 @@ classDiagram
 <div class="divider" role="presentation"></div>
 <section id="details"><div class="eyebrow">Details</div><h2>Details</h2>
 <h2 id="catalog">Full catalog and releases</h2>
-<div class="tablewrap"><table><thead><tr><th>Kind</th><th>Release</th><th>Component</th><th>Card</th></tr></thead><tbody><tr><td>Tokens and focus ring</td><td>0.2.0</td><td>css</td><td>S1</td></tr><tr><td>Button, icon button</td><td>0.2.0</td><td>Button</td><td>S2</td></tr><tr><td>TextLink, ExternalLink</td><td>0.2.0</td><td>TextLink, ExternalLink (replaces the squad WebLink)</td><td>S2</td></tr><tr><td>Form layout</td><td>0.2.0</td><td>FormGroup, FieldRow, ValueRow</td><td>S3</td></tr><tr><td>Text, password, number, money</td><td>0.2.0 (changed: no date)</td><td>TextInput</td><td>S4</td></tr><tr><td>Date <span class="mark new">new</span></td><td>0.2.0</td><td>DateInput (a calendar popover)</td><td>S12</td></tr><tr><td>Overlay <span class="mark new">new</span></td><td>0.2.0</td><td>Portal, Popover, placementOf, OverlayStack</td><td>S11</td></tr><tr><td>Field description and error mark <span class="mark new">new</span></td><td>0.2.0</td><td>FieldLabel and InfoTip, inside FieldRow, SelectRow and TextArea (not exported)</td><td>S3</td></tr><tr><td>Field alone</td><td>0.2.0</td><td>TextField</td><td>S4</td></tr><tr><td>Search</td><td>0.2.0 (changed)</td><td>SearchField</td><td>S4</td></tr><tr><td>Text area</td><td>0.2.0</td><td>TextArea</td><td>S5</td></tr><tr><td>Select</td><td>0.2.0</td><td>SelectRow</td><td>S6</td></tr><tr><td>On/off</td><td>0.2.0</td><td>Tick</td><td>S6</td></tr><tr><td>Tabs / named views</td><td>exists, 0.2.0 change</td><td>Segmented</td><td>S6</td></tr><tr><td>Filter chip</td><td>0.2.0</td><td>Chip</td><td>S6</td></tr><tr><td>List, list row</td><td>0.2.0</td><td>List, ListRow</td><td>S7</td></tr><tr><td>Audit</td><td>0.2.0</td><td>rawControlsOf</td><td>S8</td></tr><tr><td>Gallery</td><td>0.2.0</td><td>gallery/, DesignGallery</td><td>S9</td></tr><tr><td>Menu</td><td>exists, 0.2.0 change</td><td>MoreMenu, PopoverMenu: on Popover now (0.3.0: arrow keys, ring-in)</td><td>S11</td></tr><tr><td>Disclosure</td><td>exists</td><td>DisclosurePresenter (0.3.0: a Disclosure view)</td><td>-</td></tr><tr><td>Skeleton</td><td>exists</td><td>SkeletonRows</td><td>-</td></tr><tr><td>Panels, stack, navigation</td><td>exists</td><td>PanelStack, StackPresenter, NavPresenter</td><td>-</td></tr><tr><td>Surfaces: card, section, divider</td><td>0.3.0</td><td>Card, Section, Divider</td><td>-</td></tr><tr><td>Layout primitives</td><td>0.3.0</td><td>Stack (row, column, gap from the space tokens): replaces inline style gap</td><td>-</td></tr><tr><td>Badge / count mark</td><td>0.3.0</td><td>CountMark (the tile badge of the squad)</td><td>-</td></tr><tr><td>Tag</td><td>0.3.0</td><td>Tag (static, the Chip shape)</td><td>-</td></tr><tr><td>Avatar / initials</td><td>0.3.0</td><td>Avatar (color, initials, size sm md)</td><td>-</td></tr><tr><td>Dialog, confirm</td><td>0.3.0</td><td>Dialog, ConfirmDialog (focus trap, Escape, the danger confirm)</td><td>-</td></tr><tr><td>Toast view</td><td>0.3.0</td><td>ToastView over ToastPresenter (exists)</td><td>-</td></tr><tr><td>Banner, inline alert</td><td>0.3.0</td><td>Banner (info, warn, bad), InlineNote</td><td>-</td></tr><tr><td>Empty state</td><td>0.3.0</td><td>EmptyState (one line, one action)</td><td>-</td></tr><tr><td>Progress, spinner</td><td>0.3.0</td><td>Spinner (in Button busy), ProgressBar (the limit charts)</td><td>-</td></tr><tr><td>Tooltip</td><td>0.3.0</td><td>Tooltip (on hover and focus, a delay through a schedule port), on Portal and placementOf</td><td>-</td></tr><tr><td>Code / mono block</td><td>0.3.0</td><td>CodeBlock (mono, a Copy button)</td><td>-</td></tr><tr><td>Tile, tile shelf</td><td>0.3.0</td><td>Tile and TileShelf view (general); the shelf presenter stays in the app</td><td>-</td></tr><tr><td>Breadcrumbs</td><td>0.3.0</td><td>Crumbs (the Files path)</td><td>-</td></tr><tr><td>Table</td><td>0.4.0</td><td>Table (header, rows, sort mark, cursor pages)</td><td>-</td></tr><tr><td>Light theme</td><td>0.4.0</td><td>tokens only; no component changes</td><td>-</td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>Kind</th><th>Release</th><th>Component</th><th>Card</th></tr></thead><tbody><tr><td>Tokens and focus ring</td><td>0.2.0</td><td>css</td><td>S1</td></tr><tr><td>Button, icon button</td><td>0.2.0</td><td>Button</td><td>S2</td></tr><tr><td>TextLink, ExternalLink</td><td>0.2.0</td><td>TextLink, ExternalLink (replaces the squad WebLink)</td><td>S2</td></tr><tr><td>Form layout</td><td>0.2.0</td><td>FormGroup, FieldRow, ValueRow</td><td>S3</td></tr><tr><td>Text, password, number, money</td><td>0.2.0 (changed: no date)</td><td>TextInput</td><td>S4</td></tr><tr><td>Date <span class="mark new">new</span></td><td>0.2.0</td><td>DateInput (a calendar popover)</td><td>S12</td></tr><tr><td>Overlay <span class="mark new">new</span></td><td>0.2.0</td><td>Portal, Popover, placementOf, OverlayStack</td><td>S11</td></tr><tr><td>Field description and error <span class="mark new">new</span></td><td>0.2.0</td><td>FieldLabel, InfoTip, ErrorTip, TipButton, inside FieldRow, SelectRow and TextArea (not exported)</td><td>S3</td></tr><tr><td>Field alone</td><td>0.2.0</td><td>TextField</td><td>S4</td></tr><tr><td>Search</td><td>0.2.0 (changed)</td><td>SearchField</td><td>S4</td></tr><tr><td>Text area</td><td>0.2.0</td><td>TextArea</td><td>S5</td></tr><tr><td>Select</td><td>0.2.0</td><td>SelectRow</td><td>S6</td></tr><tr><td>On/off</td><td>0.2.0</td><td>Tick</td><td>S6</td></tr><tr><td>Tabs / named views</td><td>exists, 0.2.0 change</td><td>Segmented</td><td>S6</td></tr><tr><td>Filter chip</td><td>0.2.0</td><td>Chip</td><td>S6</td></tr><tr><td>List, list row</td><td>0.2.0</td><td>List, ListRow</td><td>S7</td></tr><tr><td>Audit</td><td>0.2.0</td><td>rawControlsOf</td><td>S8</td></tr><tr><td>Gallery</td><td>0.2.0</td><td>gallery/, DesignGallery</td><td>S9</td></tr><tr><td>Menu</td><td>exists, 0.2.0 change</td><td>MoreMenu, PopoverMenu: on Popover now (0.3.0: arrow keys, ring-in)</td><td>S11</td></tr><tr><td>Disclosure</td><td>exists</td><td>DisclosurePresenter (0.3.0: a Disclosure view)</td><td>-</td></tr><tr><td>Skeleton</td><td>exists</td><td>SkeletonRows</td><td>-</td></tr><tr><td>Panels, stack, navigation</td><td>exists</td><td>PanelStack, StackPresenter, NavPresenter</td><td>-</td></tr><tr><td>Surfaces: card, section, divider</td><td>0.3.0</td><td>Card, Section, Divider</td><td>-</td></tr><tr><td>Layout primitives</td><td>0.3.0</td><td>Stack (row, column, gap from the space tokens): replaces inline style gap</td><td>-</td></tr><tr><td>Badge / count mark</td><td>0.3.0</td><td>CountMark (the tile badge of the squad)</td><td>-</td></tr><tr><td>Tag</td><td>0.3.0</td><td>Tag (static, the Chip shape)</td><td>-</td></tr><tr><td>Avatar / initials</td><td>0.3.0</td><td>Avatar (color, initials, size sm md)</td><td>-</td></tr><tr><td>Dialog, confirm</td><td>0.3.0</td><td>Dialog, ConfirmDialog (focus trap, Escape, the danger confirm)</td><td>-</td></tr><tr><td>Toast view</td><td>0.3.0</td><td>ToastView over ToastPresenter (exists)</td><td>-</td></tr><tr><td>Banner, inline alert</td><td>0.3.0</td><td>Banner (info, warn, bad), InlineNote</td><td>-</td></tr><tr><td>Empty state</td><td>0.3.0</td><td>EmptyState (one line, one action)</td><td>-</td></tr><tr><td>Progress, spinner</td><td>0.3.0</td><td>Spinner (in Button busy), ProgressBar (the limit charts)</td><td>-</td></tr><tr><td>Tooltip</td><td>0.3.0</td><td>Tooltip (on hover and focus, a delay through a schedule port), on Portal and placementOf</td><td>-</td></tr><tr><td>Code / mono block</td><td>0.3.0</td><td>CodeBlock (mono, a Copy button)</td><td>-</td></tr><tr><td>Tile, tile shelf</td><td>0.3.0</td><td>Tile and TileShelf view (general); the shelf presenter stays in the app</td><td>-</td></tr><tr><td>Breadcrumbs</td><td>0.3.0</td><td>Crumbs (the Files path)</td><td>-</td></tr><tr><td>Table</td><td>0.4.0</td><td>Table (header, rows, sort mark, cursor pages)</td><td>-</td></tr><tr><td>Light theme</td><td>0.4.0</td><td>tokens only; no component changes</td><td>-</td></tr></tbody></table></div>
 <p>0.2.0 is what the squad needs to stop drift: the ring, the form controls, the buttons and the list. 0.3.0 and 0.4.0 do not block the squad migration.</p>
 <h2 id="decisions">Decisions</h2>
 <dl class="decision">
@@ -1846,9 +1951,24 @@ classDiagram
   <dt>Rejected</dt><dd>tabindex -1 with a shortcut key: nobody finds it.</dd>
 </dl>
 <dl class="decision">
-  <dt>Decision</dt><dd>(DS-G) The error mark is a mark only (aria-hidden). The error text stays as the line under the row.</dd>
-  <dt>Reason</dt><dd>An error must be readable with no click, and a screen reader reads the line through aria-describedby. Jared asked for the circle; he did not ask to hide the text (product question 5).</dd>
-  <dt>Rejected</dt><dd>The text only in a popover behind the circle: a person must click to learn what is wrong.</dd>
+  <dt>Decision</dt><dd><span class="mark changed">changed</span> (DS-G answer) The error circle is a button (ErrorTip). A click, a tap or the keyboard opens the words in a popover. No error line under the row. A hidden copy of the words is the description of the control.</dd>
+  <dt>Reason</dt><dd>Jared: "didn't like the error message pushing up on what looked to be centered together. Lets have the circle error clickable and tapable". The hidden copy keeps the error read with the control for a screen reader.</dd>
+  <dt>Rejected</dt><dd>The error line under the row (the first DS-G design): it pushes the row. The circle as a mark only: nobody can read the words.</dd>
+</dl>
+<dl class="decision">
+  <dt>Decision</dt><dd>(DS-G answer) InfoTip and ErrorTip are one TipButton with a fixed icon, label and tone.</dd>
+  <dt>Reason</dt><dd>The two buttons must behave the same: the same keys, the same popover, the same focus rules. One component cannot drift from itself.</dd>
+  <dt>Rejected</dt><dd>Two separate components: two copies of the popover wiring.</dd>
+</dl>
+<dl class="decision">
+  <dt>Decision</dt><dd>(DS-G answer) A new error does not open its popover by itself. The signal is the red circle, the bad row and aria-invalid.</dd>
+  <dt>Reason</dt><dd>An open popover would cover the next row and take the focus while the person types. A form that wants to show its errors moves the focus to the first bad field (a form concern, not a row concern).</dd>
+  <dt>Rejected</dt><dd>Open the popover when an error appears. A pulse animation on the circle: a time-based look that the tests cannot pin, and noise while the person types.</dd>
+</dl>
+<dl class="decision">
+  <dt>Decision</dt><dd>(DS-G answer) Tab order in a row: the info button, the error button, then the control.</dd>
+  <dt>Reason</dt><dd>The DOM order is the visual order, left to right. Both buttons must be keyboard reachable.</dd>
+  <dt>Rejected</dt><dd>The error button before the info button: the Tab order then does not follow the eye.</dd>
 </dl>
 <dl class="decision">
   <dt>Decision</dt><dd>(DS-G) Disabled moves to the row: FieldRow disabled sets the class off on the whole row, and the control reads it from FieldContext. TextInput loses its disabled prop.</dd>
@@ -1926,9 +2046,9 @@ classDiagram
 <li>Should buttons show the light also after a mouse click, or only with the keyboard? Fields always show it. <span class="rec">Only with the keyboard.</span></li>
 <li>Do you want the gallery inside the app as Platform, Design system, as well as in stage-ui? <span class="rec">Yes: it shows drift where it happens.</span></li>
 <li>Is a light theme necessary? <span class="rec">Not now: dark only. The tokens are ready for a light theme in 0.4.0.</span></li>
-<li>(DS-G) A field with an error shows the red circle after its label. Do you also want the error words to stay under the field, or only in a popover when you click the circle? <span class="rec">Keep the words under the field: the person sees what is wrong with no click.</span></li>
-<li>(DS-G) The new date picker: is it enough to pick from the calendar (the arrow keys work), or must a person also type a date? <span class="rec">The calendar only for now. Typing can come later if a form needs it.</span></li>
-<li>(DS-G) Should the calendar weeks start on Sunday or on Monday? <span class="rec">Sunday, as the native picker did on this Mac.</span></li>
+<li>(DS-G) A field with an error shows the red circle after its label. Do you also want the error words to stay under the field, or only in a popover when you click the circle? <span class="rec">Answered. Jared: no line; the circle opens the words when clicked or tapped.</span></li>
+<li>(DS-G) The new date picker: is it enough to pick from the calendar (the arrow keys work), or must a person also type a date? <span class="rec">Answered. Jared: the calendar only.</span></li>
+<li>(DS-G) Should the calendar weeks start on Sunday or on Monday? <span class="rec">Answered. Jared: Sunday.</span></li>
 </ol>
 </section>
 </main>

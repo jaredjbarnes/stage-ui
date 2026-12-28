@@ -1,30 +1,18 @@
-// (design system 0.2.0) The error line under a form row, inside the card.
-// (DS-G) changed: the help line is gone. A description is in the InfoTip popover after the label
-// (FieldLabel), not under the row. The error line stays: an error must be readable with no click.
-export interface FieldNote {
-  id: string;
-  text: string;
-}
+// (design system 0.2.0) The ids that tie a form row's texts to its control.
+// (DS-G) changed: no text line is drawn under a row. The description is in the InfoTip popover and
+// the error is in the ErrorTip popover, both after the label (FieldLabel). Jared: "didn't like the
+// error message pushing up on what looked to be centered together." So FieldNote, fieldNoteOf and
+// FieldNoteLine are removed. FieldLabel draws a visually hidden copy of each text, with these ids,
+// so a screen reader reads both with the control and with no click.
 
-// Pure. The error note of a row, or null when there is no error ("" counts as none).
-// Its id is `${rowId}-error`.
-export function fieldNoteOf(_rowId: string, _error: string | null | undefined): FieldNote | null {
-  throw new Error("not implemented");
-}
-
-// (DS-G) Pure. The aria-describedby of the control of a row: the id of the description text
-// (`${rowId}-desc`, a visually hidden copy that FieldLabel always draws) and the id of the error
-// line (`${rowId}-error`), in that order, joined by one space. undefined when there are none.
+// (DS-G) Pure. The aria-describedby of the control of a row: the id of the hidden description copy
+// (`${rowId}-desc`) and the id of the hidden error copy (`${rowId}-error`), in that order, joined by
+// one space. undefined when there are none. "" counts as none.
 // describedByOf("r1", "The name.", "Write a name.") = "r1-desc r1-error".
 export function describedByOf(
   _rowId: string,
   _description: string | undefined,
   _error: string | null | undefined
 ): string | undefined {
-  throw new Error("not implemented");
-}
-
-// The error line: <div id class="fnote bad">, 13 px, --bad.
-export function FieldNoteLine(_props: { note: FieldNote | null }): JSX.Element | null {
   throw new Error("not implemented");
 }

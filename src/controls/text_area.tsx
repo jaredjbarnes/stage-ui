@@ -8,7 +8,7 @@
 //   - `mono`: 14 px mono for code and Markdown files (AGENTS.md); else 15 px sans for prose
 //     (a purpose);
 //   - (DS-G) the label row is FieldLabel above the text: the label, the InfoTip of `description`
-//     (replaces help) and the error mark; the error line under it, as FieldRow; a count "123 / 2000" in --faint at the bottom right when `max`
+//     (replaces help) and the ErrorTip of `error`; no error line, as FieldRow; a count "123 / 2000" in --faint at the bottom right when `max`
 //     is given (the domain refuses, the count only shows);
 //   - focus: the ring INSIDE the row (inset 3 px, radius 12), as FieldRow. The scroll is on the
 //     textarea, never on the row, so the ring is never clipped.

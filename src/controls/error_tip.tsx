@@ -1,0 +1,17 @@
+// (design system 0.2.0, DS-G) The error of a field, behind a red circle after its label. Jared:
+// "Lets have the circle error clickable and tapable." No error line under the row: the row keeps
+// its centered layout and its 50 px height.
+// = TipButton with id `${rowId}-err`, icon "alert", label "Error: <label>", tone "bad". The class
+// `ferr` is on the button too.
+// A new error does NOT open the popover by itself: it would cover the next row and take the focus
+// while the person types. The red circle, the `bad` row class and aria-invalid on the control are
+// the signal; a screen reader reads the error with the control (the hidden copy).
+export interface ErrorTipProps {
+  rowId: string;
+  label: string;
+  text: string;
+}
+
+export function ErrorTip(_props: ErrorTipProps): JSX.Element {
+  throw new Error("not implemented");
+}

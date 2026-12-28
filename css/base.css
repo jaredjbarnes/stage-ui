@@ -1575,10 +1575,14 @@ kbd {
  *            var(--line) } (DS-SKEL-01).
  * SelectRow  .fr.pick > svg { margin-left: auto } (the chevron at the value side);
  *            .fr.pick select { padding-right: 44px } (DS-SEL-01).
- * FieldLabel .fr .finfo: 28 x 28 round ghost button, --faint, --ink on hover, its own ring-in;
- *            in .fr.pick it has position relative and z-index 1, above the select.
- *            .fr .ferr: 16 px, color var(--bad), flex none. Order: label, finfo, ferr; gap 6 px.
- *            The row ring does not show while .finfo has the focus (DS-FORM-07).
+ * FieldLabel .fr .ftip (the .finfo and .ferr buttons): 28 x 28 round ghost button with a 16 px
+ *            icon, flex none, its own ring-in; .finfo --faint (--ink on hover), .ferr --bad.
+ *            In .fr.pick they have position relative and z-index 1, above the select.
+ *            Order: label, finfo, ferr; gap 6 px. The row ring does not show while a .ftip has
+ *            the focus (DS-FORM-07).
+ *            .pop.tip.bad { color: var(--bad) }.
+ * No line    (DS-G) the error line goes: remove .fr:has(> .fnote), .fr > .fnote, .fr > .fnote.bad
+ *            and .fr.stack > .fnote. A row with an error keeps its 50 px height (DS-FORM-17).
  * Disabled   .fr.off { opacity: 0.4 } on the whole row (exists); FieldRow now sets it (DS-FORM-06).
  * Overlay    .sui-portal { position: fixed; inset: 0; pointer-events: none; z-index: var(--z-pop) }
  *            .sui-portal > * { pointer-events: auto }

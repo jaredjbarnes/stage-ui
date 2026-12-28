@@ -7,9 +7,10 @@ import type { ReactNode } from "react";
 //                library). describedBy = describedByOf(id, description, error).
 //   description (DS-G, replaces help): the InfoTip after the label (FieldLabel). No line under the
 //                row for it.
-//   error:       the error mark right of the label (FieldLabel) AND the line under the row, inside
-//                the card (13 px, --bad); the control gets aria-invalid (FieldContext) and
-//                aria-describedby.
+//   error:       the error circle right of the label (ErrorTip in FieldLabel): a button that opens
+//                the words in a popover. NO line under the row: the row keeps its 50 px height and
+//                its centered layout. The row gets the class `bad`; the control gets aria-invalid
+//                (FieldContext) and aria-describedby (the hidden copy of the error).
 //   disabled (DS-G, new): the row gets the class `off` (opacity 0.4 on the whole row: the label,
 //                the icons and the control), and FieldContext gives disabled to the control.
 // Focus: the ring INSIDE the row (inset 3 px, radius 12): the whole row lights, as `.fr` does now.

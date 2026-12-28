@@ -4,7 +4,8 @@
 // else. Focus: the row ring. Never a standalone select.
 // (DS-G) changed:
 //   - the left side is FieldLabel: the label, the InfoTip of `description` (replaces help) and the
-//     error mark. The InfoTip button sits above the select, so its click does not open the select.
+//     ErrorTip of `error` (no error line under the row). Both buttons sit above the select, so
+//     their click or tap does not open the select.
 //   - the chevron (Icon "down", 18 px, --faint) is on the VALUE side, at the right edge of the row,
 //     after the value: `.fr.pick > svg { margin-left: auto }`, and the select keeps 44 px of right
 //     padding (18 row padding + 18 icon + 8 gap) so its text ends before the chevron. Jared: "On

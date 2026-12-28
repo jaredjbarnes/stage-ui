@@ -1,17 +1,20 @@
 // (design system 0.2.0, DS-G) The left side of every form row: the label, then the info icon, then
-// the error mark. FieldRow, SelectRow and TextArea all draw it, so the three cannot drift.
+// the error circle. FieldRow, SelectRow and TextArea all draw it, so the three cannot drift.
 //
 //   <label class="l" for={rowId}>{label}</label>
 //   {description ? <InfoTip rowId label text={description}/> : null}
-//   {error ? <Icon name="alert" size={16} class="ferr" aria-hidden/> : null}
+//   {error ? <ErrorTip rowId label text={error}/> : null}
+//   {description ? <span id={`${rowId}-desc`} class="sr">{description}</span> : null}
+//   {error ? <span id={`${rowId}-error`} class="sr">{error}</span> : null}
 //
-// The error mark: a circle with "!" in --bad, right of the label and of the info icon, 6 px gap.
-// It is only a mark (aria-hidden): the error TEXT is the line under the row (FieldNoteLine), tied to
-// the control by aria-describedby, so a screen reader reads it on focus and the eye reads it with
-// no click. Jared: "We should have an error circle to the right of the label when the field has an
-// error."
-// The ring: when the focus is on the info button, the row ring does not show; the button draws its
-// own ring (ring-in, round). The row ring is for the control of the row.
+// The hidden copies are the aria-describedby of the control (describedByOf), so a screen reader
+// reads the description and the error on focus, with no click. No text line is drawn under the row.
+// The error circle: right of the label and of the info icon, 6 px gap, --bad. It is a button
+// (ErrorTip), not a mark: a click, a tap or the keyboard opens the error words in a popover.
+// Tab order: the info button, the error button, then the control (the DOM order = the visual
+// order, left to right).
+// The ring: when the focus is on the info or the error button, the row ring does not show; the
+// button draws its own ring (ring-in, round). The row ring is for the control of the row.
 export interface FieldLabelProps {
   rowId: string;
   label: string;
