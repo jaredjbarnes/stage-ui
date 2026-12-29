@@ -122,6 +122,11 @@
   border: 0;
 }
 
+/* (Revision 5) Deprecated alias of .ib.flat. Hand-written "ib bare" markup keeps its look. */
+.ib.bare {
+  border: 0;
+}
+
 .brand {
   display: flex;
   align-items: center;
@@ -1935,7 +1940,7 @@ kbd {
    the stand-alone look, and no .fr rule changes, so the row look stays. Tokens only, no new color.
    A chooser (select, date, check, swatches) has the Button surface; a text control (text input,
    text area) has the SearchField surface (var(--raise)). */
-.bare {
+div.bare {
   --r: var(--ctl-r-md);
   position: relative;
   display: inline-flex;
@@ -1953,7 +1958,7 @@ kbd {
   flex: none;
 }
 
-.bare.sm {
+div.bare.sm {
   --r: var(--ctl-r-sm);
   height: var(--h-sm);
   padding: 0 var(--ctl-px-sm);
@@ -1961,7 +1966,7 @@ kbd {
   font-size: var(--ctl-t-sm);
 }
 
-.bare.xs {
+div.bare.xs {
   --r: var(--ctl-r-xs);
   height: var(--h-xs);
   padding: 0 var(--ctl-px-xs);
@@ -1970,49 +1975,45 @@ kbd {
   gap: 6px;
 }
 
-/* The Button surface of a chooser: var(--raise) on hover. */
-.bare:hover {
+/* The Button surface of a chooser: var(--raise) on hover. A disabled frame does not change. */
+div.bare:not(.off):hover {
   background: var(--raise);
 }
 
 /* The SearchField surface of a text control. It fills the width of its container. */
-.bare:has(> .ti),
-.bare:has(> .tarea) {
+div.bare:has(> .ti),
+div.bare:has( > .tarea) {
   display: flex;
   background: var(--raise);
 }
 
-.bare.bad {
+div.bare.bad {
   border-color: var(--bad);
 }
 
-.bare.off {
+div.bare.off {
   opacity: 0.4;
 }
 
-.bare.off:hover {
-  background: transparent;
-}
-
 /* Ghost: the surface of Button ghost. The error border still shows. */
-.bare.ghost {
+div.bare.ghost {
   border-color: transparent;
   background: transparent;
   color: var(--muted);
 }
 
-.bare.ghost:hover,
-.bare.ghost:focus-within {
+div.bare.ghost:not(.off):hover,
+div.bare.ghost:not(.off):focus-within {
   background: var(--raise);
   color: var(--ink);
 }
 
-.bare.ghost.bad {
+div.bare.ghost.bad {
   border-color: var(--bad);
 }
 
 /* The error circle at the start of the frame, above the control so a click opens its words. */
-.bare .ftip {
+div.bare .ftip {
   --r: 11px;
   position: relative;
   z-index: 1;
@@ -2031,7 +2032,7 @@ kbd {
 
 /* SelectInput: the select covers the frame, so a click anywhere opens it (as .chip select). Left:
    the side padding; right: the gap 8, the chevron 18 and the side padding. */
-.bare > select {
+div.bare > select {
   appearance: none;
   -webkit-appearance: none;
   align-self: stretch;
@@ -2045,38 +2046,46 @@ kbd {
   padding: 0 calc(26px + var(--ctl-px-md)) 0 var(--ctl-px-md);
 }
 
-.bare.sm > select {
+div.bare.sm > select {
   margin: 0 calc(-24px - var(--ctl-px-sm)) 0 calc(-1 * var(--ctl-px-sm));
   padding: 0 calc(24px + var(--ctl-px-sm)) 0 var(--ctl-px-sm);
 }
 
-.bare.xs > select {
-  margin: 0 calc(-22px - var(--ctl-px-xs)) 0 calc(-1 * var(--ctl-px-xs));
-  padding: 0 calc(22px + var(--ctl-px-xs)) 0 var(--ctl-px-xs);
+div.bare.xs > select {
+  margin: 0 calc(-20px - var(--ctl-px-xs)) 0 calc(-1 * var(--ctl-px-xs));
+  padding: 0 calc(20px + var(--ctl-px-xs)) 0 var(--ctl-px-xs);
 }
 
-.bare > select option {
+div.bare > select option {
   background: var(--pop);
 }
 
-.bare > select ~ svg {
+div.bare > select ~ svg {
   pointer-events: none;
   color: var(--faint);
   flex: none;
 }
 
-.bare.sm > select ~ svg {
+div.bare.sm > select ~ svg {
   width: 16px;
   height: 16px;
 }
 
-.bare.xs > select ~ svg {
+div.bare.xs > select ~ svg {
   width: 14px;
   height: 14px;
 }
 
+/* TextInput money: the $ before the text, faint and mono. It sits at the start, not at the
+   value side of a row. */
+div.bare .pre {
+  color: var(--faint);
+  font-family: var(--mono);
+  flex: none;
+}
+
 /* TextInput: the text fills the frame. */
-.bare > .ti {
+div.bare > .ti {
   flex: 1;
   min-width: 0;
   height: 100%;
@@ -2088,32 +2097,49 @@ kbd {
   padding: 0;
 }
 
-/* TextAreaInput: it grows from the height of its size. */
-.bare:has(> .tarea) {
+/* TextAreaInput: it grows from the height of its size. One row has the height of the size:
+   the vertical padding is (height - 2px border - line height) / 2. The text takes the font size
+   of the frame; a mono text area keeps its family. */
+div.bare:has( > .tarea) {
   flex-direction: column;
   align-items: stretch;
   height: auto;
   min-height: var(--h-md);
   border-radius: var(--ctl-r-md);
-  padding: 12px var(--ctl-px-md);
+  padding: 10px var(--ctl-px-md);
 }
 
-.bare.sm:has(> .tarea) {
+div.bare.sm:has( > .tarea) {
   min-height: var(--h-sm);
+  padding: 7px var(--ctl-px-sm);
 }
 
-.bare.xs:has(> .tarea) {
+div.bare.xs:has( > .tarea) {
   min-height: var(--h-xs);
+  padding: 6px var(--ctl-px-xs);
 }
 
-.bare > .count {
+div.bare > .tarea {
+  font-size: inherit;
+  line-height: 22px;
+}
+
+div.bare.sm > .tarea {
+  line-height: 20px;
+}
+
+div.bare.xs > .tarea {
+  line-height: 18px;
+}
+
+div.bare > .count {
   align-self: flex-end;
   font-size: 12px;
   color: var(--faint);
 }
 
 /* DateInput: the value button as the text of a Button. */
-.bare .dval {
+div.bare .dval {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -2125,16 +2151,16 @@ kbd {
   cursor: pointer;
 }
 
-.bare .dval.faint {
+div.bare .dval.faint {
   color: var(--faint);
 }
 
-.bare .dval > svg,
-.bare .dcal {
+div.bare .dval > svg,
+div.bare .dcal {
   color: var(--faint);
 }
 
-.bare .dval-in {
+div.bare .dval-in {
   border: 0;
   background: transparent;
   color: var(--ink);
@@ -2143,7 +2169,7 @@ kbd {
   padding: 0;
 }
 
-.bare .dcal {
+div.bare .dcal {
   --r: 11px;
   position: relative;
   width: 22px;
@@ -2159,7 +2185,7 @@ kbd {
 }
 
 /* CheckInput: the checkbox covers the frame and the circle lets the click through. */
-.bare > input[type="checkbox"].sr {
+div.bare > input[type="checkbox"].sr {
   inset: 0;
   width: 100%;
   height: 100%;
@@ -2169,7 +2195,7 @@ kbd {
   cursor: pointer;
 }
 
-.bare .tk {
+div.bare .tk {
   pointer-events: none;
   width: 22px;
   height: 22px;
@@ -2182,13 +2208,13 @@ kbd {
   flex: none;
 }
 
-.bare > input:checked ~ .tk {
+div.bare > input:checked ~ .tk {
   background: var(--p);
   border-color: var(--p);
   color: var(--onp);
 }
 
 /* Swatches: the discs sit in the frame, not at the value side of a row. */
-.bare > .swatches {
+div.bare > .swatches {
   margin-left: 0;
 }

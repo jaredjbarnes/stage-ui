@@ -47,9 +47,11 @@ The package ships its TypeScript and CSS source. The app compiles it with its ow
   - New: BareField `kind="ghost"` (`BareFieldKind`), the surface of Button ghost. The error border still shows.
   - Changes that you can see:
     - Button md is 44 px high (was 48). Button sm is 36 px (was 40).
-    - Button side padding follows the control scale: md 18 px, sm 14 px.
+    - Secondary Button (the default) side padding follows the control scale: md 18 px, sm 14 px.
+      Primary and ghost keep their padding.
     - Chip small is 32 px high (was 30).
     - MoreMenu `bare`: the trigger has the class `ib flat` (was `ib bare`). The prop does not change.
+      `.ib.bare` still works and is deprecated: use `.ib.flat`.
     - Tick: its hidden checkbox now has an id.
 - 0.3.0: Additive. No export is removed or renamed.
   - New: `Swatches` (a choice of one color, in a FieldRow) and `rovingIndexOf`.

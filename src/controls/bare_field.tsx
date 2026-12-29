@@ -24,6 +24,8 @@ import { describedByOf } from "./field_note";
 //   id = useId(); invalid = error is a non-empty string; describedBy = describedByOf(id, undefined,
 //   error). The hidden label names the control (label for, or aria-labelledby `${id}-label` for
 //   Swatches). The live error copy is always present (as FieldLabel 0.3.0), so a new error is read.
+//   (Revision 5) The frame is always a div: each BareField rule selects div.bare, so hand-written
+//   "ib bare" markup (a button) keeps the 0.3.0 look.
 // - `label` is REQUIRED: the accessible name. It must say what the control is for ("Filter by
 //   agent", "New goal title"). It is never shown.
 // - Error without a row: the error circle (ErrorTip, the same as in a row) sits at the START of the
