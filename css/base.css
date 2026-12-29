@@ -3260,6 +3260,21 @@ div.bare:has(> .sw)::after {
   border-radius: 19px;
 }
 
+/* (D32, BUG-E02) The save overlay of a bare toggle fits its 7 px frame: the failed disc lands on
+   the ErrorTip disc and the saved dot sits on the control box. The frame has no room for a word,
+   so the word does not show (the voice still speaks). span.smark gives these rules more weight
+   than div.bare.sm .smark and div.bare.xs .smark. */
+div.bare:has(> .tk) span.smark,
+div.bare:has(> .sw) span.smark {
+  --lx: 7px;
+  --dx: 7px;
+}
+
+div.bare:has(> .tk) span.smark .sword,
+div.bare:has(> .sw) span.smark .sword {
+  display: none;
+}
+
 /* ─── (0.4.0, RANGE, D26) RangeInput: a slider and its value (range_input.tsx) ───────────────
    Neutral by the colour rule: the fill and the thumb are var(--p), the rest of the track is
    var(--line2). The view sets --pct (the place of the value, 0% to 100%) and --rv-ch (the width of
