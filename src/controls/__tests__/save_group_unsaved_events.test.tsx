@@ -4,7 +4,9 @@ import { afterEach, describe, expect, it } from "vitest";
 import { OverlayContext } from "../../overlay/overlay_context";
 import { OverlayStack } from "../../overlay/overlay_stack";
 import { click, focusOn, mount, one, unmountAll } from "../../testing/dom_mount";
+import { DisclosureRow } from "../disclosure_row";
 import { FieldRow } from "../field_row";
+import { firstMemberControlOf } from "../first_member_control";
 import { SaveGroup } from "../save_group";
 import type { SaveState } from "../save_state";
 import { TextInput } from "../text_input";
@@ -134,5 +136,32 @@ describe("Unsaved with no colour (stage-ui 0.4.0, D28)", () => {
     const head = one(mount(whenGroup({ changedCount: 1 })), ".shead");
 
     expect(words(head.querySelector(".state"))).toBe("Unsaved · 1 change");
+  });
+
+  it("STAGE-SGROUP-18: Revert skips the hidden rows of a closed accordion", () => {
+    const container = mount(
+      <OverlayContext.Provider value={overlays}>
+        <SaveGroup title="When" changedCount={0} invalidCount={0} save={{ kind: "idle" }} onCommit={none} onRevert={none}>
+          <DisclosureRow label="Advanced">
+            <FieldRow label="Host">
+              {(id, describedBy) => <TextInput id={id} describedBy={describedBy} value="h" onChange={none} />}
+            </FieldRow>
+            <FieldRow label="Port">
+              {(id, describedBy) => <TextInput id={id} describedBy={describedBy} value="1" onChange={none} />}
+            </FieldRow>
+          </DisclosureRow>
+          <FieldRow label="Name">
+            {(id, describedBy) => <TextInput id={id} describedBy={describedBy} value="ada" onChange={none} />}
+          </FieldRow>
+        </SaveGroup>
+      </OverlayContext.Provider>
+    );
+    const body = one(container, ".sbody");
+    const inputs = [...body.querySelectorAll<HTMLInputElement>("input")];
+    const name = inputs.find((input) => input.value === "ada");
+    const hiddenInputs = inputs.filter((input) => input.closest("[hidden]") != null);
+
+    expect(hiddenInputs.map((input) => input.value)).toEqual(["h", "1"]);
+    expect(firstMemberControlOf(body)).toBe(name);
   });
 });
