@@ -24,6 +24,10 @@
 export interface FocusRingDocument {
   addEventListener(type: string, listener: (event: Event) => void, capture: boolean): void;
   removeEventListener(type: string, listener: (event: Event) => void, capture: boolean): void;
+  // (review part c, S-C05, CHANGE) A browser may send no focusout when the focused node is removed
+  // or disabled. At each keydown and pointerdown, the tracker first unmarks each host that is not
+  // connected or does not contain activeElement.
+  readonly activeElement: Element | null;
 }
 
 // Pure. The element that draws the ring for a focused element: the nearest .ring-in,

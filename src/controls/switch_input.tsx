@@ -14,6 +14,8 @@ import { useFieldState } from "./field_context";
 export interface SwitchInputProps {
   id?: string;
   describedBy?: string;
+  // (review part c, BUG-C02) The id of the label words only (Switch: `${id}-label`): aria-labelledby.
+  labelledBy?: string;
   on: boolean;
   onToggle: () => void;
 }

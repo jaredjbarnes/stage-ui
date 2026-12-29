@@ -66,6 +66,9 @@ import { useFrameClick } from "./use_frame_click";
 // (0.3.1, SIZE) The sizes are the ONE control scale, the same as Button: md 44 px, sm 36 px, xs
 // 32 px (css/tokens.css --h-*, --ctl-r-*, --ctl-px-*, --ctl-t-*). So a bare control and a Button
 // of one size always line up. This replaces the "Button md 48 / sm 40" values above.
+// (review part c, BUG-C04, CHANGE) The ghost rules must not reach a bare toggle: add
+// :not(:has(> .tk)):not(:has(> .sw)) to div.bare.ghost.bad and to
+// div.bare.ghost:not(.off):focus-within, as the ghost hover rule already has.
 // (review batch, BARE-TOGGLE, Jared: "On the toggle check box thing, it doesn't need a border like
 // the others It can just hang out with its own height, we still want the focus animation") CHANGE:
 // a BareField that holds a CheckInput (> .tk) or a SwitchInput (> .sw) draws NO box:

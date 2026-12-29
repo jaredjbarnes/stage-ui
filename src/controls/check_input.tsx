@@ -17,6 +17,8 @@ import { Icon } from "./icon";
 export interface CheckInputProps {
   id: string;
   describedBy?: string;
+  // (review part c, BUG-C02) The id of the label words only (Tick: `${id}-label`): aria-labelledby.
+  labelledBy?: string;
   checked: boolean;
   onToggle: () => void;
 }

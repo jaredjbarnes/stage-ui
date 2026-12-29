@@ -14,6 +14,16 @@ import { shownErrorOf } from "./shown_error";
 // (0.3.1) Tick composes CheckInput (the hidden checkbox and the circle). Its props and markup do
 // not change. For a check that stands alone, use BareField + CheckInput.
 // TickGroup: a FormGroup of Ticks with an optional title; it is a FormGroup, so it mixes with rows.
+// (review part c, BUG-C01 + BUG-C02, CHANGE) The label root stays (the whole row toggles), but the
+// input takes its name from the label words ONLY, and the row gets the failed-save voice:
+//   - span.l gets id `${id}-label`; the input gets aria-labelledby `${id}-label`. So the name is
+//     exactly {label} ("Alerts"), whatever the ErrorTip, SaveMark or UnsavedMark inside the label say.
+//   - an always-present <span id={`${id}-error`} class="sr" aria-live="polite">{shown?.text ?? ""}</span>
+//     inside the row (as FieldLabel and BareField have), so "Not saved: Offline" is said once.
+//   - the input gets describedBy = describedByOf(id, undefined, shown?.text), so the failure is in
+//     its description too.
+// SwitchInput and CheckInput get a new optional `labelledBy?: string` prop. It goes on the input
+// as aria-labelledby.
 export function Tick({
   label,
   detail,

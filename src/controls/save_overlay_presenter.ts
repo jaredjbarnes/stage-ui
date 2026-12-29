@@ -26,6 +26,14 @@ export class SaveOverlayPresenter {
   // An outcome that came before the entry ended. It shows at handleEnterEnd.
   private _pending: SaveOverlayStep | null = null;
 
+  // (review part c, S-C01, CHANGE) The number of the current entry: 0 at the start, +1 at each
+  // saving that starts an entry (from idle, done or bad; not a saving while busy). The view keys
+  // span.sword on it, so each entry is a NEW element and its entry animation always plays, even when
+  // done and a new saving land in one frame with no style recalc (busy -> busy for the browser).
+  get entryBroadcast(): IBroadcast<number> {
+    throw new Error("not implemented");
+  }
+
   get stepBroadcast(): IBroadcast<SaveOverlayStep> {
     return this._step.broadcast;
   }

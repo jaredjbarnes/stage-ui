@@ -18,6 +18,16 @@ import { SwitchInput } from "./switch_input";
 //     <SwitchInput …/>
 //   </label>
 // Disabled: the row gets `off` (opacity 0.4), the input is disabled. Focus: the row ring.
+// (review part c, BUG-C01 + BUG-C02, CHANGE) The label root stays (the whole row toggles), but the
+// input takes its name from the label words ONLY, and the row gets the failed-save voice:
+//   - span.l gets id `${id}-label`; the input gets aria-labelledby `${id}-label`. So the name is
+//     exactly {label} ("Alerts"), whatever the ErrorTip, SaveMark or UnsavedMark inside the label say.
+//   - an always-present <span id={`${id}-error`} class="sr" aria-live="polite">{shown?.text ?? ""}</span>
+//     inside the row (as FieldLabel and BareField have), so "Not saved: Offline" is said once.
+//   - the input gets describedBy = describedByOf(id, undefined, shown?.text), so the failure is in
+//     its description too.
+// SwitchInput and CheckInput get a new optional `labelledBy?: string` prop. It goes on the input
+// as aria-labelledby.
 export interface SwitchProps {
   // (0.4.0, SAVE rev 8) The save state: an overlay with no layout space (save_mark.tsx).
   save?: SaveState;

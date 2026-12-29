@@ -17,6 +17,12 @@ export interface ErrorTipProps {
   action?: TipAction;
 }
 
+// (review part c, BUG-C03, CHANGE) A Retry must not drop the focus to <body>. Retry makes the save
+// "saving", so shownErrorOf gives null and this ErrorTip (the anchor of the popover) unmounts in the
+// same commit. So ErrorTip wraps the action: its onClick FIRST moves the focus to the control of the
+// row (document.getElementById(rowId), the input that the row names; skip when it is missing or
+// disabled), THEN calls action.onClick. The popover then closes with the focus outside it, so it
+// does not try to focus the anchor that is gone.
 export function ErrorTip({ rowId, label, text, action }: ErrorTipProps): JSX.Element {
   // The only action of an ErrorTip is the Retry of a failed save, so it has the class from-save
   // (it fades in after the save overlay).
