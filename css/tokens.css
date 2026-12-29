@@ -17,6 +17,9 @@
   --faint: #8a919b;
   --p: #f2f3f5;
   --onp: #0d0f12;
+  /* (0.4.0, PRESS) The fill of a pressed primary Button: darker than --p (rest) and #fff (hover),
+     so a press reads as "pushed in". --onp on it keeps a contrast above 7:1. */
+  --p-press: #c4c8cf;
   --ai: #f2b544;
   --ok: #4ade80;
   --bad: #f2a3a3;
@@ -46,11 +49,25 @@
   --r-md: 12px;
   --r-lg: 16px;
   --r-pill: 999px;
-  --h-sm: 40px;
-  --h-md: 48px;
+  /* (0.3.1, SIZE) ONE control size scale, shared by Button, the bare inputs (BareField),
+     SearchField list, the icon button, Chip and Segmented. Jared: "make the height consistent,
+     so lets go with 44 ... make the buttons the same size too". Each size: height, radius
+     (half the height: a pill), side padding and text. base.css uses these vars, no literal px. */
+  --h-md: 44px;
+  --h-sm: 36px;
+  --h-xs: 32px;
+  --ctl-r-md: 22px;
+  --ctl-r-sm: 18px;
+  --ctl-r-xs: 16px;
+  --ctl-px-md: 18px;
+  --ctl-px-sm: 14px;
+  --ctl-px-xs: 12px;
+  --ctl-t-md: 15px;
+  --ctl-t-sm: 14px;
+  --ctl-t-xs: 13px;
   --h-row: 50px;
   --h-lrow: 60px;
-  --h-field: 44px;
+  --h-field: var(--h-md);
   --e1: var(--raise);
   --e2: var(--raise2);
   --e-pop: var(--pop);
@@ -119,12 +136,17 @@ p {
 }
 
 /* ─── (design system 0.2.0) contract ──────────────────────────────
+ * (0.4.0, review batch, RING) CHANGE for the developer: each ring selector of this file draws on
+ *  :focus-visible OR [data-focus-ring] (set by trackFocusRing, src/focus/focus_ring_tracker.ts), and
+ *  none uses :focus-within. So a ring shown by the keyboard stays through a pointer press inside the
+ *  control, and a plain click on a switch adds no ring.
  * FOCUS RING. One look: the travelling light (below). One rule: the ring is drawn INSIDE the box of
  * the control or of its row, never outside it, so no parent with overflow can clip it.
  *   .ring-in            on the focusable element (button, a, [tabindex]): ::after at inset 3px with
  *                       radius calc(var(--r) - 3px), on :focus-visible.
  *   .ring-in-within     on the wrapper of an input, a textarea or a select (they cannot draw
- *                       ::after): ::after at inset 3px, on :focus-within. A text input shows the
+ *                       ::after): ::after at inset 3px, on :has(:focus-visible) or [data-focus-ring] (D17; not
+ *                       :focus-within). A text input shows the
  *                       ring on ANY focus (the browser gives :focus-visible to text fields on click).
  *   [data-ring="on"]    the same ring with no focus: the gallery and the tests use it to show the
  *                       focus state still.
@@ -138,7 +160,12 @@ p {
  * SCALES (new tokens): --s1 4px, --s2 8px, --s3 12px, --s4 16px, --s5 24px, --s6 32px;
  *   type --t-xs 12px, --t-sm 13px, --t-md 15px, --t-lg 17px, --t-h2 22px, --t-h1 30px;
  *   radius --r-sm 8px, --r-md 12px, --r-lg 16px, --r-pill 999px;
- *   heights --h-sm 40px, --h-md 48px, --h-row 50px, --h-lrow 60px, --h-field 44px;
+ *   heights --h-row 50px, --h-lrow 60px, --h-field = --h-md;
+ *   (0.3.1) the control scale: md 44/22/18/15, sm 36/18/14/14, xs 32/16/12/13 (height, radius,
+ *   side padding, text): --h-*, --ctl-r-*, --ctl-px-*, --ctl-t-*. Who uses which size:
+ *     md  Button md (was 48), BareField md, SearchField list, .ib
+ *     sm  Button sm (was 40), BareField sm, Chip, Segmented
+ *     xs  Button xs (new), BareField xs, Chip sm (was 30), Segmented sm, .ib.sm
  *   elevation --e1 (raise), --e2 (raise2), --e-pop (popover: --pop + shadow 0 12px 40px #0008);
  *   motion --ease, --d-fast 120ms, --d-move 240ms; reduced motion: no sweep, a still light ring.
  * Dark only in 0.2.0. A light theme (0.4.0) overrides only the color tokens.
@@ -174,7 +201,8 @@ p {
 }
 
 :is(a, button, [tabindex], summary):not(:where(.dval)):focus-visible::after,
-.fx:focus-within::after,
+.fx:has(:focus-visible)::after,
+.fx[data-focus-ring]::after,
 .fx.attn::after,
 .ring::after {
   content: "";
@@ -197,7 +225,8 @@ p {
 }
 
 /* Field rows inside a group: an inner ring, so the group's corners don't clip it. */
-.fr:focus-within:not(:has(:where(.ftip:focus)))::after {
+.fr:has(:focus-visible):not(:has(:where(.ftip:focus)))::after,
+.fr[data-focus-ring]:not(:has(:where(.ftip:focus)))::after {
   content: "";
   position: absolute;
   inset: 3px;
@@ -234,10 +263,10 @@ p {
 }
 
 .ring-in:focus-visible::after,
-.ring-in-within:focus-within:not(:has(:where(.ftip:focus)))::after,
+.ring-in[data-focus-ring]::after,
+.ring-in-within:has(:focus-visible):not(:has(:where(.ftip:focus)))::after,
+.ring-in-within[data-focus-ring]:not(:has(:where(.ftip:focus)))::after,
 .ring-in-within.attn::after,
-.ring-in[data-ring="on"]::after,
-.ring-in-within[data-ring="on"]::after,
 [data-ring="on"] :is(.ring-in, .ring-in-within)::after {
   content: "";
   position: absolute;
@@ -260,7 +289,7 @@ p {
 
 /* A list row keeps its own inner ring: inset 4px, radius 16. */
 .lrow.ring-in:focus-visible::after,
-.lrow.ring-in[data-ring="on"]::after,
+.lrow.ring-in[data-focus-ring]::after,
 [data-ring="on"] .lrow.ring-in::after {
   inset: 4px;
   border-radius: 16px;
@@ -274,15 +303,17 @@ p {
 
 @media (prefers-reduced-motion: reduce) {
   :is(a, button, [tabindex], summary):not(:where(.dval)):focus-visible::after,
-  .fx:focus-within::after,
+  .fx:has(:focus-visible)::after,
+  .fx[data-focus-ring]::after,
   .fx.attn::after,
   .ring::after,
-  .fr:focus-within:not(:has(:where(.ftip:focus)))::after,
+  .fr:has(:focus-visible):not(:has(:where(.ftip:focus)))::after,
+  .fr[data-focus-ring]:not(:has(:where(.ftip:focus)))::after,
   .ring-in:focus-visible::after,
-  .ring-in-within:focus-within:not(:has(:where(.ftip:focus)))::after,
+  .ring-in[data-focus-ring]::after,
+  .ring-in-within:has(:focus-visible):not(:has(:where(.ftip:focus)))::after,
+  .ring-in-within[data-focus-ring]:not(:has(:where(.ftip:focus)))::after,
   .ring-in-within.attn::after,
-  .ring-in[data-ring="on"]::after,
-  .ring-in-within[data-ring="on"]::after,
   [data-ring="on"] :is(.ring-in, .ring-in-within)::after {
     animation: none;
     background: var(--light);

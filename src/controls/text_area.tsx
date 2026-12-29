@@ -1,6 +1,13 @@
 import { useId } from "react";
+import { FieldContext } from "./field_context";
 import { FieldLabel } from "./field_label";
 import { describedByOf } from "./field_note";
+import { TextAreaInput } from "./text_area_input";
+import { RowMarks } from "./row_marks";
+import type { SaveState } from "./save_state";
+import { shownErrorOf } from "./shown_error";
+import { useRowBusy } from "./use_row_busy";
+import { useFrameClick } from "./use_frame_click";
 
 // (design system 0.2.0) Multi-line text in a form. It is a row of a FormGroup with the label ABOVE
 // the text (the one stacked field). Rules:
@@ -16,7 +23,18 @@ import { describedByOf } from "./field_note";
 //     is given (the domain refuses, the count only shows);
 //   - focus: the ring INSIDE the row (inset 3 px, radius 12), as FieldRow. The scroll is on the
 //     textarea, never on the row, so the ring is never clipped.
+// (0.3.1) TextArea composes TextAreaInput (the textarea and the count). Its props and markup do not
+// change. For a text area that stands alone, use BareField + TextAreaInput.
+// (design system 0.3.0) Two new optional props, with the same rules as TextInput:
+//   panelFocus  true: the textarea has data-panel-focus="" (PanelStack focuses it on a push, and on
+//               a replace that keeps a person who types).
+//   autoFocus   true: the textarea gets the focus one time, when it mounts, with preventScroll.
+//               (Rev 1b) The same use rules as TextInput autoFocus.
 export interface TextAreaProps {
+  // (0.4.0, SAVE rev 8) The save state: an overlay with no layout space (save_mark.tsx); failed shows
+  // in the error place (shown_error.ts).
+  // Absent: no overlay.
+  save?: SaveState;
   label: string;
   value: string;
   placeholder?: string;
@@ -29,6 +47,8 @@ export interface TextAreaProps {
   disabled?: boolean;
   readOnly?: boolean;
   onChange: (text: string) => void;
+  panelFocus?: boolean;
+  autoFocus?: boolean;
 }
 
 export const TEXT_AREA_MIN_ROWS = 3;
@@ -40,6 +60,8 @@ export function rowsFor(lineCount: number, minRows: number, maxRows: number): nu
   return Math.min(Math.max(Math.max(lineCount, 1), minRows), maxRows);
 }
 
+// (0.4.0, SELALL) No select-all in a text area. A press on the row outside it focuses it with the
+// caret at the end (FieldRow, frame_click.ts "focus_end").
 export function TextArea({
   label,
   value,
@@ -53,33 +75,41 @@ export function TextArea({
   disabled,
   readOnly,
   onChange,
+  panelFocus = false,
+  autoFocus = false,
+  save,
 }: TextAreaProps): JSX.Element {
   const id = useId();
   const invalid = error != null && error !== "";
+  const shown = shownErrorOf(error, save);
+  const busy = useRowBusy(save);
+  const onFramePress = useFrameClick(disabled === true);
 
   return (
-    <div className={`fr stack ring-in-within${invalid ? " bad" : ""}${disabled ? " off" : ""}`}>
+    <div
+      className={`fr stack ring-in-within${shown != null ? " bad" : ""}${disabled ? " off" : ""}`}
+      onPointerDown={onFramePress}
+    >
       <div className="fhead">
-        <FieldLabel rowId={id} label={label} description={description} error={error} />
+        <FieldLabel rowId={id} label={label} description={description} error={shown?.text} retry={shown?.retry} />
       </div>
-      <textarea
-        id={id}
-        className={`tarea${mono ? " mono" : ""}`}
-        rows={rowsFor(value.split("\n").length, minRows, maxRows)}
-        value={value}
-        placeholder={placeholder}
-        disabled={disabled}
-        readOnly={readOnly}
-        aria-invalid={invalid ? true : undefined}
-        aria-describedby={describedByOf(id, description, error)}
-        spellCheck={!mono}
-        onChange={(e) => onChange(e.target.value)}
-      />
-      {max != null ? (
-        <span className="count">
-          {value.length} / {max}
-        </span>
-      ) : null}
+      <FieldContext.Provider value={{ invalid, disabled: disabled === true, busy }}>
+        <TextAreaInput
+          id={id}
+          describedBy={describedByOf(id, description, shown?.text)}
+          value={value}
+          placeholder={placeholder}
+          minRows={minRows}
+          maxRows={maxRows}
+          max={max}
+          mono={mono}
+          readOnly={readOnly}
+          onChange={onChange}
+          panelFocus={panelFocus}
+          autoFocus={autoFocus}
+        />
+      </FieldContext.Provider>
+      <RowMarks save={save} />
     </div>
   );
 }

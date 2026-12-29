@@ -76,10 +76,10 @@
 }
 
 .ib {
-  --r: 22px;
-  width: 44px;
-  height: 44px;
-  border-radius: 22px;
+  --r: var(--ctl-r-md);
+  width: var(--h-md);
+  height: var(--h-md);
+  border-radius: var(--ctl-r-md);
   border: 1px solid var(--line);
   background: transparent;
   display: flex;
@@ -97,10 +97,10 @@
 
 /* A small icon button, inside a field row or a list row. */
 .ib.sm {
-  --r: 16px;
-  width: 32px;
-  height: 32px;
-  border-radius: 16px;
+  --r: var(--ctl-r-xs);
+  width: var(--h-xs);
+  height: var(--h-xs);
+  border-radius: var(--ctl-r-xs);
   color: var(--muted);
 }
 
@@ -118,6 +118,11 @@
   background: var(--raise2);
 }
 
+.ib.flat {
+  border: 0;
+}
+
+/* (Revision 5) Deprecated alias of .ib.flat. Hand-written "ib bare" markup keeps its look. */
 .ib.bare {
   border: 0;
 }
@@ -295,23 +300,39 @@
 /* ─── buttons ──────────────────────────────────────────────────── */
 
 .btn {
-  --r: 24px;
-  height: 48px;
-  padding: 0 22px;
-  border-radius: 24px;
+  --r: var(--ctl-r-md);
+  height: var(--h-md);
+  padding: 0 var(--ctl-px-md);
+  border-radius: var(--ctl-r-md);
   border: 1px solid var(--line2);
   background: transparent;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  font-size: 15px;
+  font-size: var(--ctl-t-md);
   font-weight: 500;
   cursor: pointer;
   text-decoration: none;
   white-space: nowrap;
   color: var(--ink);
   flex: none;
+  /* (0.4.0, PRESS) The release springs back; a press rule makes the way in fast. */
+  transition:
+    transform 0.16s var(--ease),
+    background-color 0.16s var(--ease),
+    box-shadow 0.16s var(--ease);
+  /* (0.4.0, D1) The label must not jump while the button scales: draw it on its own layer, with
+     the same anti-aliasing before and during the press. */
+  backface-visibility: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* (D1) The layer exists BEFORE the press, so the GPU scales a bitmap and the text is not laid out
+   again at each sub-pixel size. Only where a press can come next. */
+.btn:hover:not(:disabled),
+.btn:focus-visible {
+  will-change: transform;
 }
 
 .btn:hover {
@@ -341,11 +362,21 @@
 }
 
 .btn.sm {
-  --r: 20px;
-  height: 40px;
-  border-radius: 20px;
-  font-size: 14px;
-  padding: 0 16px;
+  --r: var(--ctl-r-sm);
+  height: var(--h-sm);
+  border-radius: var(--ctl-r-sm);
+  font-size: var(--ctl-t-sm);
+  padding: 0 var(--ctl-px-sm);
+}
+
+/* (0.3.1, SIZE) The "back seat" size for dense rows. */
+.btn.xs {
+  --r: var(--ctl-r-xs);
+  height: var(--h-xs);
+  border-radius: var(--ctl-r-xs);
+  font-size: var(--ctl-t-xs);
+  padding: 0 var(--ctl-px-xs);
+  gap: 6px;
 }
 
 .btn.p.sm {
@@ -368,16 +399,16 @@
 }
 
 .chip {
-  --r: 18px;
-  height: 36px;
-  padding: 0 14px;
-  border-radius: 18px;
+  --r: var(--ctl-r-sm);
+  height: var(--h-sm);
+  padding: 0 var(--ctl-px-sm);
+  border-radius: var(--ctl-r-sm);
   border: 1px solid var(--line);
   background: var(--raise);
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 14px;
+  font-size: var(--ctl-t-sm);
   color: var(--muted);
   text-decoration: none;
   cursor: default;
@@ -401,10 +432,10 @@ button.chip:hover {
 }
 
 .chip.sm {
-  --r: 15px;
-  height: 30px;
-  font-size: 13px;
-  padding: 0 12px;
+  --r: var(--ctl-r-xs);
+  height: var(--h-xs);
+  font-size: var(--ctl-t-xs);
+  padding: 0 var(--ctl-px-xs);
 }
 
 .chip[aria-pressed="true"] {
@@ -505,7 +536,7 @@ button.chip:hover {
 
 .seg button {
   --r: 999px;
-  height: 36px;
+  height: var(--h-sm);
   padding: 0 16px;
   border-radius: 999px;
   border: 0;
@@ -530,7 +561,7 @@ button.chip:hover {
 }
 
 .seg.sm button {
-  height: 32px;
+  height: var(--h-xs);
   font-size: 13px;
   padding: 0 13px;
 }
@@ -1253,30 +1284,69 @@ kbd {
 }
 
 .btn.icon {
-  width: 44px;
-  height: 44px;
+  width: var(--h-md);
+  height: var(--h-md);
   padding: 0;
-  --r: 22px;
-  border-radius: 22px;
+  --r: var(--ctl-r-md);
+  border-radius: var(--ctl-r-md);
 }
 
 .btn.icon.sm {
-  width: 36px;
-  height: 36px;
-  --r: 18px;
-  border-radius: 18px;
+  width: var(--h-sm);
+  height: var(--h-sm);
+  --r: var(--ctl-r-sm);
+  border-radius: var(--ctl-r-sm);
+}
+
+.btn.icon.xs {
+  width: var(--h-xs);
+  height: var(--h-xs);
+  --r: var(--ctl-r-xs);
+  border-radius: var(--ctl-r-xs);
 }
 
 .btn[aria-busy="true"] {
   cursor: progress;
 }
 
-.btn:active:not(:disabled) {
+/* ─── (0.4.0) Button press ──────────────────────────────────────────────
+   A press is :active (a pointer, Space) or [data-pressed] (Enter and Space: Button sets it on
+   keydown, as Enter gives no :active). Never on a disabled or busy Button. The press goes in at
+   once (0.06s); the release takes the 0.16s of .btn. */
+.btn:active:not(:disabled):not([aria-busy="true"]),
+.btn[data-pressed]:not(:disabled):not([aria-busy="true"]) {
   background: var(--raise2);
+  transform: scale(0.98);
+  transition-duration: 0.06s;
+  /* (D1) Kept on the layer while pressed. In the guarded press rule: see concern C-UI040-06. */
+  will-change: transform;
 }
 
-.btn.primary:active:not(:disabled) {
-  background: var(--p);
+/* The primary (and the legacy .btn.p): darker than rest and hover, it sinks, with a shadow inside. */
+.btn.primary:active:not(:disabled):not([aria-busy="true"]),
+.btn.primary[data-pressed]:not(:disabled):not([aria-busy="true"]),
+.btn.p:active:not(:disabled):not([aria-busy="true"]),
+.btn.p[data-pressed]:not(:disabled):not([aria-busy="true"]) {
+  background: var(--p-press);
+  transform: scale(0.96);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.28);
+  transition-duration: 0.06s;
+}
+
+/* Reduced motion: the fill and the shadow of a press stay; nothing moves. */
+@media (prefers-reduced-motion: reduce) {
+  .btn {
+    transition: none;
+  }
+
+  .btn:active:not(:disabled):not([aria-busy="true"]),
+  .btn[data-pressed]:not(:disabled):not([aria-busy="true"]),
+  .btn.primary:active:not(:disabled):not([aria-busy="true"]),
+  .btn.primary[data-pressed]:not(:disabled):not([aria-busy="true"]),
+  .btn.p:active:not(:disabled):not([aria-busy="true"]),
+  .btn.p[data-pressed]:not(:disabled):not([aria-busy="true"]) {
+    transform: none;
+  }
 }
 
 .spin {
@@ -1320,7 +1390,7 @@ kbd {
 
 /* (DS-G) The link ring at the edge of its padded box: the inner edge is 3 px from the text. */
 .tlink.ring-in:focus-visible::after,
-.tlink.ring-in[data-ring="on"]::after,
+.tlink.ring-in[data-focus-ring]::after,
 [data-ring="on"] .tlink.ring-in::after {
   inset: 0;
 }
@@ -1336,17 +1406,6 @@ kbd {
 
 .fr input.ti {
   text-align: right;
-}
-
-.fr .pre {
-  color: var(--faint);
-  font: 14px var(--mono);
-  flex: none;
-  margin-left: auto;
-}
-
-.fr .pre + input {
-  flex: 0 1 auto;
 }
 
 /* SelectRow: the chevron lets clicks through to the select. (DS-G) It sits on the value side, at
@@ -1436,10 +1495,10 @@ kbd {
 
 /* TextField and the list SearchField: the 44 px pill. */
 .field.list {
-  --r: 22px;
-  height: 44px;
-  padding: 0 18px;
-  border-radius: 22px;
+  --r: var(--ctl-r-md);
+  height: var(--h-md);
+  padding: 0 var(--ctl-px-md);
+  border-radius: var(--ctl-r-md);
   gap: 10px;
 }
 
@@ -1614,7 +1673,8 @@ kbd {
 
 /* (DS-G3) The error disc before the label and the info icon after it: a 22 x 22 box with no
    padding and no background; the icon fills it but for the 3 px where the ring draws. */
-.fr .ftip {
+.fr .ftip,
+.gcap .ftip {
   --r: 11px;
   width: 22px;
   height: 22px;
@@ -1629,7 +1689,8 @@ kbd {
 }
 
 /* The tap target (32 x 44): larger than what shows, and it draws nothing. */
-.fr .ftip::before {
+.fr .ftip::before,
+.gcap .ftip::before {
   content: "";
   position: absolute;
   inset: -11px -5px;
@@ -1637,7 +1698,7 @@ kbd {
 
 /* The ring of a tip at the edge of its box. */
 .ftip.ring-in:focus-visible::after,
-.ftip.ring-in[data-ring="on"]::after,
+.ftip.ring-in[data-focus-ring]::after,
 [data-ring="on"] .ftip.ring-in::after {
   inset: 0;
 }
@@ -1659,8 +1720,25 @@ kbd {
   color: var(--muted);
 }
 
-.fr .ftip.ferr {
+.fr .ftip.ferr,
+.gcap .ftip.ferr {
   color: var(--bad);
+}
+
+/* (0.3.0, N-54) A FormGroup error: the disc 4 px left of the caption, and the card edge in --bad. */
+.gcap:has(> .ftip) {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.fgroup.bad > .group {
+  box-shadow: inset 0 0 0 1px var(--bad);
+}
+
+/* (0.3.0, N-52) The visible title of a List (showLabel): 8 px above the card, as a group caption. */
+.list-title {
+  margin: 0 0 8px 18px;
 }
 
 /* In a SelectRow the tips sit above the select, so a click on them does not open it. */
@@ -1726,6 +1804,62 @@ kbd {
 .cal-title {
   font-size: 14px;
   font-weight: 600;
+}
+
+/* (0.3.0) The year select of the calendar header, beside the month name. */
+/* (0.4.0, YEAR) The year select on the control scale, as the BareField xs select: no native
+   arrow; our chevron (14 px) sits in the right padding, after a 6 px gap. */
+.cal-yearbox {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.cal-year {
+  appearance: none;
+  -webkit-appearance: none;
+  height: var(--h-xs);
+  padding: 0 calc(20px + var(--ctl-px-xs)) 0 var(--ctl-px-xs);
+  border: 1px solid var(--line);
+  border-radius: var(--ctl-r-xs);
+  background: var(--raise);
+  font: 600 14px var(--sans);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.cal-yearbox > svg {
+  position: absolute;
+  right: var(--ctl-px-xs);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--faint);
+  pointer-events: none;
+}
+
+/* (0.3.0) A typed DateInput: the text box (as .fr input), then the calendar button. */
+.fr .dval-in {
+  font: 14px var(--mono);
+}
+
+.fr .dcal {
+  --r: 11px;
+  position: relative;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 11px;
+  background: none;
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: var(--faint);
+  cursor: pointer;
+}
+
+.fr .dcal:disabled {
+  cursor: default;
 }
 
 .pop.cal table {
@@ -1827,3 +1961,1441 @@ kbd {
  * DateInput  .fr .dval: the value-side button, as .fr input (14 px mono, --muted, --ink on focus,
  *            right-aligned, flex 1), the calendar icon after the text.
  */
+
+/* (0.3.0) Swatches: 28 px discs, 8 px apart, at the value side of a FieldRow. (0.4.0, SWATCH) The
+   checked disc has a 2 px ring of --ink INSIDE it, so it never crosses a frame or a neighbour (the
+   focus ring is the usual ring-in, also inside the disc). */
+.swatches {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.swatch {
+  --r: 14px;
+  position: relative;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: var(--swatch);
+  cursor: pointer;
+}
+
+.swatch[aria-checked="true"] {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.swatch:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+/* ─── (0.3.1) BareField: one control that stands alone ──────────────────────────────────────
+   Each control draws the markup of its row; these rules give it
+   the stand-alone look, and no .fr rule changes, so the row look stays. Tokens only, no new color.
+   A chooser (select, date, check, swatches) has the Button surface; a text control (text input,
+   text area) has the SearchField surface (var(--raise)). */
+div.bare {
+  --r: var(--ctl-r-md);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  height: var(--h-md);
+  padding: 0 var(--ctl-px-md);
+  border-radius: var(--ctl-r-md);
+  border: 1px solid var(--line2);
+  background: transparent;
+  color: var(--ink);
+  font: var(--ctl-t-md) var(--sans);
+  text-align: left;
+  flex: none;
+}
+
+div.bare.sm {
+  --r: var(--ctl-r-sm);
+  height: var(--h-sm);
+  padding: 0 var(--ctl-px-sm);
+  border-radius: var(--ctl-r-sm);
+  font-size: var(--ctl-t-sm);
+}
+
+div.bare.xs {
+  --r: var(--ctl-r-xs);
+  height: var(--h-xs);
+  padding: 0 var(--ctl-px-xs);
+  border-radius: var(--ctl-r-xs);
+  font-size: var(--ctl-t-xs);
+  gap: 6px;
+}
+
+/* The Button surface of a chooser: var(--raise) on hover. A disabled frame does not change. */
+div.bare:not(.off):not(:has(> .tk)):not(:has(> .sw)):not(:has(> .rng)):hover {
+  background: var(--raise);
+}
+
+/* The SearchField surface of a text control. It fills the width of its container. */
+div.bare:has(> .ti),
+div.bare:has( > .tarea) {
+  display: flex;
+  background: var(--raise);
+}
+
+div.bare.bad {
+  border-color: var(--bad);
+}
+
+div.bare.off {
+  opacity: 0.4;
+}
+
+/* Ghost: the surface of Button ghost. The error border still shows. */
+div.bare.ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+
+div.bare.ghost:not(.off):not(:has(> .tk)):not(:has(> .sw)):not(:has(> .rng)):hover,
+div.bare.ghost:not(.off):not(:has(> .tk)):not(:has(> .sw)):not(:has(> .rng)):focus-within {
+  background: var(--raise);
+  color: var(--ink);
+}
+
+/* (D23, BUG-C04) A bare toggle (.tk or .sw) has no ghost surface: no hover, focus or error fill. */
+div.bare.ghost.bad:not(:has(> .tk)):not(:has(> .sw)):not(:has(> .rng)) {
+  border-color: var(--bad);
+}
+
+/* The error circle at the start of the frame, above the control so a click opens its words. */
+div.bare .ftip {
+  --r: 11px;
+  position: relative;
+  z-index: 1;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 11px;
+  background: none;
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: var(--bad);
+  cursor: pointer;
+}
+
+/* SelectInput: the select covers the frame, so a click anywhere opens it (as .chip select). Left:
+   the side padding; right: the gap 8, the chevron 18 and the side padding. */
+div.bare > select {
+  appearance: none;
+  -webkit-appearance: none;
+  align-self: stretch;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  outline: none;
+  margin: 0 calc(-26px - var(--ctl-px-md)) 0 calc(-1 * var(--ctl-px-md));
+  padding: 0 calc(26px + var(--ctl-px-md)) 0 var(--ctl-px-md);
+}
+
+div.bare.sm > select {
+  margin: 0 calc(-24px - var(--ctl-px-sm)) 0 calc(-1 * var(--ctl-px-sm));
+  padding: 0 calc(24px + var(--ctl-px-sm)) 0 var(--ctl-px-sm);
+}
+
+div.bare.xs > select {
+  margin: 0 calc(-20px - var(--ctl-px-xs)) 0 calc(-1 * var(--ctl-px-xs));
+  padding: 0 calc(20px + var(--ctl-px-xs)) 0 var(--ctl-px-xs);
+}
+
+div.bare > select option {
+  background: var(--pop);
+}
+
+div.bare > select ~ svg {
+  pointer-events: none;
+  color: var(--faint);
+  flex: none;
+}
+
+div.bare.sm > select ~ svg {
+  width: 16px;
+  height: 16px;
+}
+
+div.bare.xs > select ~ svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* TextInput: the text fills the frame. */
+div.bare > .ti {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  outline: none;
+  padding: 0;
+}
+
+/* TextAreaInput: it grows from the height of its size. One row has the height of the size:
+   the vertical padding is (height - 2px border - line height) / 2. The text takes the font size
+   of the frame; a mono text area keeps its family. */
+div.bare:has( > .tarea) {
+  flex-direction: column;
+  align-items: stretch;
+  height: auto;
+  min-height: var(--h-md);
+  border-radius: var(--ctl-r-md);
+  padding: 10px var(--ctl-px-md);
+}
+
+div.bare.sm:has( > .tarea) {
+  min-height: var(--h-sm);
+  padding: 7px var(--ctl-px-sm);
+}
+
+div.bare.xs:has( > .tarea) {
+  min-height: var(--h-xs);
+  padding: 6px var(--ctl-px-xs);
+}
+
+div.bare > .tarea {
+  font-size: inherit;
+  line-height: 22px;
+}
+
+div.bare.sm > .tarea {
+  line-height: 20px;
+}
+
+div.bare.xs > .tarea {
+  line-height: 18px;
+}
+
+div.bare > .count {
+  align-self: flex-end;
+  font-size: 12px;
+  color: var(--faint);
+}
+
+/* DateInput: the value button as the text of a Button. */
+div.bare .dval {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+div.bare .dval.faint {
+  color: var(--faint);
+}
+
+div.bare .dval > svg,
+div.bare .dcal {
+  color: var(--faint);
+}
+
+div.bare .dval-in {
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  outline: none;
+  padding: 0;
+}
+
+div.bare .dcal {
+  --r: 11px;
+  position: relative;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 11px;
+  background: none;
+  display: grid;
+  place-items: center;
+  flex: none;
+  cursor: pointer;
+}
+
+/* CheckInput: the checkbox covers the frame and the circle lets the click through. */
+div.bare > input[type="checkbox"].sr {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  clip: auto;
+  cursor: pointer;
+}
+
+div.bare .tk {
+  pointer-events: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: transparent;
+  flex: none;
+}
+
+div.bare > input:checked ~ .tk {
+  background: var(--p);
+  border-color: var(--p);
+  color: var(--onp);
+}
+
+/* Swatches: the discs sit in the frame, not at the value side of a row. */
+div.bare > .swatches {
+  margin-left: 0;
+}
+
+/* (0.4.0, SWATCH) The disc follows the control scale: 28 px (md), 24 px (sm), 20 px (xs). */
+div.bare.sm .swatch {
+  --r: 12px;
+  width: 24px;
+  height: 24px;
+  border-radius: 12px;
+}
+
+div.bare.xs .swatch {
+  --r: 10px;
+  width: 20px;
+  height: 20px;
+  border-radius: 10px;
+}
+
+/* (0.4.0, SWATCH) No frame ring around swatches: the focused disc draws its own ring, inside it,
+   so one ring shows. */
+div.bare:has(> .swatches)::after {
+  display: none;
+}
+
+/* ─── (0.4.0) Switch: a setting that works at once ───────────────────────────────────────────
+   The row is the Tick row; the switch sits at the right. The checkbox is hidden (.sr) and stays the
+   real control. Tokens only. */
+.fr.switch {
+  cursor: pointer;
+  justify-content: space-between;
+}
+
+.fr.switch .tx {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 0;
+}
+
+.fr.switch .d {
+  font-size: 13px;
+  color: var(--faint);
+}
+
+/* The track: 40 x 24, the knob 18 px, 3 px from the outer edge (2 px inside the border). */
+.sw {
+  position: relative;
+  box-sizing: border-box;
+  width: 40px;
+  height: 24px;
+  border-radius: 12px;
+  background: var(--raise2);
+  border: 1px solid var(--line2);
+  flex: none;
+  transition:
+    background-color 0.16s var(--ease),
+    border-color 0.16s var(--ease);
+}
+
+.knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition:
+    transform 0.16s var(--ease),
+    background-color 0.16s var(--ease);
+}
+
+input:checked ~ .sw {
+  background: var(--p);
+  border-color: var(--p);
+}
+
+input:checked ~ .sw .knob {
+  background: var(--onp);
+  transform: translateX(16px);
+}
+
+input:checked:dir(rtl) ~ .sw .knob {
+  transform: translateX(-16px);
+}
+
+/* In a BareField the checkbox covers the frame, so a press on the track reaches it. */
+div.bare .sw {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sw,
+  .knob {
+    transition: none;
+  }
+}
+
+/* ─── (0.4.0) ToggleButton and ToggleGroup ───────────────────────────────────────────────────
+   Off is the secondary Button. On: the raised fill and an ink border. A group is a row with a
+   gap and no track, so it never reads as Segmented (the view tabs). */
+.btn.tog.on {
+  background: var(--raise2);
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.tgroup {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* ─── (0.4.0) NavRow: a row of a FormGroup that opens another panel ──────────────────────────
+   The whole row is the button. The label at the left, the value (--muted) and the chevron
+   (--faint) at the right edge. */
+button.fr.nav {
+  width: 100%;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.fr.nav .l,
+.disc-btn .l {
+  flex: 1;
+  min-width: 0;
+}
+
+.fr.nav .v,
+.disc-btn .v {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.fr.nav > svg {
+  color: var(--faint);
+  flex: none;
+}
+
+button.fr.nav:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* ─── (0.4.0) DisclosureRow and DisclosureSection: the accordion ─────────────────────────────
+   Only the chevron moves: it turns down when open. The rows appear at once; no height is
+   animated. The closed rows stay in the DOM with `hidden`. */
+.fr.disc {
+  cursor: default;
+}
+
+.disc-btn {
+  --r: 12px;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 50px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.disc-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.disc-chev {
+  color: var(--faint);
+  flex: none;
+  transition: transform 0.16s var(--ease);
+}
+
+.open .disc-chev {
+  transform: rotate(90deg);
+}
+
+/* The rows of a DisclosureRow: the same thin line between rows, indented 18 px more, so the
+   person sees that they belong to the head row. */
+.fsub > .fr {
+  padding-left: 36px;
+  border-radius: 0;
+}
+
+.fsub > .fr::before {
+  content: "";
+  position: absolute;
+  left: 36px;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: var(--line);
+}
+
+.fsub + .fr::before {
+  content: "";
+  position: absolute;
+  left: 18px;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: var(--line);
+}
+
+.fsub:last-child > .fr:last-child {
+  border-radius: 0 0 16px 16px;
+}
+
+/* A closed head row that ends the card has the bottom corners of the card. */
+.fr.disc:not(.open):has(+ .fsub:last-child) {
+  border-radius: 0 0 16px 16px;
+}
+
+.fr.disc:first-child:not(.open):has(+ .fsub:last-child) {
+  border-radius: 16px;
+}
+
+/* The caption of a DisclosureSection: the FormGroup caption, as a button. */
+/* (ACC-RING) The ring sits in the padding, 5 px clear of the text; the negative margin keeps the
+   caption where it was. */
+.dsec-btn {
+  --r: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  margin: -8px -12px;
+  border-radius: 10px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .disc-chev {
+    transition: none;
+  }
+}
+
+/* ─── (0.4.0, S9) Badge: a quiet count on a row or a tile ────────────────────────────────── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 7px;
+  box-sizing: border-box;
+  border-radius: 10px;
+  /* (D22) White by default, as a primary button. Colour is opt in (tone "attention"). */
+  background: var(--p);
+  color: var(--onp);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+/* A count that asks for the person: the --ai fill with the page color for the text. */
+.badge.attn {
+  background: var(--ai);
+  color: var(--bg);
+}
+
+/* ─── (0.4.0, S9) The Button tooltip (btip: .pop.tip is the box of InfoTip and ErrorTip) ─────────────────────────────────────────────────────────
+   Below the button, centered. It shows after 0.4 s on hover or keyboard focus and hides at once.
+   It takes no pointer, so it never covers what is under it. Escape hides it (data-tip-hidden). */
+.btip {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--pop);
+  border: 1px solid var(--line2);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s var(--ease);
+  transition-delay: 0s;
+}
+
+.has-tip:hover .btip {
+  opacity: 1;
+  transition-delay: 0.4s;
+}
+
+.has-tip:focus-visible .btip {
+  opacity: 1;
+  transition-delay: 0.4s;
+}
+
+.has-tip[data-tip-hidden] .btip {
+  opacity: 0;
+  transition-delay: 0s;
+}
+
+/* The wait is not motion, so it stays; the fade goes. */
+@media (prefers-reduced-motion: reduce) {
+  .btip {
+    transition-duration: 0s;
+  }
+}
+
+/* ─── (0.4.0, S11) SaveGroup: inputs that save together ─────────────────────────────────────
+   A card with a head strip inside it. (rev 11, D28) Unsaved has no colour: the border stays
+   --line2; it is --bad only when a field is invalid or the write failed. The look is the mock
+   (.claude/plans/save-states-mock.html). */
+.sgroup .scard {
+  border-radius: 16px;
+  border: 1px solid var(--line2);
+  background: var(--raise);
+  overflow: hidden;
+}
+
+.sgroup .shead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 12px 0 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--raise);
+  font-size: 13px;
+}
+
+.sgroup .shead > svg {
+  flex: none;
+  color: var(--muted);
+}
+
+.sgroup .shead .t {
+  font-weight: 600;
+}
+
+.sgroup .shead .state {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+
+/* (D28) "Unsaved · N changes" in --muted, after a hollow circle. */
+.sgroup .shead .state.unsaved {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.sgroup .shead .state.unsaved::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  background: none;
+}
+
+.sgroup .shead .srevert {
+  margin-left: 8px;
+}
+
+.sgroup .shead .state.done {
+  color: var(--ok);
+}
+
+.sgroup .shead .state.bad {
+  color: var(--bad);
+  font-weight: 600;
+}
+
+.sgroup .shead .spin {
+  width: 14px;
+  height: 14px;
+}
+
+/* The rows of the card: the card has the corners. */
+.sgroup .scard .fr {
+  border-radius: 0;
+}
+
+.sgroup.dirty .scard {
+  border-color: var(--line2);
+}
+
+.sgroup.bad .scard {
+  border-color: var(--bad);
+}
+
+.sgroup .smsg {
+  padding: 8px 4px 0 16px;
+  font-size: 13px;
+  color: var(--bad);
+}
+
+.sgroup .smsg:empty {
+  display: none;
+}
+
+/* The Retry button of a failed save (the SaveGroup head). */
+.smark-retry {
+  --r: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 8px 0 4px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--bad);
+  font: 600 13px var(--sans);
+  cursor: pointer;
+}
+
+.smark-retry:hover {
+  background: var(--raise2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sgroup .shead .spin {
+    animation: none;
+  }
+}
+
+/* ─── (0.4.0, SAVE rev 9) The save overlay: Jared's storyboard (save-states-mock.html rev 9) ────
+   No layout space and no pointer events. The overlay root NEVER animates its own opacity: an
+   ancestor with an opacity animation becomes the backdrop root, and the blur then sees nothing.
+   Each part fades itself. Timeline: saving = veil 140 ms + the word from the left edge to the
+   label 320 ms, then a 1400 ms shimmer; saved = 1100 ms; failed = 1000 ms, then the disc. */
+.smark {
+  --lx: 18px; /* where the word stops: the label column */
+  --dx: 14px; /* the dot: from the right border */
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: inherit;
+  overflow: hidden;
+}
+
+.smark > .sveil,
+.smark > .sword {
+  opacity: 0;
+}
+
+div.bare .smark {
+  --lx: var(--ctl-px-md);
+  --dx: 10px;
+}
+
+div.bare.sm .smark {
+  --lx: var(--ctl-px-sm);
+}
+
+div.bare.xs .smark {
+  --lx: var(--ctl-px-xs);
+}
+
+.smark .sveil {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--bg) 35%, transparent);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+/* No backdrop blur: a near-solid veil, so the value still hides. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .smark .sveil {
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+  }
+}
+
+.smark .sword {
+  position: absolute;
+  top: 50%;
+  left: var(--lx);
+  transform: translateY(-50%);
+  font: 600 13px var(--sans);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.smark .sdot,
+.smark .serr {
+  position: absolute;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  margin-top: -11px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+}
+
+.smark .sdot {
+  right: var(--dx);
+  background: var(--ok);
+  color: var(--onp);
+  transform: scale(0);
+  z-index: 1;
+}
+
+/* (rev 10, D24) The error mark IS the error disc of the row: the same 22 px box at the content
+   start (--lx), the same alert icon (16 px), so the hand-off at the end has no jump. --ey is its
+   centre line: 50%, or the label line of a TextArea. */
+.smark .serr {
+  left: var(--lx);
+  top: var(--ey, 50%);
+  color: var(--bad);
+  transform: scale(0);
+  z-index: 1;
+  border-radius: 0;
+}
+
+/* A TextArea: the disc sits on the label line (.fhead: 14 px padding + half of its 22 px). */
+.fr.stack > .smark {
+  --ey: 25px;
+}
+
+/* 1. SAVING: the veil fades in; the word comes from the left edge to the label, then shimmers. */
+.smark.busy .sveil {
+  animation: sm-in 140ms ease-out forwards;
+}
+
+.smark.busy .sword {
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  background-image: linear-gradient(
+    90deg,
+    var(--muted) 0%,
+    var(--muted) 40%,
+    var(--ink) 50%,
+    var(--muted) 60%,
+    var(--muted) 100%
+  );
+  background-size: 250% 100%;
+  opacity: 1;
+  animation:
+    sw-enter 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both,
+    sw-shimmer 1400ms linear 320ms infinite;
+}
+
+/* 2. SAVED: the dot appears at the right; the word slides into it while it grows; the check
+   draws; the dot goes back to its size; all fades. */
+.smark.done .sveil {
+  opacity: 1;
+  animation: sm-out 240ms ease-in 860ms forwards;
+}
+
+.smark.done .sword {
+  opacity: 1;
+  animation: sw-into 380ms cubic-bezier(0.55, 0, 0.75, 0) 180ms forwards;
+}
+
+.smark.done .sdot {
+  opacity: 1;
+  animation:
+    dot-life 860ms linear forwards,
+    sm-out 240ms ease-in 860ms forwards;
+}
+
+.smark.done .sdot svg {
+  opacity: 0;
+  animation: chk-in 860ms linear forwards;
+}
+
+.smark.done .sdot svg path {
+  stroke-dasharray: 20;
+  stroke-dashoffset: 20;
+  animation: chk-draw 860ms linear forwards;
+}
+
+/* 3. FAILED (rev 10, D24, 1100 ms, the mirror of SAVED): the red dot appears first, at the place
+   and size of the disc that stays (0-180); the word moves right, clear of the dot (0-300); it goes
+   back left into the dot while the dot grows (300-560); the "!" draws (560-700); the dot goes back
+   to the disc size (to 860); the overlay fades (860-1100) over the disc of the row. */
+.smark.bad .sveil {
+  opacity: 1;
+  animation: sm-out 240ms ease-in 860ms forwards;
+}
+
+.smark.bad .sword {
+  opacity: 1;
+  animation: sw-back 560ms linear forwards;
+}
+
+.smark.bad .serr {
+  opacity: 1;
+  animation:
+    err-life 860ms linear forwards,
+    sm-out 240ms ease-in 860ms forwards;
+}
+
+.smark.bad .serr svg path {
+  stroke-dasharray: 20;
+  stroke-dashoffset: 20;
+  opacity: 0;
+  animation: bang-draw 860ms linear forwards;
+}
+
+/* The disc of the row is there under the overlay from 860 ms, in the same place and size. */
+.fr > .ftip.from-save,
+div.bare > .ftip.from-save {
+  animation: tip-hand 1ms linear 860ms both;
+}
+
+@keyframes sm-in {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sm-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes sw-enter {
+  from {
+    left: 0;
+    opacity: 0;
+  }
+  to {
+    left: var(--lx);
+    opacity: 1;
+  }
+}
+
+@keyframes sw-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+@keyframes sw-into {
+  0% {
+    left: var(--lx);
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    left: calc(100% - var(--dx) - 26px);
+    opacity: 0;
+  }
+}
+
+@keyframes dot-life {
+  0% {
+    transform: scale(0);
+  }
+  21% {
+    transform: scale(0.36);
+  }
+  44% {
+    transform: scale(0.36);
+  }
+  65% {
+    transform: scale(1.12);
+  }
+  72% {
+    transform: scale(1);
+  }
+  86% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(0.36);
+  }
+}
+
+@keyframes chk-in {
+  0%,
+  62% {
+    opacity: 0;
+  }
+  66%,
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes chk-draw {
+  0%,
+  64% {
+    stroke-dashoffset: 20;
+  }
+  80%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* The disc circle (the 16 px icon) is scale 1. It appears at 1 (the disc size), grows to 1.85
+   and 1.65 as it takes the word (the 1.12 and 1 of the green dot), and ends at 1. */
+@keyframes err-life {
+  0% {
+    transform: scale(0);
+  }
+  21% {
+    transform: scale(1);
+  }
+  54% {
+    transform: scale(1);
+  }
+  65% {
+    transform: scale(1.85);
+  }
+  72%,
+  86% {
+    transform: scale(1.65);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes bang-draw {
+  0%,
+  62% {
+    opacity: 0;
+    stroke-dashoffset: 20;
+  }
+  64% {
+    opacity: 1;
+  }
+  80%,
+  100% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes tip-hand {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* The word moves right (0-300 ms, ease-out) by the dot width and a little more (22 + 12 px), so
+   the dot at its start never covers it; then back left into the dot (300-560 ms, the ease-in of
+   sw-into); it fades at the end, under the dot. */
+@keyframes sw-back {
+  0% {
+    transform: translateY(-50%) translateX(0);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  54% {
+    transform: translateY(-50%) translateX(34px);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.75, 0);
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-50%) translateX(calc(-100% + 11px));
+    opacity: 0;
+  }
+}
+
+/* REDUCED MOTION: the same story by fades only. No slide, no grow, no hit, no shimmer. The
+   keyframes below change opacity only; the still place and size are in the rule bodies. */
+@keyframes rm-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes rm-word-out {
+  0%,
+  30% {
+    opacity: 1;
+  }
+  60%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes rm-dot {
+  0%,
+  30% {
+    opacity: 0;
+  }
+  50%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes rm-chk {
+  0%,
+  40% {
+    opacity: 0;
+  }
+  55%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes rm-err {
+  0% {
+    opacity: 0;
+  }
+  20%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .smark.busy .sword {
+    animation: rm-fade-in 200ms ease-out both;
+    color: var(--muted);
+    background: none;
+  }
+
+  .smark.done .sword {
+    animation: rm-word-out 860ms linear forwards;
+  }
+
+  .smark.done .sdot {
+    transform: none;
+    animation: rm-dot 1100ms linear forwards;
+  }
+
+  .smark.done .sdot svg,
+  .smark.done .sdot svg path {
+    stroke-dashoffset: 0;
+    animation: rm-chk 860ms linear forwards;
+  }
+
+  .smark.bad .sword {
+    animation: rm-word-out 860ms linear forwards;
+  }
+
+  .smark.bad .serr {
+    transform: none;
+    animation:
+      rm-err 860ms linear forwards,
+      sm-out 240ms ease-in 860ms forwards;
+  }
+
+  .smark.bad .serr svg path {
+    opacity: 1;
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+
+  .fr > .ftip.from-save,
+  div.bare > .ftip.from-save {
+    animation: rm-fade-in 220ms ease-out 980ms both;
+  }
+}
+
+/* A SaveGroup: ONE overlay over the rows (not the head). */
+.sgroup .sbody {
+  position: relative;
+}
+
+/* ─── (0.4.0, SAVEGROUP rev 11, D28) A member with a changed value: a neutral 6 px dot in the
+   gutter left of the label. No colour. An overlay: no layout space and no pointer events, so the
+   label does not move. */
+.smark.unsaved {
+  z-index: 1;
+}
+
+.smark.unsaved::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-radius: 50%;
+  background: var(--ink);
+  opacity: 0.7;
+}
+
+div.bare .smark.unsaved::before {
+  left: 3px;
+}
+
+/* ─── (0.4.0, S12) TimeInput: the list of times ──────────────────────────────────────────────
+   At most 6 options show (216 px); the list scrolls. The value has the --p fill; the focused
+   option (aria-activedescendant) has --raise2. */
+.pop.tlist {
+  padding: 6px;
+}
+
+.tlist [role="listbox"] {
+  max-height: 216px;
+  min-width: 128px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  outline: none;
+}
+
+.tlist [role="option"] {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--r-sm);
+  font: 14px var(--mono);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.tlist [role="option"]:hover,
+.tlist [role="option"].focused {
+  background: var(--raise2);
+}
+
+.tlist [role="option"][aria-selected="true"] {
+  background: var(--p);
+  color: var(--onp);
+}
+
+/* ─── (0.4.0, BARE-TOGGLE) A bare CheckInput or SwitchInput has no box ───────────────────────
+   The control keeps its own size at every size step. No border, no fill, no hover fill, no red
+   border (the error disc stays). (D31, HALO) The frame has 7 px of padding and the ring sits at
+   inset 0 as a pill, so the control has 4 px of clear space inside the 3 px ring. */
+div.bare:has(> .tk),
+div.bare:has(> .sw) {
+  height: auto;
+  padding: 7px;
+  border-color: transparent;
+  background: transparent;
+}
+
+div.bare:has(> .tk)::after {
+  inset: 0;
+  border-radius: 18px;
+}
+
+div.bare:has(> .sw)::after {
+  inset: 0;
+  border-radius: 19px;
+}
+
+/* (D32, BUG-E02) The save overlay of a bare toggle fits its 7 px frame: the failed disc lands on
+   the ErrorTip disc and the saved dot sits on the control box. The frame has no room for a word,
+   so the word does not show (the voice still speaks). span.smark gives these rules more weight
+   than div.bare.sm .smark and div.bare.xs .smark. */
+div.bare:has(> .tk) span.smark,
+div.bare:has(> .sw) span.smark {
+  --lx: 7px;
+  --dx: 7px;
+}
+
+div.bare:has(> .tk) span.smark .sword,
+div.bare:has(> .sw) span.smark .sword {
+  display: none;
+}
+
+/* ─── (0.4.0, RANGE, D26) RangeInput: a slider and its value (range_input.tsx) ───────────────
+   Neutral by the colour rule: the fill and the thumb are var(--p), the rest of the track is
+   var(--line2). The view sets --pct (the place of the value, 0% to 100%) and --rv-ch (the width of
+   the readout, so it does not move). No ring class on .rng: the row draws the one ring. */
+.rng {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 0 1 260px;
+  min-width: 120px;
+  margin-left: auto;
+  --rg-h: 4px;
+  --rg-thumb: 18px;
+}
+
+.rng .rg {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  min-width: 60px;
+  height: var(--rg-thumb);
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.rng .rg:focus {
+  outline: none;
+}
+
+.rng .rg::-webkit-slider-runnable-track {
+  height: var(--rg-h);
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--p) 0 var(--pct), var(--line2) var(--pct) 100%);
+}
+
+.rng .rg::-moz-range-track {
+  height: var(--rg-h);
+  border-radius: 999px;
+  background: var(--line2);
+}
+
+.rng .rg::-moz-range-progress {
+  height: var(--rg-h);
+  border-radius: 999px;
+  background: var(--p);
+}
+
+.rng .rg::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: var(--rg-thumb);
+  height: var(--rg-thumb);
+  margin-top: calc((var(--rg-h) - var(--rg-thumb)) / 2);
+  border-radius: 50%;
+  background: var(--p);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  transition: transform 0.12s var(--ease);
+}
+
+.rng .rg::-moz-range-thumb {
+  width: var(--rg-thumb);
+  height: var(--rg-thumb);
+  border: 0;
+  border-radius: 50%;
+  background: var(--p);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  transition: transform 0.12s var(--ease);
+}
+
+.rng .rg:active::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+
+.rng .rg:active::-moz-range-thumb {
+  transform: scale(1.12);
+}
+
+.rng .rv {
+  font: 13px var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  min-width: var(--rv-ch, 4ch);
+  text-align: right;
+}
+
+.fr:has(> .rng) {
+  cursor: default;
+}
+
+/* (D31, HALO) A bare range keeps the geometry and the ring of a bare frame of its size; only the
+   border and the fill are transparent. So it is as tall as the bare controls beside it. */
+div.bare:has(> .rng) {
+  border-color: transparent;
+  background: transparent;
+}
+
+div.bare.sm > .rng {
+  --rg-thumb: 16px;
+}
+
+div.bare.xs > .rng {
+  --rg-h: 3px;
+  --rg-thumb: 12px;
+  gap: 8px;
+}
+
+div.bare.xs > .rng .rv {
+  font-size: 12px;
+}
+
+.off .rng .rg {
+  cursor: default;
+}
+
+/* One rule for each engine: a list with an unknown vendor pseudo-element drops the whole rule. */
+@media (prefers-reduced-motion: reduce) {
+  .rng .rg::-webkit-slider-thumb {
+    transition: none;
+  }
+
+  .rng .rg::-moz-range-thumb {
+    transition: none;
+  }
+}

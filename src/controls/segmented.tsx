@@ -1,4 +1,6 @@
 import { useRef } from "react";
+import { busyLockOf } from "./busy_lock";
+import { useFieldState } from "./field_context";
 
 export interface SegOption<K extends string> {
   key: K;
@@ -10,7 +12,10 @@ export interface SegOption<K extends string> {
 // (design system 0.2.0) CHANGE: each segment has `ring-in` (the ring inside the segment). Arrow keys
 // move the selection (roving tabindex: only the selected segment is in the Tab order). Use it for 2
 // to 4 named views; a choice of more is a SelectRow.
+// (0.3.1, SIZE) A segment is sm of the control scale (36 px); small is xs (32 px). No change of size.
 // A pill track of mutually exclusive choices; the selected segment is filled.
+// (review part d, BUG-D02, CHANGE) Segmented reads the lock too (useFieldState, busyLockOf): in a
+// saving row, a press or an arrow changes nothing. Outside a row (the view tabs), busy is false.
 export function Segmented<K extends string>({
   options,
   value,
@@ -25,6 +30,9 @@ export function Segmented<K extends string>({
   small?: boolean;
 }) {
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
+  // (D29) In a saving row: no change, and the arrows do not move. Outside a row, busy is false.
+  const lock = busyLockOf(useFieldState().busy === true);
+  const change = lock.change(onChange);
   const selected = options.findIndex(({ key }) => key === value);
   // With no match, the first segment is the one in the Tab order.
   const tabbable = selected < 0 ? 0 : selected;
@@ -42,8 +50,9 @@ export function Segmented<K extends string>({
           className="ring-in"
           aria-selected={o.key === value}
           tabIndex={i === tabbable ? 0 : -1}
-          onClick={() => onChange(o.key)}
-          onKeyDown={(e) => {
+          {...lock.marks}
+          onClick={() => change(o.key)}
+          onKeyDown={lock.key((e) => {
             const next = segmentAfterKey(e.key, i, options.length);
 
             if (next == null) return;
@@ -51,9 +60,9 @@ export function Segmented<K extends string>({
             const option = options[next];
 
             if (option == null) return;
-            onChange(option.key);
+            change(option.key);
             buttons.current[next]?.focus();
-          }}
+          })}
         >
           {o.label}
           {o.count != null && o.count > 0 ? <span className="n">{o.count}</span> : null}

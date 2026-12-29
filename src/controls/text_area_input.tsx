@@ -1,0 +1,77 @@
+import { useRef } from "react";
+import { useFieldState } from "./field_context";
+import { rowsFor, TEXT_AREA_MAX_ROWS, TEXT_AREA_MIN_ROWS } from "./text_area";
+import { useMountFocus } from "./use_mount_focus";
+
+// (0.3.1) The <textarea> of TextArea, as a control. TextArea (the stacked row) now composes it; a
+// BareField can hold it. One implementation of the growth (rowsFor), the count and the focus props.
+// Draw (a fragment):
+//   <textarea id={id} className={`tarea${mono ? " mono" : ""}`} rows={rowsFor(lines, minRows,
+//     maxRows)} value placeholder readOnly disabled={field.disabled}
+//     aria-invalid={field.invalid || undefined} aria-describedby={describedBy}
+//     data-panel-focus={panelFocus ? "" : undefined} onChange=… />
+//   {max != null ? <span className="count">{value.length} / {max}</span> : null}
+// autoFocus: one time on mount with preventScroll (as TextInput). field = useFieldState().
+// TextArea 0.3.1 keeps its props and markup: <div class="fr stack …"><div class="fhead"><FieldLabel/>
+// </div><FieldContext.Provider …><TextAreaInput …/></FieldContext.Provider></div>.
+export interface TextAreaInputProps {
+  id: string;
+  describedBy?: string;
+  value: string;
+  placeholder?: string;
+  minRows?: number;
+  maxRows?: number;
+  max?: number;
+  mono?: boolean;
+  readOnly?: boolean;
+  onChange: (text: string) => void;
+  panelFocus?: boolean;
+  autoFocus?: boolean;
+}
+
+export function TextAreaInput({
+  id,
+  describedBy,
+  value,
+  placeholder,
+  minRows = TEXT_AREA_MIN_ROWS,
+  maxRows = TEXT_AREA_MAX_ROWS,
+  max,
+  mono = false,
+  readOnly,
+  onChange,
+  panelFocus = false,
+  autoFocus = false,
+}: TextAreaInputProps): JSX.Element {
+  const field = useFieldState();
+  const ref = useRef<HTMLTextAreaElement>(null);
+
+  useMountFocus(ref, autoFocus);
+
+  return (
+    <>
+      <textarea
+        ref={ref}
+        id={id}
+        data-panel-focus={panelFocus ? "" : undefined}
+        className={`tarea${mono ? " mono" : ""}`}
+        rows={rowsFor(value.split("\n").length, minRows, maxRows)}
+        value={value}
+        placeholder={placeholder}
+        disabled={field.disabled}
+        // (D25) While the row saves: readOnly (the focus and the selection stay).
+        readOnly={readOnly === true || field.busy === true}
+        aria-busy={field.busy === true ? true : undefined}
+        aria-invalid={field.invalid ? true : undefined}
+        aria-describedby={describedBy}
+        spellCheck={!mono}
+        onChange={(e) => onChange(e.target.value)}
+      />
+      {max != null ? (
+        <span className="count">
+          {value.length} / {max}
+        </span>
+      ) : null}
+    </>
+  );
+}

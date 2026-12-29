@@ -1,27 +1,49 @@
 import { type ReactNode, useRef, useState } from "react";
+import { Badge } from "../controls/badge";
+import { BareField, type BareFieldKind, type BareFieldSize } from "../controls/bare_field";
 import { Button } from "../controls/button";
+import { CheckInput } from "../controls/check_input";
 import { Chip } from "../controls/chip";
 import { DateInput } from "../controls/date_input";
+import { DisclosureRow } from "../controls/disclosure_row";
+import { DisclosureSection } from "../controls/disclosure_section";
+import { EmptyState } from "../controls/empty_state";
 import { FieldRow } from "../controls/field_row";
 import { FormGroup } from "../controls/form_group";
 import { Icon, type IconName } from "../controls/icon";
 import { List, ListRow } from "../controls/list_row";
 import { MoreMenu } from "../controls/more_menu";
+import { NavRow } from "../controls/nav_row";
 import { PopoverMenu } from "../controls/popover_menu";
+import { SaveGroup } from "../controls/save_group";
+import { SAVE_IDLE, type SaveState } from "../controls/save_state";
 import { SearchField } from "../controls/search_field";
 import { Segmented } from "../controls/segmented";
+import { SelectInput } from "../controls/select_input";
 import { SelectRow } from "../controls/select_row";
 import { SkeletonRows } from "../controls/skeleton_rows";
+import { type SwatchChoice, Swatches } from "../controls/swatches";
+import { Switch } from "../controls/switch";
+import { SwitchInput } from "../controls/switch_input";
 import { TextArea } from "../controls/text_area";
+import { TextAreaInput } from "../controls/text_area_input";
 import { TextField } from "../controls/text_field";
 import { TextInput } from "../controls/text_input";
 import { ExternalLink, TextLink } from "../controls/text_link";
 import { Tick } from "../controls/tick";
+import { TimeInput } from "../controls/time_input";
+import type { IsoTime } from "../clock/iso_time";
+import { TIME_TEXT_WORDS } from "../clock/time_text";
+import { ToggleButton } from "../controls/toggle_button";
+import { ToggleGroup } from "../controls/toggle_group";
 import { ValueRow } from "../controls/value_row";
+import { DAY_TEXT_WORDS } from "../date/day_text";
 import type { IsoDay } from "../date/iso_day";
 import { Popover } from "../overlay/popover";
 import type { GalleryState } from "../testing/gallery_catalog";
 import { fixedToday } from "../time/fixed_today";
+import type { GalleryPresenter } from "./gallery_presenter";
+import { RangeInputSample } from "./range_input_sample";
 
 // (design system 0.2.0) One sample for each component of GALLERY_CATALOG: a function of the state
 // that it draws. The handlers do nothing: the gallery shows the looks, not a flow. The focus state
@@ -29,7 +51,8 @@ import { fixedToday } from "../time/fixed_today";
 // (DS-G) An overlay never opens by itself (a new error must not open its popover), so the "open"
 // state draws the control with its popover ready: a click, a tap or Enter opens it. The DateInput
 // and Popover samples keep their own value, so a pick shows in the field.
-export type GallerySample = (state: GalleryState) => ReactNode;
+// (D34) A sample also gets the gallery root presenter: (state, gallery) => ReactNode.
+export type GallerySample = (state: GalleryState, gallery: GalleryPresenter) => ReactNode;
 
 const none = () => {};
 const LONG =
@@ -81,6 +104,188 @@ function DateSample({ state }: { state: GalleryState }) {
   );
 }
 
+// (0.3.0) A typed DateInput (a birth date) that keeps its value and shows the words of a refusal.
+function TypedDateSample({ state }: { state: GalleryState }) {
+  const [day, setDay] = useState<IsoDay | null>(state === "empty" ? null : "1990-04-02");
+  const [error, setError] = useState<string | null>(
+    state === "error" ? DAY_TEXT_WORDS.no_such_day : null
+  );
+
+  return (
+    <FormGroup>
+      <FieldRow label="Birth date" error={error}>
+        {(id, describedBy) => (
+          <DateInput
+            id={id}
+            describedBy={describedBy}
+            value={day}
+            typed
+            autoComplete="bday"
+            clearable
+            today={GALLERY_TODAY}
+            onChange={setDay}
+            onTyped={(outcome) =>
+              setError(outcome.kind === "refused" ? DAY_TEXT_WORDS[outcome.reason] : null)
+            }
+          />
+        )}
+      </FieldRow>
+    </FormGroup>
+  );
+}
+
+type SwatchColor = "rose" | "sky" | "lime" | "amber";
+
+const SWATCH_COLORS: readonly SwatchChoice<SwatchColor>[] = [
+  { key: "rose", label: "Rose", color: "#f43f5e" },
+  { key: "sky", label: "Sky", color: "#0ea5e9" },
+  { key: "lime", label: "Lime", color: "#84cc16" },
+  { key: "amber", label: "Amber", color: "#f59e0b" },
+];
+
+// (0.3.0) Swatches in a FieldRow that keeps the chosen color.
+function SwatchesSample({ state }: { state: GalleryState }) {
+  const [color, setColor] = useState<SwatchColor | null>("sky");
+
+  return (
+    <FormGroup>
+      <FieldRow
+        label="Color"
+        error={state === "error" ? "Choose a color." : null}
+        disabled={state === "disabled"}
+      >
+        {(id, describedBy) => (
+          <Swatches
+            id={id}
+            describedBy={describedBy}
+            choices={SWATCH_COLORS}
+            value={color}
+            onChange={setColor}
+          />
+        )}
+      </FieldRow>
+    </FormGroup>
+  );
+}
+
+// (0.3.1) The stand-alone controls. Each sample keeps its own value, so a pick or a toggle shows.
+type AgentKey = "" | "ada" | "bob";
+
+const AGENT_OPTIONS = [
+  { key: "" as AgentKey, label: "All agents" },
+  { key: "ada" as AgentKey, label: "Ada" },
+  { key: "bob" as AgentKey, label: "Bob (removed)" },
+];
+
+function AgentFilter({
+  state,
+  size = "sm",
+  kind = "default",
+}: {
+  state: GalleryState;
+  size?: BareFieldSize;
+  kind?: BareFieldKind;
+}) {
+  const [agent, setAgent] = useState<AgentKey>("");
+
+  return (
+    <BareField
+      label="Filter by agent"
+      size={size}
+      kind={kind}
+      error={state === "error" ? "Choose an agent." : null}
+      disabled={state === "disabled"}
+    >
+      {(id, describedBy) => (
+        <SelectInput id={id} describedBy={describedBy} value={agent} options={AGENT_OPTIONS} onChange={setAgent} />
+      )}
+    </BareField>
+  );
+}
+
+// BareField: each control alone, then the size scale and the ghost surface beside Buttons.
+function BareSample({ state }: { state: GalleryState }) {
+  const [title, setTitle] = useState("");
+  const [notes, setNotes] = useState("");
+  const [due, setDue] = useState<IsoDay | null>(null);
+  const [color, setColor] = useState<SwatchColor | null>("sky");
+  const [done, setDone] = useState(false);
+  const error = (words: string) => (state === "error" ? words : null);
+  const disabled = state === "disabled";
+
+  return (
+    <div style={{ display: "grid", gap: 12 }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+        <AgentFilter state={state} />
+        <BareField label="Due" size="sm" error={error("Choose a day.")} disabled={disabled}>
+          {(id, describedBy) => (
+            <DateInput id={id} describedBy={describedBy} value={due} today={GALLERY_TODAY} onChange={setDue} />
+          )}
+        </BareField>
+        <BareField label="Color" size="sm" error={error("Choose a color.")} disabled={disabled}>
+          {(id, describedBy) => (
+            <Swatches id={id} describedBy={describedBy} choices={SWATCH_COLORS} value={color} onChange={setColor} />
+          )}
+        </BareField>
+        <BareField label="Done" size="sm" error={error("Tick it to go on.")} disabled={disabled}>
+          {(id, describedBy) => (
+            <CheckInput id={id} describedBy={describedBy} checked={done} onToggle={() => setDone(!done)} />
+          )}
+        </BareField>
+      </div>
+      <BareField label="New goal title" error={error("Write a title.")} disabled={disabled}>
+        {(id, describedBy) => (
+          <TextInput id={id} describedBy={describedBy} value={title} placeholder="New goal title" onChange={setTitle} />
+        )}
+      </BareField>
+      <BareField label="Notes" error={error("Write a note.")} disabled={disabled}>
+        {(id, describedBy) => (
+          <TextAreaInput id={id} describedBy={describedBy} value={notes} placeholder="Notes" onChange={setNotes} />
+        )}
+      </BareField>
+      {(["md", "sm", "xs"] as const).map((size) => (
+        <div key={size} style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+          <Button label={`Button ${size}`} size={size} onClick={none} />
+          <Button label="Ghost" kind="ghost" size={size} onClick={none} />
+          <AgentFilter state={state} size={size} />
+          <AgentFilter state={state} size={size} kind="ghost" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function TextAreaInputSample({ state }: { state: GalleryState }) {
+  const [notes, setNotes] = useState(state === "empty" ? "" : "Plan the week.\nCall the vet.");
+
+  return (
+    <BareField label="Notes" error={state === "error" ? "Write a note." : null}>
+      {(id, describedBy) => (
+        <TextAreaInput
+          id={id}
+          describedBy={describedBy}
+          value={notes}
+          placeholder="Notes"
+          max={500}
+          onChange={setNotes}
+        />
+      )}
+    </BareField>
+  );
+}
+
+function CheckInputSample({ state }: { state: GalleryState }) {
+  const [done, setDone] = useState(state !== "off");
+
+  return (
+    <BareField label="Done" disabled={state === "disabled"}>
+      {(id, describedBy) => (
+        <CheckInput id={id} describedBy={describedBy} checked={done} onToggle={() => setDone(!done)} />
+      )}
+    </BareField>
+  );
+}
+
 // (DS-POP-06) A Popover in a box with overflow hidden: the box does not cut it, and near the bottom
 // of the window it flips above its anchor.
 function PopoverSample() {
@@ -109,6 +314,197 @@ function PopoverSample() {
   );
 }
 
+// ─── (0.4.0) Samples that keep their own value, so a press shows the change ───
+
+function SwitchSample({ state }: { state: GalleryState }) {
+  const [on, setOn] = useState(state !== "off");
+
+  return (
+    <FormGroup>
+      <Switch
+        label="Show retired"
+        detail="Show the retired agents in the list"
+        on={on}
+        disabled={state === "disabled"}
+        onToggle={() => setOn(!on)}
+      />
+    </FormGroup>
+  );
+}
+
+function SwitchInputSample({ state }: { state: GalleryState }) {
+  const [on, setOn] = useState(state !== "off");
+
+  return (
+    <BareField label="Mute" size="sm" disabled={state === "disabled"}>
+      {(id, describedBy) => (
+        <SwitchInput id={id} describedBy={describedBy} on={on} onToggle={() => setOn(!on)} />
+      )}
+    </BareField>
+  );
+}
+
+function ToggleButtonSample({ state }: { state: GalleryState }) {
+  const [pressed, setPressed] = useState(state === "on");
+  const disabled = state === "disabled";
+
+  return (
+    <div className="row" style={{ gap: 10 }}>
+      <ToggleButton label="Show timing" pressed={pressed} disabled={disabled} onToggle={() => setPressed(!pressed)} />
+      <ToggleButton
+        label="Bold"
+        icon="bold"
+        iconOnly
+        size="sm"
+        pressed={pressed}
+        disabled={disabled}
+        onToggle={() => setPressed(!pressed)}
+      />
+    </div>
+  );
+}
+
+type Density = "comfy" | "compact";
+type RunKind = "done" | "failed" | "running";
+
+function ToggleGroupSample({ state }: { state: GalleryState }) {
+  const [density, setDensity] = useState<Density>("comfy");
+  const [kinds, setKinds] = useState<RunKind[]>(state === "on" ? ["done", "failed"] : []);
+  const disabled = state === "disabled";
+
+  return (
+    <div className="col" style={{ gap: 12 }}>
+      <ToggleGroup
+        mode="single"
+        label="Density"
+        options={[
+          { key: "comfy", label: "Comfy" },
+          { key: "compact", label: "Compact" },
+        ]}
+        value={density}
+        disabled={disabled}
+        onChange={setDensity}
+      />
+      <ToggleGroup
+        mode="multiple"
+        label="Show"
+        size="sm"
+        options={[
+          { key: "done", label: "Done" },
+          { key: "failed", label: "Failed" },
+          { key: "running", label: "Running" },
+        ]}
+        values={kinds}
+        disabled={disabled}
+        onChange={setKinds}
+      />
+    </div>
+  );
+}
+
+interface ServerValues {
+  host: string;
+  port: string;
+}
+
+// The gallery stands in for the app model: it holds the draft and the saved values, validates,
+// and "saves" at once (no network). The state picks the save state to show.
+function SaveGroupSample({ state }: { state: GalleryState }) {
+  const [saved, setSaved] = useState<ServerValues>({ host: "localhost", port: "8080" });
+  const [draft, setDraft] = useState<ServerValues>(
+    state === "error" ? { host: "", port: "9090" } : saved
+  );
+  const [save, setSave] = useState<SaveState>(
+    state === "busy" ? { kind: "saving" } : state === "on" ? { kind: "saved" } : SAVE_IDLE
+  );
+  const hostError = draft.host.trim() === "" ? "Write a host." : null;
+  const changedCount = Number(draft.host !== saved.host) + Number(draft.port !== saved.port);
+
+  return (
+    <SaveGroup
+      title="Server"
+      changedCount={changedCount}
+      invalidCount={hostError == null ? 0 : 1}
+      save={save}
+      onCommit={() => {
+        setSaved(draft);
+        setSave({ kind: "saved" });
+      }}
+      onRevert={() => {
+        setDraft(saved);
+        setSave(SAVE_IDLE);
+      }}
+    >
+      <FieldRow label="Host" error={hostError} unsaved={draft.host !== saved.host}>
+        {(id, describedBy) => (
+          <TextInput
+            id={id}
+            describedBy={describedBy}
+            value={draft.host}
+            onChange={(host) => setDraft({ ...draft, host })}
+          />
+        )}
+      </FieldRow>
+      <FieldRow label="Port" unsaved={draft.port !== saved.port}>
+        {(id, describedBy) => (
+          <TextInput
+            id={id}
+            describedBy={describedBy}
+            kind="number"
+            value={draft.port}
+            onChange={(port) => setDraft({ ...draft, port })}
+          />
+        )}
+      </FieldRow>
+    </SaveGroup>
+  );
+}
+
+// (0.4.0, S12) The sample keeps its own value and shows a refused text as the row error.
+function TimeSample({ state }: { state: GalleryState }) {
+  const [time, setTime] = useState<IsoTime | null>("09:30");
+  const [error, setError] = useState<string | null>(
+    state === "error" ? TIME_TEXT_WORDS.not_a_time : null
+  );
+
+  return (
+    <FormGroup>
+      <FieldRow label="Start" error={error} disabled={state === "disabled"}>
+        {(id, describedBy) => (
+          <TimeInput
+            id={id}
+            describedBy={describedBy}
+            value={time}
+            clearable
+            onChange={setTime}
+            onTyped={(outcome) =>
+              setError(outcome.kind === "refused" ? TIME_TEXT_WORDS[outcome.reason] : null)
+            }
+          />
+        )}
+      </FieldRow>
+      <FieldRow label="End (24 h)">
+        {(id, describedBy) => (
+          <TimeInput id={id} describedBy={describedBy} value="17:00" hourCycle={24} step={30} onChange={none} />
+        )}
+      </FieldRow>
+    </FormGroup>
+  );
+}
+
+function HostRows() {
+  const [host, setHost] = useState("localhost");
+
+  return (
+    <>
+      <FieldRow label="Host">
+        {(id, describedBy) => <TextInput id={id} describedBy={describedBy} value={host} onChange={setHost} />}
+      </FieldRow>
+      <Tick label="Use TLS" checked={false} onToggle={none} />
+    </>
+  );
+}
+
 export const GALLERY_SAMPLES: Readonly<Record<string, GallerySample>> = {
   Button: (state) => (
     <>
@@ -123,6 +519,8 @@ export const GALLERY_SAMPLES: Readonly<Record<string, GallerySample>> = {
         />
       ))}
       <Button label="New agent" icon="plus" iconOnly size="sm" onClick={none} />
+      {/* (0.4.0, S9) A tooltip: hover or Tab to it; Escape hides it. */}
+      <Button label="Search" icon="search" iconOnly size="sm" tooltip="Search (/)" onClick={none} />
     </>
   ),
   TextLink: () => <TextLink label="Open ada" onOpen={none} />,
@@ -160,7 +558,8 @@ export const GALLERY_SAMPLES: Readonly<Record<string, GallerySample>> = {
   TextInput: (state) => (
     <FormGroup>
       {(["text", "email", "password", "number", "money"] as const).map((kind) => (
-        <FieldRow key={kind} label={kind} disabled={state === "disabled"}>
+        // (D30) money draws no "$": the label says the unit.
+        <FieldRow key={kind} label={kind === "money" ? "Daily limit (USD)" : kind} disabled={state === "disabled"}>
           {(id, describedBy) => (
             <TextInput
               id={id}
@@ -349,6 +748,128 @@ export const GALLERY_SAMPLES: Readonly<Record<string, GallerySample>> = {
       Portal draws each popover into one fixed div in the body (.sui-portal). The Popover sample uses
       it.
     </p>
+  ),
+  // ─── 0.3.0 ───
+  Swatches: (state) => <SwatchesSample state={state} />,
+  BareField: (state) => <BareSample state={state} />,
+  SelectInput: (state) => <AgentFilter state={state} size="md" />,
+  TextAreaInput: (state) => <TextAreaInputSample state={state} />,
+  CheckInput: (state) => <CheckInputSample state={state} />,
+  // ─── 0.4.0 ───
+  Badge: (state) => (
+    <div className="row" style={{ gap: 10 }}>
+      <Badge count={state === "long_text" ? 1200 : 3} label="unread" />
+      <Badge count={state === "long_text" ? 120 : 12} label="open" tone={state === "on" ? "attention" : "default"} />
+    </div>
+  ),
+  EmptyState: (state) =>
+    state === "empty" ? (
+      <EmptyState
+        text="No direct chat yet. Start one with New message."
+        dashed
+        action={{ label: "New message", onClick: none }}
+      />
+    ) : (
+      <EmptyState text="No conversation matches this search." />
+    ),
+  SaveGroup: (state) => <SaveGroupSample state={state} />,
+  RangeInput: (state, gallery) => <RangeInputSample state={state} gallery={gallery} />,
+  // (0.4.0 player, D27) The sample shows the player (gallery/save_player.tsx) at the top in every
+  // state, then the rows; the state picks the save state below.
+  // (rev 9) The save overlay over a row and a bare frame. The state picks the save state; a new
+  // state plays its step once.
+  SaveMark: (state) => {
+    const save: SaveState =
+      state === "busy"
+        ? { kind: "saving" }
+        : state === "on"
+          ? { kind: "saved" }
+          : state === "error"
+            ? { kind: "failed", reason: "Offline", onRetry: none }
+            : SAVE_IDLE;
+
+    return (
+      <>
+        <FormGroup>
+          <FieldRow label="Title" save={save}>
+            {(id, describedBy) => <TextInput id={id} describedBy={describedBy} value="Weekly review" onChange={none} />}
+          </FieldRow>
+        </FormGroup>
+        <BareField label="Agent" size="sm" save={save}>
+          {(id, describedBy) => (
+            <SelectInput id={id} describedBy={describedBy} value="" options={AGENT_OPTIONS} onChange={none} />
+          )}
+        </BareField>
+      </>
+    );
+  },
+  TimeInput: (state) => (
+    <>
+      <TimeSample state={state} />
+      {state === "open" ? (
+        <OpenNote>Press ArrowDown in the field, or click the clock: the list opens at the value.</OpenNote>
+      ) : null}
+    </>
+  ),
+  Switch: (state) => <SwitchSample state={state} />,
+  SwitchInput: (state) => <SwitchInputSample state={state} />,
+  ToggleButton: (state) => <ToggleButtonSample state={state} />,
+  ToggleGroup: (state) => <ToggleGroupSample state={state} />,
+  NavRow: (state) => (
+    <FormGroup>
+      <NavRow
+        label={state === "long_text" ? LONG : "Instructions"}
+        onOpen={none}
+        disabled={state === "disabled"}
+      />
+      <NavRow label="Roles" value="3" onOpen={none} disabled={state === "disabled"} />
+    </FormGroup>
+  ),
+  DisclosureRow: (state) => (
+    <FormGroup>
+      <FieldRow label="Name">
+        {(id, describedBy) => <TextInput id={id} describedBy={describedBy} value="ada" onChange={none} />}
+      </FieldRow>
+      <DisclosureRow
+        label="Advanced"
+        summary="2 settings"
+        defaultOpen={state === "open"}
+        error={state === "error" ? "Fix the host." : null}
+      >
+        <HostRows />
+      </DisclosureRow>
+    </FormGroup>
+  ),
+  DisclosureSection: (state) => (
+    <DisclosureSection
+      title="Older runs"
+      defaultOpen={state === "open"}
+      error={state === "error" ? "A run failed." : null}
+    >
+      <FormGroup>
+        <HostRows />
+      </FormGroup>
+    </DisclosureSection>
+  ),
+  "DateInput typed": (state) => (
+    <>
+      <TypedDateSample state={state} />
+      {state === "open" ? (
+        <OpenNote>Click the calendar button: the calendar has a year select.</OpenNote>
+      ) : null}
+    </>
+  ),
+  "List with title": () => (
+    <List label="Mon 28 Dec" showLabel>
+      <ListRow title="09:00  Stand-up" detail="ada · wakes" onOpen={none} />
+      <ListRow title="14:00–15:00  Deploy window" detail="lin" onOpen={none} />
+    </List>
+  ),
+  "FormGroup error": (state) => (
+    <FormGroup title="Days" error={state === "error" ? "Tick at least one day." : null}>
+      <Tick label="Monday" checked={false} onToggle={none} />
+      <Tick label="Tuesday" checked={false} onToggle={none} />
+    </FormGroup>
   ),
   PanelStack: () => (
     <p className="dg-note">PanelStack draws the whole stage. The demo app of the package shows it.</p>

@@ -1,12 +1,18 @@
 import { useId } from "react";
 import { FieldLabel } from "./field_label";
 import { describedByOf } from "./field_note";
-import { Icon } from "./icon";
+import { FieldContext } from "./field_context";
+import { SelectInput } from "./select_input";
+import { RowMarks } from "./row_marks";
+import type { SaveState } from "./save_state";
+import { shownErrorOf } from "./shown_error";
+import { useRowBusy } from "./use_row_busy";
 
 // (design system 0.2.0) A choice from a list, in a form: a row with the label left and the chosen
 // value right; the native select covers the whole row, so a click anywhere opens it (the stage-ui
 // `.fr.pick` look). Use Segmented for 2 to 4 named views, Tick for on/off, SelectRow for anything
-// else. Focus: the row ring. Never a standalone select.
+// else. Focus: the row ring. (0.3.1) For a select that stands alone, use BareField + SelectInput;
+// SelectRow now composes SelectInput, and its props and markup do not change.
 // (DS-G) changed:
 //   - the left side is FieldLabel: the label, the InfoTip of `description` (replaces help) and the
 //     ErrorTip of `error` (no error line under the row). Both buttons sit above the select, so
@@ -22,6 +28,13 @@ export interface SelectOption<K extends string> {
 }
 
 export interface SelectRowProps<K extends string> {
+  // (0.4.0, SAVE rev 8) The save state: an overlay with no layout space (save_mark.tsx); failed shows
+  // in the error place (shown_error.ts).
+  // Absent: no overlay.
+  save?: SaveState;
+  // (0.4.0, SAVEGROUP) In a SaveGroup: the draft differs from the saved value. Draws a 3 px
+  // neutral dot left of the label (rev 11, D28; no --ai), with the screen-reader word "Unsaved".
+  unsaved?: boolean;
   label: string;
   value: K;
   options: readonly SelectOption<K>[];
@@ -39,33 +52,27 @@ export function SelectRow<K extends string>({
   error,
   disabled,
   onChange,
+  unsaved = false,
+  save,
 }: SelectRowProps<K>): JSX.Element {
   const id = useId();
   const invalid = error != null && error !== "";
-  const byKey = new Map<string, K>(options.map(({ key }) => [key, key]));
+  const shown = shownErrorOf(error, save);
+  const busy = useRowBusy(save);
 
   return (
-    <div className={`fr pick ring-in-within${invalid ? " bad" : ""}${disabled ? " off" : ""}`}>
-      <FieldLabel rowId={id} label={label} description={description} error={error} />
-      <select
-        id={id}
-        value={value}
-        disabled={disabled}
-        aria-invalid={invalid ? true : undefined}
-        aria-describedby={describedByOf(id, description, error)}
-        onChange={(e) => {
-          const key = byKey.get(e.target.value);
-
-          if (key != null) onChange(key);
-        }}
-      >
-        {options.map((option) => (
-          <option key={option.key} value={option.key}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-      <Icon name="down" size={18} />
+    <div className={`fr pick ring-in-within${shown != null ? " bad" : ""}${disabled ? " off" : ""}`}>
+      <FieldLabel rowId={id} label={label} description={description} error={shown?.text} retry={shown?.retry} />
+      <FieldContext.Provider value={{ invalid, disabled: disabled === true, busy }}>
+        <SelectInput
+          id={id}
+          describedBy={describedByOf(id, description, shown?.text)}
+          value={value}
+          options={options}
+          onChange={onChange}
+        />
+      </FieldContext.Provider>
+      <RowMarks save={save} unsaved={unsaved} />
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { PanelContext } from "./panel_context";
 import type { PanelEntry } from "./panel_entry";
 import type { StackPresenter } from "./stack_presenter";
 import type { StackTransition } from "./stack_transition";
+import { replaceFocusOf } from "./replace_focus_of";
 
 // The Stage UI motion: push 360ms, pop 300ms, this easing, origin 50% 30%; reduced
 // motion is a 150ms crossfade with no scaling.
@@ -78,8 +79,26 @@ function focusPanel(el: HTMLElement, returning: boolean): void {
   }
 }
 
+// (design system 0.3.0, STAGE-FOCUS) A replace keeps a person who types. At the start of a replace
+// (before uncover), read focus = replaceFocusOf(document.activeElement, out) when `out` exists, else
+// "h1". After uncover(inc):
+//   "field" and inc has [data-panel-focus]: TRY to focus it (preventScroll) NOW, before the
+//           crossfade.
+// (Rev 1b, BUG-02 and BUG-05: CHANGE) One end rule for EVERY motion (push, pop, replace, reset):
+//   at the end of the motion, if inc.contains(document.activeElement), do nothing: the focus is
+//   already in the arriving panel (the early "field" focus, an autoFocus field, or a click of the
+//   person during the motion). Else call focusPanel(inc, returning) as 0.2.0.
+//   So a marked field that cannot take the focus (disabled, hidden) gives the 0.2.0 h1, never
+//   <body>. Do NOT decide from "the field was found": decide from where the focus IS.
 // Play one transition on the two panel elements. `onLeft` runs when the
 // outgoing panel has gone (so the root can drop and dispose it).
+// (rev 1b) The one end rule of every motion: when the focus is already in the arriving panel
+// (the early field focus, an autoFocus field, or a click), keep it. Else focusPanel as 0.2.0.
+function endFocus(inc: HTMLElement, returning: boolean): void {
+  if (inc.contains(inc.ownerDocument.activeElement)) return;
+  focusPanel(inc, returning);
+}
+
 async function runTransition(
   t: StackTransition,
   out: HTMLElement | undefined,
@@ -90,6 +109,11 @@ async function runTransition(
   // checks it: when a quick Back showed the panel again before the motion ended,
   // the panel stays shown.
   inc.dataset.shownBy = String(t.id);
+  // (0.3.0) Read before uncover: the focus is still in the outgoing panel.
+  const keep =
+    t.motion === "replace" && out != null
+      ? replaceFocusOf(document.activeElement, out)
+      : "h1";
   uncover(inc);
 
   if (t.motion === "push") {
@@ -112,7 +136,7 @@ async function runTransition(
       { transform: "scale(1)", opacity: 1 },
       PUSH_MS
     );
-    focusPanel(inc, false);
+    endFocus(inc, false);
 
     return;
   }
@@ -135,12 +159,17 @@ async function runTransition(
       { transform: "scale(1)", opacity: 1 },
       POP_MS
     );
-    focusPanel(inc, true);
+    endFocus(inc, true);
 
     return;
   }
 
   // A replace or a reset: a crossfade with no scaling.
+  // (0.3.0) A person who types keeps the cursor: try the marked field of the new panel, before the
+  // fade. endFocus then sees where the focus is.
+  if (keep === "field") {
+    inc.querySelector<HTMLElement>("[data-panel-focus]")?.focus({ preventScroll: true });
+  }
   if (out != null && t.fromKey != null) {
     const from = t.fromKey;
 
@@ -153,7 +182,7 @@ async function runTransition(
   }
 
   await play(inc, { opacity: 0 }, { opacity: 1 }, SWAP_MS);
-  focusPanel(inc, t.motion === "replace");
+  endFocus(inc, t.motion === "replace");
 }
 
 // The stage: the top panels of the stack (`drawnBroadcast`), the covered one

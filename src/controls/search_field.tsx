@@ -7,6 +7,8 @@ import { Icon } from "./icon";
 // as the squad's own list search today), and Escape clears a non-empty value (onChange("")). The
 // squad's window/search/search_field.tsx is then deleted.
 // (DS-AT2) The props, typed.
+// (0.3.1, SIZE) "list" is the md size of the control scale (--h-md 44 px, --ctl-r-md, --ctl-px-md,
+// --ctl-t-md). "pill" (60 px) stays: the large search of a page, not a control size.
 export type SearchFieldSize = "pill" | "list";
 
 export interface SearchFieldProps {
