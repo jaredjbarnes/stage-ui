@@ -1,4 +1,5 @@
 import { GALLERY_CATALOG, type GalleryState } from "../testing/gallery_catalog";
+import type { GalleryPresenter } from "./gallery_presenter";
 import { GALLERY_SAMPLES } from "./gallery_samples";
 import { SaveIndicators } from "./save_indicators";
 
@@ -14,7 +15,13 @@ export type GalleryRelease = "0.2.0" | "0.3.0" | "0.3.1" | "0.4.0";
 // (D34, TO BUILD) DesignGallery takes `gallery: GalleryPresenter` (required; built by the host at
 // its root). It gives gallery.saveIndicators to <SaveIndicators player={...} />, and gives
 // `gallery` to each sample: GallerySample becomes (state, gallery) => ReactNode.
-export function DesignGallery({ release }: { release?: GalleryRelease }): JSX.Element {
+export interface DesignGalleryProps {
+  release?: GalleryRelease;
+  // (D34) The root presenter of the gallery, built by the host outside React.
+  gallery: GalleryPresenter;
+}
+
+export function DesignGallery({ release }: DesignGalleryProps): JSX.Element {
   const entries = GALLERY_CATALOG.filter((entry) => release == null || entry.release === release);
 
   return (

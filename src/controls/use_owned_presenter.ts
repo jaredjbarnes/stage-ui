@@ -46,9 +46,12 @@ import { type DependencyList, useLayoutEffect, useState } from "react";
 // block a later set. That is a quirk, not a contract: the hook is the fix, and OWN-03 guards it.
 // Rejected: a hook that never makes during render (the first paint has no presenter, and every
 // view needs a null path).
-// (D34, Jared) LIMIT: this hook is ONLY for an embedded library control, a control that looks
-// prop-driven and simple but hides complex state (where a native element should exist and does
-// not). Anything else builds its presenters at its root, outside React, and passes them down as
+// (D34, Jared) LIMIT: this hook is ONLY for ATOMS: the small library controls that should have
+// been native elements but are not (a date or time picker, a tip, a disclosure, the save overlay).
+// They are used everywhere and often, so a prop-driven control is easier to use than a presenter
+// that each app must build and pass down. Jared: "What I'm talking about are the atoms, components
+// that should have been native but aren't". A part with real state to manage (a gallery, a panel,
+// a feature) is not an atom. Anything else builds its presenters at its root, outside React, and passes them down as
 // props: the gallery (GalleryPresenter), and every app. Do not use it in src/gallery.
 // Users (the six embedded controls): save_overlay.tsx, tip_button.tsx, use_disclosure_state.ts, popover_menu.tsx,
 // date_input.tsx (deps [min, max, direction]), time_input.tsx (its deps), and the gallery players.
