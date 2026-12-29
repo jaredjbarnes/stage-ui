@@ -1,7 +1,14 @@
-import type { CSSProperties, KeyboardEvent } from "react";
+import { type CSSProperties, type KeyboardEvent, type PointerEvent, useRef } from "react";
 import { busyLockOf } from "./busy_lock";
 import { useFieldState } from "./field_context";
-import { defaultRangeFormat, type RangeSpec, rangeKeyValue, rangePercentOf, snapRangeValue } from "./range_value";
+import {
+  defaultRangeFormat,
+  rangeKeyValue,
+  rangeMoveEnd,
+  rangePercentOf,
+  type RangeSpec,
+  snapRangeValue,
+} from "./range_value";
 
 // (0.4.0, RANGE) A number in a range: a slider and its value. The control of the FieldRow family:
 // it goes in a FieldRow (label left; slider and value right) or in a BareField (alone; the label is
@@ -87,8 +94,26 @@ export function RangeInput({
   // A disabled range takes no change either (a key event still reaches a disabled input).
   const change = field.disabled ? noop : lock.change(onChange);
   const commit = field.disabled || onCommit == null ? noop : lock.change(onCommit);
-  // The value is final: the value of the input now, on the grid.
-  const commitNow = (input: HTMLInputElement) => commit(snapRangeValue(Number(input.value), spec));
+  // (D32) The open move: the value at its start, or null. One move makes at most one commit.
+  const moveStart = useRef<number | null>(null);
+  const startMove = () => {
+    if (moveStart.current == null) moveStart.current = value;
+  };
+  // The end of a move: the final value goes to onCommit only when it changed.
+  const endMove = (input: HTMLInputElement) => {
+    const start = moveStart.current;
+
+    moveStart.current = null;
+    const final = rangeMoveEnd(start, snapRangeValue(Number(input.value), spec));
+
+    if (final != null) commit(final);
+  };
+  const onPointerDown = (event: PointerEvent<HTMLInputElement>) => {
+    if (event.button !== 0) return;
+    startMove();
+    // The let-go reaches the input in every engine.
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+  };
   const readoutChars = Math.max(formatOf(min).length, formatOf(max).length);
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     const next = rangeKeyValue(event.key, value, spec);
@@ -96,6 +121,7 @@ export function RangeInput({
     if (next == null) return;
     // Each range key is done here, so every engine moves the same way.
     event.preventDefault();
+    startMove();
     if (next !== value) change(next);
   };
 
@@ -116,11 +142,13 @@ export function RangeInput({
         disabled={field.disabled}
         {...lock.marks}
         onKeyDown={lock.key(onKeyDown)}
-        onPointerDown={lock.pointer()}
-        onPointerUp={(event) => commitNow(event.currentTarget)}
+        onPointerDown={lock.pointer(onPointerDown)}
+        onPointerUp={(event) => endMove(event.currentTarget)}
+        onPointerCancel={(event) => endMove(event.currentTarget)}
+        onBlur={(event) => endMove(event.currentTarget)}
         onKeyUp={(event) => {
           // Only the keyup of a range key ends a move.
-          if (rangeKeyValue(event.key, value, spec) != null) commitNow(event.currentTarget);
+          if (rangeKeyValue(event.key, value, spec) != null) endMove(event.currentTarget);
         }}
         onChange={(event) => change(snapRangeValue(Number(event.target.value), spec))}
       />
