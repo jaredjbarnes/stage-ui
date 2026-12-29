@@ -12,8 +12,8 @@ import { useTextClick } from "./use_text_click";
 //   number           inputMode numeric; whole numbers; min and max are shown in help, not enforced
 //                    by the browser (the domain refuses).
 //   money            inputMode decimal; the text goes to the domain as typed.
-//   (0.4.0, D30, Jared: "I don't want start adornments yet") money draws NO "$": REMOVE the
-//   span.pre and its CSS (.fr .pre, .fr .pre + input.ti with field-sizing, div.bare .pre). The kind
+//   (0.4.0, D30, Jared: "I don't want start adornments yet") money draws NO "$": there is no
+//   span.pre and no prefix CSS (STAGE-MONEY-03, STAGE-MONEY-04). The kind
 //   stays: it gives inputMode "decimal" (the number pad with a point), and it is the hook for the
 //   later work on how a field says what it is (field-meaning.html). The label says the unit
 //   ("Daily limit (USD)"). D20 (the "$" hugs the value) is dropped with the prefix.
