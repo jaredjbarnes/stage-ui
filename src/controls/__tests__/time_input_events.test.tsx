@@ -15,6 +15,9 @@ import { TimeInput } from "../time_input";
 // keyboard and the 24-hour cycle. Each onChange and onTyped records into an array. TimeInput reads
 // no clock. Nothing waits on time. The list keys go to the element that has the focus.
 
+// STAGE-TIME-10 is retired (build review, C-UI040-R3): the popup is a dialog, so the clock button has
+// aria-haspopup "dialog". STAGE-TIME-15 replaces it.
+
 afterEach(unmountAll);
 
 const none = () => {};
@@ -64,45 +67,6 @@ function activeOf(list: HTMLElement | null) {
 }
 
 describe("TimeInput (stage-ui 0.4.0)", () => {
-  it("STAGE-TIME-10: the markup in a row and alone", () => {
-    const container = mount(
-      <OverlayContext.Provider value={new OverlayStack()}>
-        <div id="row">
-          <FieldRow label="Start">
-            {(id, describedBy) => <TimeInput id={id} describedBy={describedBy} value="09:30" onChange={none} />}
-          </FieldRow>
-        </div>
-        <div id="bare">
-          <BareField label="Start" size="sm">
-            {(id, describedBy) => <TimeInput id={id} describedBy={describedBy} value={null} onChange={none} />}
-          </BareField>
-        </div>
-      </OverlayContext.Provider>
-    );
-    const partsOf = (holder: string) => {
-      const scope = one(container, `#${holder}`);
-      const input = scope.querySelector<HTMLInputElement>("input.dval-in");
-      const button = scope.querySelector("button.dcal");
-
-      return {
-        type: input?.getAttribute("type") ?? null,
-        value: input?.value ?? null,
-        placeholder: input?.getAttribute("placeholder") ?? null,
-        label: button?.getAttribute("aria-label") ?? null,
-        popup: button?.getAttribute("aria-haspopup") ?? null,
-      };
-    };
-
-    expect(partsOf("row")).toMatchObject({ type: "text", value: "9:30 AM", label: "Choose a time", popup: "listbox" });
-    expect(partsOf("bare")).toEqual({
-      type: "text",
-      value: "",
-      placeholder: "h:mm AM",
-      label: "Choose a time",
-      popup: "listbox",
-    });
-    expect(container.querySelector('input[type="time"]')).toBeNull();
-  });
 
   it("STAGE-TIME-11: typing commits one time", () => {
     const changes: (IsoTime | null)[] = [];
@@ -153,5 +117,53 @@ describe("TimeInput (stage-ui 0.4.0)", () => {
     expect(input.value).toBe("21:30");
     expect(input.getAttribute("placeholder")).toBe("HH:MM");
     expect([options[0], options.at(-1)]).toEqual(["00:00", "23:45"]);
+  });
+
+  it("STAGE-TIME-15: the markup in a row and alone (popup is a dialog)", () => {
+    const container = mount(
+      <OverlayContext.Provider value={new OverlayStack()}>
+        <div id="row">
+          <FieldRow label="Start">
+            {(id, describedBy) => <TimeInput id={id} describedBy={describedBy} value="09:30" onChange={none} />}
+          </FieldRow>
+        </div>
+        <div id="bare">
+          <BareField label="Start" size="sm">
+            {(id, describedBy) => <TimeInput id={id} describedBy={describedBy} value={null} onChange={none} />}
+          </BareField>
+        </div>
+      </OverlayContext.Provider>
+    );
+    const partsOf = (holder: string) => {
+      const scope = one(container, `#${holder}`);
+      const input = scope.querySelector<HTMLInputElement>("input.dval-in");
+      const button = scope.querySelector("button.dcal");
+
+      return {
+        type: input?.getAttribute("type") ?? null,
+        value: input?.value ?? null,
+        placeholder: input?.getAttribute("placeholder") ?? null,
+        label: button?.getAttribute("aria-label") ?? null,
+        popup: button?.getAttribute("aria-haspopup") ?? null,
+      };
+    };
+    const row = partsOf("row");
+    const bare = partsOf("bare");
+
+    click(one<HTMLButtonElement>(one(container, "#row"), "button.dcal"));
+    const list = listbox();
+    const dialog = list?.closest('[role="dialog"]') ?? null;
+
+    expect(row).toMatchObject({ type: "text", value: "9:30 AM", label: "Choose a time", popup: "dialog" });
+    expect(bare).toEqual({
+      type: "text",
+      value: "",
+      placeholder: "h:mm AM",
+      label: "Choose a time",
+      popup: "dialog",
+    });
+    expect(container.querySelector('input[type="time"]')).toBeNull();
+    expect(dialog).not.toBeNull();
+    expect(dialog?.getAttribute("aria-label")).toBe("Choose a time");
   });
 });

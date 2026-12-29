@@ -10,11 +10,17 @@ import { SaveGroup } from "../save_group";
 import type { SaveState } from "../save_state";
 import { TextInput } from "../text_input";
 import { TimeInput } from "../time_input";
+import type { IsoTime } from "../../clock/iso_time";
+import { typeInto } from "../../testing/dom_redraw";
 
 // (stage-ui 0.4.0, rev 7, SAVEGROUP) SaveGroup and focusLeftGroup, in happy-dom. focusout events go
 // in with their relatedTarget; each onCommit and onRevert records into an array. The group holds no
 // values: the test gives dirty, invalidCount, save, and each member's error and unsaved, as the app
 // model does after a failed commit. Nothing waits on time.
+
+// STAGE-SGROUP-03, -07 and -08 are retired (build review, C-UI040-R1 and -R2): a leave always calls
+// onCommit (the app model ignores a clean group and refuses an invalid one), and a member popover is
+// marked data-focus-scope, not data-sgroup. STAGE-SGROUP-09..12 replace them.
 
 afterEach(unmountAll);
 
@@ -102,20 +108,6 @@ describe("SaveGroup (stage-ui 0.4.0)", () => {
     expect(seen).toEqual(["commit", "commit"]);
   });
 
-  it("STAGE-SGROUP-03: a clean or invalid group does not commit", () => {
-    const seen: string[] = [];
-    const clean = mount(serverGroup({ dirty: false, seen }));
-    const invalid = mount(serverGroup({ dirty: true, invalidCount: 1, hostError: "Write a host.", seen }));
-
-    focusOut(inputsOf(clean)[0] ?? one(clean, "input"), null);
-    focusOut(inputsOf(invalid)[0] ?? one(invalid, "input"), null);
-
-    expect(seen).toEqual([]);
-    expect(one(invalid, ".shead").textContent).toContain("Fix 1 field");
-    expect(one(invalid, ".sgroup").classList.contains("bad")).toBe(true);
-    expect(one(invalid, ".smsg").textContent).toBe("Nothing was sent. Fix the red field.");
-  });
-
   it("STAGE-SGROUP-04: Escape reverts and stops", () => {
     const seen: string[] = [];
     const container = mount(serverGroup({ seen }));
@@ -173,15 +165,15 @@ describe("SaveGroup (stage-ui 0.4.0)", () => {
     );
   });
 
-  it("STAGE-SGROUP-07: a member popover is part of the group", () => {
+  it("STAGE-SGROUP-09: a member popover is part of the group (focus scope)", () => {
     const group = document.createElement("div");
     const a = document.createElement("input");
     const p = document.createElement("div");
     const q = document.createElement("div");
 
     group.append(a);
-    p.setAttribute("data-sgroup", "g1");
-    q.setAttribute("data-sgroup", "g2");
+    p.setAttribute("data-focus-scope", "g1");
+    q.setAttribute("data-focus-scope", "g2");
     document.body.append(group, p, q);
 
     const answers = [focusLeftGroup(group, p, "g1"), focusLeftGroup(group, q, "g1"), focusLeftGroup(group, p)];
@@ -193,7 +185,7 @@ describe("SaveGroup (stage-ui 0.4.0)", () => {
     expect(answers).toEqual([false, true, true]);
   });
 
-  it("STAGE-SGROUP-08: opening a member list does not commit, and its Escape does not revert", () => {
+  it("STAGE-SGROUP-10: opening a member list does not commit, and its Escape does not revert", () => {
     const seen: string[] = [];
     const container = mount(
       <OverlayContext.Provider value={new OverlayStack()}>
@@ -222,7 +214,11 @@ describe("SaveGroup (stage-ui 0.4.0)", () => {
     const list = document.querySelector<HTMLElement>('[role="listbox"]');
 
     if (list == null) throw new Error("the list did not open");
-    const marked = list.closest("[data-sgroup]")?.getAttribute("data-sgroup") ?? null;
+    const scoped = list.closest("[data-focus-scope]");
+    const marks = {
+      scope: scoped?.getAttribute("data-focus-scope") ?? null,
+      sgroup: list.closest("[data-sgroup]") != null,
+    };
 
     key(list, "Escape");
     const afterEscape = { list: document.querySelector('[role="listbox"]'), seen: [...seen] };
@@ -230,8 +226,67 @@ describe("SaveGroup (stage-ui 0.4.0)", () => {
     focusOut(time, null);
 
     expect(groupId).not.toBe("");
-    expect(marked).toBe(groupId);
+    expect(marks).toEqual({ scope: groupId, sgroup: false });
     expect(afterEscape).toEqual({ list: null, seen: [] });
     expect(seen).toEqual(["commit"]);
+  });
+
+  it("STAGE-SGROUP-11: a leave always reports; the app decides", () => {
+    const seen: string[] = [];
+    const clean = mount(serverGroup({ dirty: false, invalidCount: 0, seen }));
+    const invalid = mount(serverGroup({ dirty: true, invalidCount: 1, hostError: "Write a host.", seen }));
+
+    focusOut(inputsOf(clean)[0] ?? one(clean, "input"), null);
+    focusOut(inputsOf(invalid)[0] ?? one(invalid, "input"), null);
+
+    expect(seen).toEqual(["commit", "commit"]);
+    expect(one(invalid, ".shead").textContent).toContain("Fix 1 field");
+  });
+
+  it("STAGE-SGROUP-12: a typed time then a leave commits the new value", () => {
+    // The test model: it holds the draft outside React and records each commit with the draft as it
+    // is at that moment, as an app model does.
+    const model = { draft: { start: "09:00" as IsoTime | null }, commits: [] as { start: IsoTime | null }[] };
+    const container = mount(
+      <OverlayContext.Provider value={new OverlayStack()}>
+        <SaveGroup
+          title="Shift"
+          dirty={false}
+          invalidCount={0}
+          save={{ kind: "idle" }}
+          onCommit={() => model.commits.push({ ...model.draft })}
+          onRevert={none}
+        >
+          <FieldRow label="Start">
+            {(id, describedBy) => (
+              <TimeInput
+                id={id}
+                describedBy={describedBy}
+                value="09:00"
+                onChange={(start) => {
+                  model.draft.start = start;
+                }}
+              />
+            )}
+          </FieldRow>
+        </SaveGroup>
+        <button type="button" id="after">
+          After
+        </button>
+      </OverlayContext.Provider>
+    );
+    const start = one<HTMLInputElement>(container, "input.dval-in");
+
+    act(() => start.focus());
+    typeInto(start, "10a");
+    focusOut(start, null);
+    const first = [...model.commits];
+
+    // (coordinator) The same in one Tab out: a typed change, then the focus goes to the next button.
+    typeInto(start, "11a");
+    focusOut(start, one(container, "#after"));
+
+    expect(first).toEqual([{ start: "10:00" }]);
+    expect(model.commits).toEqual([{ start: "10:00" }, { start: "11:00" }]);
   });
 });
