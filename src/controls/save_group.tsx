@@ -3,6 +3,7 @@ import { FocusScopeContext } from "../overlay/focus_scope_context";
 import { focusLeftGroup } from "./focus_left_group";
 import { Icon } from "./icon";
 import { QuietSaveMark } from "./quiet_save_mark";
+// (SAVE-LOCK) SaveGroup provides SaveGroupBusyContext = (save.kind === "saving") around its rows.
 import { saveGroupStateOf, type SaveGroupState } from "./save_group_state";
 import type { SaveState } from "./save_state";
 

@@ -58,6 +58,15 @@ export { SaveMark, type SaveMarkProps } from "./controls/save_mark";
 export { type ShownError, shownErrorOf } from "./controls/shown_error";
 // (0.4.0, TIME) TimeInput and its clock helpers.
 export { TimeInput, type TimeInputProps } from "./controls/time_input";
+export { RangeInput, type RangeInputProps } from "./controls/range_input";
+export {
+  defaultRangeFormat,
+  rangeDecimalsOf,
+  rangeKeyValue,
+  rangePercentOf,
+  type RangeSpec,
+  snapRangeValue,
+} from "./controls/range_value";
 export { type HourCycle, type IsoTime, MINUTES_IN_DAY } from "./clock/iso_time";
 export { isoTimeOf, minutesOf } from "./clock/minutes_of";
 export { formatTime } from "./clock/format_time";

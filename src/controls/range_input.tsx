@@ -1,0 +1,49 @@
+import type { RangeSpec } from "./range_value";
+
+// (0.4.0, RANGE) A number in a range: a slider and its value. The control of the FieldRow family:
+// it goes in a FieldRow (label left; slider and value right) or in a BareField (alone; the label is
+// sr). A BareField IS the way a control stands alone in stage-ui, so there is no third form.
+//   <span class="rng" style={{ "--rv-ch": `${readoutChars}ch` }}>
+//     <input type="range" class="rg" id={id} min max step value
+//            style={{ "--pct": `${rangePercentOf(value, spec)}%` }}
+//            aria-valuetext={format(value)} aria-describedby={describedBy}
+//            aria-invalid={field.invalid || undefined} disabled={field.disabled}
+//            [aria-busy="true" aria-disabled="true" while field.busy] />
+//     <output class="rv" for={id} aria-hidden="true">{format(value)}</output>
+//   </span>
+// format: (value) => string, default defaultRangeFormat. The unit goes in format ("1.0 s", "70%").
+// readoutChars: the longer of format(min) and format(max), in characters, so the readout never
+//   changes width as the value moves.
+// The output is aria-hidden: the input already says aria-valuetext, so the value is read once.
+// Keys: onKeyDown asks rangeKeyValue; a number -> preventDefault and onChange(number) (when it
+//   differs). Pointer: the native drag; onChange(snapRangeValue(Number(event.target.value))).
+// No ring class on span.rng: the row (FieldRow .fr, BareField div.bare) draws the one ring (D21).
+// While the row saves (field.busy, see field_context.ts) the control takes no change: keys other
+//   than busyKeyAllowed are blocked, the pointerdown is blocked (preventDefault, then focus the
+//   input by script so the focus and the ring stay), and onChange is not called.
+// Look (css/base.css, from save-states-mock.html rev 10; neutral by the colour rule, D22):
+//   .rng { display flex; align-items center; gap 12px; flex 0 1 260px; min-width 120px;
+//          margin-left auto; --rg-h 4px; --rg-thumb 18px }
+//   track: height var(--rg-h), radius 999px, background linear-gradient(90deg, var(--p) 0
+//          var(--pct), var(--line2) var(--pct) 100%) (Firefox: -moz-range-progress var(--p));
+//   thumb: var(--rg-thumb) circle, background var(--p), box-shadow 0 1px 3px rgba(0,0,0,.45);
+//          scale(1.12) on :active (no transition under reduced motion);
+//   .rv: 13px var(--mono), tabular figures, var(--muted), min-width var(--rv-ch), text-align right.
+//   .fr:has(> .rng) { cursor: default }
+//   div.bare:has(> .rng): no box (height auto, padding 0, transparent border and background), as a
+//     bare toggle; the ring outside at inset -4px.
+//   div.bare.sm > .rng { --rg-thumb: 16px }; div.bare.xs > .rng { --rg-h: 3px; --rg-thumb: 12px;
+//     gap 8px } and .rv 12px. md is the default (a FieldRow).
+//   Both themes: only tokens, no fixed colour except the thumb shadow.
+export interface RangeInputProps extends RangeSpec {
+  id: string;
+  describedBy?: string;
+  value: number;
+  onChange: (value: number) => void;
+  format?: (value: number) => string;
+}
+
+export function RangeInput(props: RangeInputProps): JSX.Element {
+  void props;
+  throw new Error("not implemented");
+}

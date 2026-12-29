@@ -769,6 +769,8 @@ export const GALLERY_SAMPLES: Readonly<Record<string, GallerySample>> = {
       <EmptyState text="No conversation matches this search." />
     ),
   SaveGroup: (state) => <SaveGroupSample state={state} />,
+  // (0.4.0 player) TO BUILD: the sample shows the SavePlayerPresenter player at the top in every
+  // state (gallery/save_player_presenter.ts), then the rows; the state picks the save state below.
   // (rev 9) The save overlay over a row and a bare frame. The state picks the save state; a new
   // state plays its step once.
   SaveMark: (state) => {
