@@ -22,6 +22,9 @@ export type ButtonKind = "primary" | "secondary" | "ghost" | "danger";
 // separate axis from size: <Button kind="ghost" size="sm" …> takes a back seat in both ways.
 export type ButtonSize = "md" | "sm" | "xs";
 
+// The icon of each size of the scale.
+const ICON_SIZE: Record<ButtonSize, number> = { md: 20, sm: 18, xs: 16 };
+
 export interface ButtonProps {
   label: string;
   kind?: ButtonKind;
@@ -64,7 +67,7 @@ export function Button({
       {busy ? (
         <span className="spin" aria-hidden="true" />
       ) : icon != null ? (
-        <Icon name={icon} size={size === "sm" ? 18 : 20} />
+        <Icon name={icon} size={ICON_SIZE[size]} />
       ) : null}
       {iconOnly ? null : label}
       {trailing}

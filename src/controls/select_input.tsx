@@ -1,3 +1,5 @@
+import { useFieldState } from "./field_context";
+import { Icon } from "./icon";
 import type { SelectOption } from "./select_row";
 
 // (0.3.1) The select of a choice, as a control: the native <select> and its chevron. It goes in a
@@ -21,7 +23,38 @@ export interface SelectInputProps<K extends string> {
   onChange: (key: K) => void;
 }
 
-export function SelectInput<K extends string>(props: SelectInputProps<K>): JSX.Element {
-  void props;
-  throw new Error("not implemented");
+export function SelectInput<K extends string>({
+  id,
+  describedBy,
+  value,
+  options,
+  onChange,
+}: SelectInputProps<K>): JSX.Element {
+  const field = useFieldState();
+  const byKey = new Map<string, K>(options.map(({ key }) => [key, key]));
+
+  return (
+    <>
+      <select
+        id={id}
+        value={value}
+        disabled={field.disabled}
+        aria-invalid={field.invalid ? true : undefined}
+        aria-describedby={describedBy}
+        onChange={(e) => {
+          // Only a key that an option has: a tampered or stale value calls nothing.
+          const key = byKey.get(e.target.value);
+
+          if (key != null) onChange(key);
+        }}
+      >
+        {options.map((option) => (
+          <option key={option.key} value={option.key}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+      <Icon name="down" size={18} />
+    </>
+  );
 }

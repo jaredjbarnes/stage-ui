@@ -1,7 +1,8 @@
-import { useId, useRef } from "react";
+import { useId } from "react";
+import { FieldContext } from "./field_context";
 import { FieldLabel } from "./field_label";
 import { describedByOf } from "./field_note";
-import { useMountFocus } from "./use_mount_focus";
+import { TextAreaInput } from "./text_area_input";
 
 // (design system 0.2.0) Multi-line text in a form. It is a row of a FormGroup with the label ABOVE
 // the text (the one stacked field). Rules:
@@ -67,9 +68,6 @@ export function TextArea({
   autoFocus = false,
 }: TextAreaProps): JSX.Element {
   const id = useId();
-  const ref = useRef<HTMLTextAreaElement>(null);
-
-  useMountFocus(ref, autoFocus);
   const invalid = error != null && error !== "";
 
   return (
@@ -77,26 +75,22 @@ export function TextArea({
       <div className="fhead">
         <FieldLabel rowId={id} label={label} description={description} error={error} />
       </div>
-      <textarea
-        ref={ref}
-        id={id}
-        data-panel-focus={panelFocus ? "" : undefined}
-        className={`tarea${mono ? " mono" : ""}`}
-        rows={rowsFor(value.split("\n").length, minRows, maxRows)}
-        value={value}
-        placeholder={placeholder}
-        disabled={disabled}
-        readOnly={readOnly}
-        aria-invalid={invalid ? true : undefined}
-        aria-describedby={describedByOf(id, description, error)}
-        spellCheck={!mono}
-        onChange={(e) => onChange(e.target.value)}
-      />
-      {max != null ? (
-        <span className="count">
-          {value.length} / {max}
-        </span>
-      ) : null}
+      <FieldContext.Provider value={{ invalid, disabled: disabled === true }}>
+        <TextAreaInput
+          id={id}
+          describedBy={describedByOf(id, description, error)}
+          value={value}
+          placeholder={placeholder}
+          minRows={minRows}
+          maxRows={maxRows}
+          max={max}
+          mono={mono}
+          readOnly={readOnly}
+          onChange={onChange}
+          panelFocus={panelFocus}
+          autoFocus={autoFocus}
+        />
+      </FieldContext.Provider>
     </div>
   );
 }

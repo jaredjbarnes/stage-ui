@@ -1,5 +1,7 @@
 import { type ReactNode, useRef, useState } from "react";
+import { BareField, type BareFieldKind, type BareFieldSize } from "../controls/bare_field";
 import { Button } from "../controls/button";
+import { CheckInput } from "../controls/check_input";
 import { Chip } from "../controls/chip";
 import { DateInput } from "../controls/date_input";
 import { FieldRow } from "../controls/field_row";
@@ -10,10 +12,12 @@ import { MoreMenu } from "../controls/more_menu";
 import { PopoverMenu } from "../controls/popover_menu";
 import { SearchField } from "../controls/search_field";
 import { Segmented } from "../controls/segmented";
+import { SelectInput } from "../controls/select_input";
 import { SelectRow } from "../controls/select_row";
 import { SkeletonRows } from "../controls/skeleton_rows";
 import { type SwatchChoice, Swatches } from "../controls/swatches";
 import { TextArea } from "../controls/text_area";
+import { TextAreaInput } from "../controls/text_area_input";
 import { TextField } from "../controls/text_field";
 import { TextInput } from "../controls/text_input";
 import { ExternalLink, TextLink } from "../controls/text_link";
@@ -144,6 +148,124 @@ function SwatchesSample({ state }: { state: GalleryState }) {
         )}
       </FieldRow>
     </FormGroup>
+  );
+}
+
+// (0.3.1) The stand-alone controls. Each sample keeps its own value, so a pick or a toggle shows.
+type AgentKey = "" | "ada" | "bob";
+
+const AGENT_OPTIONS = [
+  { key: "" as AgentKey, label: "All agents" },
+  { key: "ada" as AgentKey, label: "Ada" },
+  { key: "bob" as AgentKey, label: "Bob (removed)" },
+];
+
+function AgentFilter({
+  state,
+  size = "sm",
+  kind = "default",
+}: {
+  state: GalleryState;
+  size?: BareFieldSize;
+  kind?: BareFieldKind;
+}) {
+  const [agent, setAgent] = useState<AgentKey>("");
+
+  return (
+    <BareField
+      label="Filter by agent"
+      size={size}
+      kind={kind}
+      error={state === "error" ? "Choose an agent." : null}
+      disabled={state === "disabled"}
+    >
+      {(id, describedBy) => (
+        <SelectInput id={id} describedBy={describedBy} value={agent} options={AGENT_OPTIONS} onChange={setAgent} />
+      )}
+    </BareField>
+  );
+}
+
+// BareField: each control alone, then the size scale and the ghost surface beside Buttons.
+function BareSample({ state }: { state: GalleryState }) {
+  const [title, setTitle] = useState("");
+  const [notes, setNotes] = useState("");
+  const [due, setDue] = useState<IsoDay | null>(null);
+  const [color, setColor] = useState<SwatchColor | null>("sky");
+  const [done, setDone] = useState(false);
+  const error = (words: string) => (state === "error" ? words : null);
+  const disabled = state === "disabled";
+
+  return (
+    <div style={{ display: "grid", gap: 12 }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+        <AgentFilter state={state} />
+        <BareField label="Due" size="sm" error={error("Choose a day.")} disabled={disabled}>
+          {(id, describedBy) => (
+            <DateInput id={id} describedBy={describedBy} value={due} today={GALLERY_TODAY} onChange={setDue} />
+          )}
+        </BareField>
+        <BareField label="Color" size="sm" error={error("Choose a color.")} disabled={disabled}>
+          {(id, describedBy) => (
+            <Swatches id={id} describedBy={describedBy} choices={SWATCH_COLORS} value={color} onChange={setColor} />
+          )}
+        </BareField>
+        <BareField label="Done" size="sm" error={error("Tick it to go on.")} disabled={disabled}>
+          {(id, describedBy) => (
+            <CheckInput id={id} describedBy={describedBy} checked={done} onToggle={() => setDone(!done)} />
+          )}
+        </BareField>
+      </div>
+      <BareField label="New goal title" error={error("Write a title.")} disabled={disabled}>
+        {(id, describedBy) => (
+          <TextInput id={id} describedBy={describedBy} value={title} placeholder="New goal title" onChange={setTitle} />
+        )}
+      </BareField>
+      <BareField label="Notes" error={error("Write a note.")} disabled={disabled}>
+        {(id, describedBy) => (
+          <TextAreaInput id={id} describedBy={describedBy} value={notes} placeholder="Notes" onChange={setNotes} />
+        )}
+      </BareField>
+      {(["md", "sm", "xs"] as const).map((size) => (
+        <div key={size} style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+          <Button label={`Button ${size}`} size={size} onClick={none} />
+          <Button label="Ghost" kind="ghost" size={size} onClick={none} />
+          <AgentFilter state={state} size={size} />
+          <AgentFilter state={state} size={size} kind="ghost" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function TextAreaInputSample({ state }: { state: GalleryState }) {
+  const [notes, setNotes] = useState(state === "empty" ? "" : "Plan the week.\nCall the vet.");
+
+  return (
+    <BareField label="Notes" error={state === "error" ? "Write a note." : null}>
+      {(id, describedBy) => (
+        <TextAreaInput
+          id={id}
+          describedBy={describedBy}
+          value={notes}
+          placeholder="Notes"
+          max={500}
+          onChange={setNotes}
+        />
+      )}
+    </BareField>
+  );
+}
+
+function CheckInputSample({ state }: { state: GalleryState }) {
+  const [done, setDone] = useState(state !== "off");
+
+  return (
+    <BareField label="Done" disabled={state === "disabled"}>
+      {(id, describedBy) => (
+        <CheckInput id={id} describedBy={describedBy} checked={done} onToggle={() => setDone(!done)} />
+      )}
+    </BareField>
   );
 }
 
@@ -418,6 +540,10 @@ export const GALLERY_SAMPLES: Readonly<Record<string, GallerySample>> = {
   ),
   // ─── 0.3.0 ───
   Swatches: (state) => <SwatchesSample state={state} />,
+  BareField: (state) => <BareSample state={state} />,
+  SelectInput: (state) => <AgentFilter state={state} size="md" />,
+  TextAreaInput: (state) => <TextAreaInputSample state={state} />,
+  CheckInput: (state) => <CheckInputSample state={state} />,
   "DateInput typed": (state) => (
     <>
       <TypedDateSample state={state} />

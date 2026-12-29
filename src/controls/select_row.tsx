@@ -1,7 +1,8 @@
 import { useId } from "react";
 import { FieldLabel } from "./field_label";
 import { describedByOf } from "./field_note";
-import { Icon } from "./icon";
+import { FieldContext } from "./field_context";
+import { SelectInput } from "./select_input";
 
 // (design system 0.2.0) A choice from a list, in a form: a row with the label left and the chosen
 // value right; the native select covers the whole row, so a click anywhere opens it (the stage-ui
@@ -43,30 +44,19 @@ export function SelectRow<K extends string>({
 }: SelectRowProps<K>): JSX.Element {
   const id = useId();
   const invalid = error != null && error !== "";
-  const byKey = new Map<string, K>(options.map(({ key }) => [key, key]));
 
   return (
     <div className={`fr pick ring-in-within${invalid ? " bad" : ""}${disabled ? " off" : ""}`}>
       <FieldLabel rowId={id} label={label} description={description} error={error} />
-      <select
-        id={id}
-        value={value}
-        disabled={disabled}
-        aria-invalid={invalid ? true : undefined}
-        aria-describedby={describedByOf(id, description, error)}
-        onChange={(e) => {
-          const key = byKey.get(e.target.value);
-
-          if (key != null) onChange(key);
-        }}
-      >
-        {options.map((option) => (
-          <option key={option.key} value={option.key}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-      <Icon name="down" size={18} />
+      <FieldContext.Provider value={{ invalid, disabled: disabled === true }}>
+        <SelectInput
+          id={id}
+          describedBy={describedByOf(id, description, error)}
+          value={value}
+          options={options}
+          onChange={onChange}
+        />
+      </FieldContext.Provider>
     </div>
   );
 }

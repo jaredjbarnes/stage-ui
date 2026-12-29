@@ -1,4 +1,7 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useId } from "react";
+import { ErrorTip } from "./error_tip";
+import { FieldContext } from "./field_context";
+import { describedByOf } from "./field_note";
 
 // (0.3.1, Jared 2026-12-29: "we need to make inputs that can be placed alone, well not within a
 // field for every type") The frame of ONE control that stands alone: no visible label, no row. It
@@ -75,7 +78,38 @@ export interface BareFieldProps {
   children: (id: string, describedBy: string | undefined) => ReactNode;
 }
 
-export function BareField(props: BareFieldProps): JSX.Element {
-  void props;
-  throw new Error("not implemented");
+export function BareField({
+  label,
+  error,
+  disabled = false,
+  size = "md",
+  kind = "default",
+  children,
+}: BareFieldProps): JSX.Element {
+  const id = useId();
+  const invalid = error != null && error !== "";
+  const classes = [
+    "bare",
+    size === "md" ? null : size,
+    kind === "ghost" ? "ghost" : null,
+    "ring-in-within",
+    invalid ? "bad" : null,
+    disabled ? "off" : null,
+  ].filter((name): name is string => name != null);
+
+  return (
+    <div className={classes.join(" ")}>
+      {invalid ? <ErrorTip rowId={id} label={label} text={error} /> : null}
+      <label id={`${id}-label`} htmlFor={id} className="sr">
+        {label}
+      </label>
+      {/* Always present, so a screen reader reads a new or changed error. */}
+      <span id={`${id}-error`} className="sr" aria-live="polite">
+        {invalid ? error : ""}
+      </span>
+      <FieldContext.Provider value={{ invalid, disabled }}>
+        {children(id, describedByOf(id, undefined, error))}
+      </FieldContext.Provider>
+    </div>
+  );
 }

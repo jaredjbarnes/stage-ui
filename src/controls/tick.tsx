@@ -1,4 +1,6 @@
-import { Icon } from "./icon";
+import { useId } from "react";
+import { CheckInput } from "./check_input";
+import { FieldContext } from "./field_context";
 
 // (design system 0.2.0) THE on/off control: a row with the name and an optional detail on the left
 // and a round check on the right (22 px, --p when on, a line ring when off). The whole row toggles.
@@ -20,22 +22,17 @@ export function Tick({
   disabled?: boolean;
   onToggle: () => void;
 }): JSX.Element {
+  const id = useId();
+
   return (
     <label className={`fr tick ring-in-within${disabled ? " off" : ""}`}>
       <span className="tx">
         <span className="l">{label}</span>
         {detail != null ? <span className="d">{detail}</span> : null}
       </span>
-      <input
-        type="checkbox"
-        className="sr"
-        checked={checked}
-        disabled={disabled}
-        onChange={() => onToggle()}
-      />
-      <span className="tk" aria-hidden="true">
-        <Icon name="check" size={14} strokeWidth={2.4} />
-      </span>
+      <FieldContext.Provider value={{ invalid: false, disabled: disabled === true }}>
+        <CheckInput id={id} checked={checked} onToggle={onToggle} />
+      </FieldContext.Provider>
     </label>
   );
 }

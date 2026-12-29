@@ -1,3 +1,6 @@
+import { useFieldState } from "./field_context";
+import { Icon } from "./icon";
+
 // (0.3.1) The round check of Tick, as a control: a hidden native checkbox and the 22 px circle.
 // Tick (the row) now composes it; a BareField can hold it (a check with no visible text, for
 // example in a table cell or a toolbar).
@@ -18,7 +21,24 @@ export interface CheckInputProps {
   onToggle: () => void;
 }
 
-export function CheckInput(props: CheckInputProps): JSX.Element {
-  void props;
-  throw new Error("not implemented");
+export function CheckInput({ id, describedBy, checked, onToggle }: CheckInputProps): JSX.Element {
+  const field = useFieldState();
+
+  return (
+    <>
+      <input
+        type="checkbox"
+        id={id}
+        className="sr"
+        checked={checked}
+        disabled={field.disabled}
+        aria-invalid={field.invalid ? true : undefined}
+        aria-describedby={describedBy}
+        onChange={() => onToggle()}
+      />
+      <span className="tk" aria-hidden="true">
+        <Icon name="check" size={14} strokeWidth={2.4} />
+      </span>
+    </>
+  );
 }

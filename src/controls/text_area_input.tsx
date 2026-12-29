@@ -1,3 +1,8 @@
+import { useRef } from "react";
+import { useFieldState } from "./field_context";
+import { rowsFor, TEXT_AREA_MAX_ROWS, TEXT_AREA_MIN_ROWS } from "./text_area";
+import { useMountFocus } from "./use_mount_focus";
+
 // (0.3.1) The <textarea> of TextArea, as a control. TextArea (the stacked row) now composes it; a
 // BareField can hold it. One implementation of the growth (rowsFor), the count and the focus props.
 // Draw (a fragment):
@@ -24,7 +29,47 @@ export interface TextAreaInputProps {
   autoFocus?: boolean;
 }
 
-export function TextAreaInput(props: TextAreaInputProps): JSX.Element {
-  void props;
-  throw new Error("not implemented");
+export function TextAreaInput({
+  id,
+  describedBy,
+  value,
+  placeholder,
+  minRows = TEXT_AREA_MIN_ROWS,
+  maxRows = TEXT_AREA_MAX_ROWS,
+  max,
+  mono = false,
+  readOnly,
+  onChange,
+  panelFocus = false,
+  autoFocus = false,
+}: TextAreaInputProps): JSX.Element {
+  const field = useFieldState();
+  const ref = useRef<HTMLTextAreaElement>(null);
+
+  useMountFocus(ref, autoFocus);
+
+  return (
+    <>
+      <textarea
+        ref={ref}
+        id={id}
+        data-panel-focus={panelFocus ? "" : undefined}
+        className={`tarea${mono ? " mono" : ""}`}
+        rows={rowsFor(value.split("\n").length, minRows, maxRows)}
+        value={value}
+        placeholder={placeholder}
+        disabled={field.disabled}
+        readOnly={readOnly}
+        aria-invalid={field.invalid ? true : undefined}
+        aria-describedby={describedBy}
+        spellCheck={!mono}
+        onChange={(e) => onChange(e.target.value)}
+      />
+      {max != null ? (
+        <span className="count">
+          {value.length} / {max}
+        </span>
+      ) : null}
+    </>
+  );
 }

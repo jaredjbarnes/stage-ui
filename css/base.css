@@ -75,11 +75,33 @@
   box-shadow: 0 0 0 2px var(--bg);
 }
 
+/* (0.3.1) BareField: the frame of ONE control that stands alone (no row). It has the look of
+   Button and SearchField, on the control size scale. The full block is "BareField" at the end of
+   this file. This one rule sits BEFORE .ib on purpose: MoreMenu's icon button has the class
+   "ib bare", and .ib (the same specificity, later) must win each property that it sets. */
+.bare {
+  --r: var(--ctl-r-md);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  height: var(--h-md);
+  padding: 0 var(--ctl-px-md);
+  border-radius: var(--ctl-r-md);
+  border: 1px solid var(--line2);
+  background: transparent;
+  color: var(--ink);
+  font: var(--ctl-t-md) var(--sans);
+  text-align: left;
+  flex: none;
+}
+
 .ib {
-  --r: 22px;
-  width: 44px;
-  height: 44px;
-  border-radius: 22px;
+  --r: var(--ctl-r-md);
+  width: var(--h-md);
+  height: var(--h-md);
+  border-radius: var(--ctl-r-md);
   border: 1px solid var(--line);
   background: transparent;
   display: flex;
@@ -97,10 +119,10 @@
 
 /* A small icon button, inside a field row or a list row. */
 .ib.sm {
-  --r: 16px;
-  width: 32px;
-  height: 32px;
-  border-radius: 16px;
+  --r: var(--ctl-r-xs);
+  width: var(--h-xs);
+  height: var(--h-xs);
+  border-radius: var(--ctl-r-xs);
   color: var(--muted);
 }
 
@@ -295,17 +317,17 @@
 /* ─── buttons ──────────────────────────────────────────────────── */
 
 .btn {
-  --r: 24px;
-  height: 48px;
-  padding: 0 22px;
-  border-radius: 24px;
+  --r: var(--ctl-r-md);
+  height: var(--h-md);
+  padding: 0 var(--ctl-px-md);
+  border-radius: var(--ctl-r-md);
   border: 1px solid var(--line2);
   background: transparent;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  font-size: 15px;
+  font-size: var(--ctl-t-md);
   font-weight: 500;
   cursor: pointer;
   text-decoration: none;
@@ -341,11 +363,21 @@
 }
 
 .btn.sm {
-  --r: 20px;
-  height: 40px;
-  border-radius: 20px;
-  font-size: 14px;
-  padding: 0 16px;
+  --r: var(--ctl-r-sm);
+  height: var(--h-sm);
+  border-radius: var(--ctl-r-sm);
+  font-size: var(--ctl-t-sm);
+  padding: 0 var(--ctl-px-sm);
+}
+
+/* (0.3.1, SIZE) The "back seat" size for dense rows. */
+.btn.xs {
+  --r: var(--ctl-r-xs);
+  height: var(--h-xs);
+  border-radius: var(--ctl-r-xs);
+  font-size: var(--ctl-t-xs);
+  padding: 0 var(--ctl-px-xs);
+  gap: 6px;
 }
 
 .btn.p.sm {
@@ -368,16 +400,16 @@
 }
 
 .chip {
-  --r: 18px;
-  height: 36px;
-  padding: 0 14px;
-  border-radius: 18px;
+  --r: var(--ctl-r-sm);
+  height: var(--h-sm);
+  padding: 0 var(--ctl-px-sm);
+  border-radius: var(--ctl-r-sm);
   border: 1px solid var(--line);
   background: var(--raise);
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 14px;
+  font-size: var(--ctl-t-sm);
   color: var(--muted);
   text-decoration: none;
   cursor: default;
@@ -401,10 +433,10 @@ button.chip:hover {
 }
 
 .chip.sm {
-  --r: 15px;
-  height: 30px;
-  font-size: 13px;
-  padding: 0 12px;
+  --r: var(--ctl-r-xs);
+  height: var(--h-xs);
+  font-size: var(--ctl-t-xs);
+  padding: 0 var(--ctl-px-xs);
 }
 
 .chip[aria-pressed="true"] {
@@ -505,7 +537,7 @@ button.chip:hover {
 
 .seg button {
   --r: 999px;
-  height: 36px;
+  height: var(--h-sm);
   padding: 0 16px;
   border-radius: 999px;
   border: 0;
@@ -530,7 +562,7 @@ button.chip:hover {
 }
 
 .seg.sm button {
-  height: 32px;
+  height: var(--h-xs);
   font-size: 13px;
   padding: 0 13px;
 }
@@ -1253,18 +1285,25 @@ kbd {
 }
 
 .btn.icon {
-  width: 44px;
-  height: 44px;
+  width: var(--h-md);
+  height: var(--h-md);
   padding: 0;
-  --r: 22px;
-  border-radius: 22px;
+  --r: var(--ctl-r-md);
+  border-radius: var(--ctl-r-md);
 }
 
 .btn.icon.sm {
-  width: 36px;
-  height: 36px;
-  --r: 18px;
-  border-radius: 18px;
+  width: var(--h-sm);
+  height: var(--h-sm);
+  --r: var(--ctl-r-sm);
+  border-radius: var(--ctl-r-sm);
+}
+
+.btn.icon.xs {
+  width: var(--h-xs);
+  height: var(--h-xs);
+  --r: var(--ctl-r-xs);
+  border-radius: var(--ctl-r-xs);
 }
 
 .btn[aria-busy="true"] {
@@ -1436,10 +1475,10 @@ kbd {
 
 /* TextField and the list SearchField: the 44 px pill. */
 .field.list {
-  --r: 22px;
-  height: 44px;
-  padding: 0 18px;
-  border-radius: 22px;
+  --r: var(--ctl-r-md);
+  height: var(--h-md);
+  padding: 0 var(--ctl-px-md);
+  border-radius: var(--ctl-r-md);
   gap: 10px;
 }
 
@@ -1911,4 +1950,249 @@ kbd {
 .swatch:disabled {
   cursor: default;
   opacity: 0.5;
+}
+
+/* ─── (0.3.1) BareField: one control that stands alone ──────────────────────────────────────
+   The frame rule .bare is above .ib. Each control draws the markup of its row; these rules give it
+   the stand-alone look, and no .fr rule changes, so the row look stays. Tokens only, no new color.
+   A chooser (select, date, check, swatches) has the Button surface; a text control (text input,
+   text area) has the SearchField surface (var(--raise)). */
+.bare.sm {
+  --r: var(--ctl-r-sm);
+  height: var(--h-sm);
+  padding: 0 var(--ctl-px-sm);
+  border-radius: var(--ctl-r-sm);
+  font-size: var(--ctl-t-sm);
+}
+
+.bare.xs {
+  --r: var(--ctl-r-xs);
+  height: var(--h-xs);
+  padding: 0 var(--ctl-px-xs);
+  border-radius: var(--ctl-r-xs);
+  font-size: var(--ctl-t-xs);
+  gap: 6px;
+}
+
+/* The Button surface of a chooser: var(--raise) on hover. */
+.bare:hover {
+  background: var(--raise);
+}
+
+/* The SearchField surface of a text control. It fills the width of its container. */
+.bare:has(> .ti),
+.bare:has(> .tarea) {
+  display: flex;
+  background: var(--raise);
+}
+
+.bare.bad {
+  border-color: var(--bad);
+}
+
+.bare.off {
+  opacity: 0.4;
+}
+
+.bare.off:hover {
+  background: transparent;
+}
+
+/* Ghost: the surface of Button ghost. The error border still shows. */
+.bare.ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+
+.bare.ghost:hover,
+.bare.ghost:focus-within {
+  background: var(--raise);
+  color: var(--ink);
+}
+
+.bare.ghost.bad {
+  border-color: var(--bad);
+}
+
+/* The error circle at the start of the frame, above the control so a click opens its words. */
+.bare .ftip {
+  --r: 11px;
+  position: relative;
+  z-index: 1;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 11px;
+  background: none;
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: var(--bad);
+  cursor: pointer;
+}
+
+/* SelectInput: the select covers the frame, so a click anywhere opens it (as .chip select). Left:
+   the side padding; right: the gap 8, the chevron 18 and the side padding. */
+.bare > select {
+  appearance: none;
+  -webkit-appearance: none;
+  align-self: stretch;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  outline: none;
+  margin: 0 calc(-26px - var(--ctl-px-md)) 0 calc(-1 * var(--ctl-px-md));
+  padding: 0 calc(26px + var(--ctl-px-md)) 0 var(--ctl-px-md);
+}
+
+.bare.sm > select {
+  margin: 0 calc(-24px - var(--ctl-px-sm)) 0 calc(-1 * var(--ctl-px-sm));
+  padding: 0 calc(24px + var(--ctl-px-sm)) 0 var(--ctl-px-sm);
+}
+
+.bare.xs > select {
+  margin: 0 calc(-22px - var(--ctl-px-xs)) 0 calc(-1 * var(--ctl-px-xs));
+  padding: 0 calc(22px + var(--ctl-px-xs)) 0 var(--ctl-px-xs);
+}
+
+.bare > select option {
+  background: var(--pop);
+}
+
+.bare > select ~ svg {
+  pointer-events: none;
+  color: var(--faint);
+  flex: none;
+}
+
+.bare.sm > select ~ svg {
+  width: 16px;
+  height: 16px;
+}
+
+.bare.xs > select ~ svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* TextInput: the text fills the frame. */
+.bare > .ti {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  outline: none;
+  padding: 0;
+}
+
+/* TextAreaInput: it grows from the height of its size. */
+.bare:has(> .tarea) {
+  flex-direction: column;
+  align-items: stretch;
+  height: auto;
+  min-height: var(--h-md);
+  border-radius: var(--ctl-r-md);
+  padding: 12px var(--ctl-px-md);
+}
+
+.bare.sm:has(> .tarea) {
+  min-height: var(--h-sm);
+}
+
+.bare.xs:has(> .tarea) {
+  min-height: var(--h-xs);
+}
+
+.bare > .count {
+  align-self: flex-end;
+  font-size: 12px;
+  color: var(--faint);
+}
+
+/* DateInput: the value button as the text of a Button. */
+.bare .dval {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.bare .dval.faint {
+  color: var(--faint);
+}
+
+.bare .dval > svg,
+.bare .dcal {
+  color: var(--faint);
+}
+
+.bare .dval-in {
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  outline: none;
+  padding: 0;
+}
+
+.bare .dcal {
+  --r: 11px;
+  position: relative;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 11px;
+  background: none;
+  display: grid;
+  place-items: center;
+  flex: none;
+  cursor: pointer;
+}
+
+/* CheckInput: the checkbox covers the frame and the circle lets the click through. */
+.bare > input[type="checkbox"].sr {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  clip: auto;
+  cursor: pointer;
+}
+
+.bare .tk {
+  pointer-events: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: transparent;
+  flex: none;
+}
+
+.bare > input:checked ~ .tk {
+  background: var(--p);
+  border-color: var(--p);
+  color: var(--onp);
+}
+
+/* Swatches: the discs sit in the frame, not at the value side of a row. */
+.bare > .swatches {
+  margin-left: 0;
 }
