@@ -38,9 +38,10 @@ const RULES: Record<string, string> = {
   ".btn": "var(--h-md)",
   ".btn.sm": "var(--h-sm)",
   ".btn.xs": "var(--h-xs)",
-  ".bare": "var(--h-md)",
-  ".bare.sm": "var(--h-sm)",
-  ".bare.xs": "var(--h-xs)",
+  // (Revision 5, BUG-01) Every BareField rule selects div.bare.
+  "div.bare": "var(--h-md)",
+  "div.bare.sm": "var(--h-sm)",
+  "div.bare.xs": "var(--h-xs)",
   ".field.list": "var(--h-md)",
   ".ib": "var(--h-md)",
   ".ib.sm": "var(--h-xs)",
@@ -64,4 +65,118 @@ describe("The control size scale (stage-ui 0.3.1)", () => {
     expect(heights).toEqual(RULES);
     expect(literal).toEqual([]);
   });
+
+  it("STAGE-SIZE-04: a one-row bare text area has the height of its size", () => {
+    const tokens = Object.fromEntries(Object.keys(SCALE).map((name) => [name, lastOf(":root", name)]));
+    const frames = ["div.bare", "div.bare.sm", "div.bare.xs"];
+    const rows = frames.map((frame, index) => {
+      // The rules of this size, after the md rules (a sm or xs frame matches the md rules too).
+      const chain = index === 0 ? [frame] : [frames[0], frame];
+      const padding = lastIn(chain.map((one) => `${one}:has(> .tarea)`), "padding");
+      const font = textAreaFont(chain);
+      const frameFont = pxOf(lastIn(chain, "font-size") ?? fontSizeOf(lastIn(chain, "font")), tokens);
+      const size = font.size === "inherit" ? frameFont : pxOf(font.size, tokens);
+
+      return {
+        // The line height of the text area rule, else the one that the frame gives it.
+        height:
+          2 * pxOf(firstPart(padding), tokens) +
+          pxOf(
+            font.lineHeight ?? lastIn(chain.map((one) => `${one}:has(> .tarea)`), "line-height"),
+            tokens
+          ) +
+          2,
+        fontSize: size,
+      };
+    });
+
+    expect(rows).toEqual([
+      { height: 44, fontSize: 15 },
+      { height: 36, fontSize: 14 },
+      { height: 32, fontSize: 13 },
+    ]);
+  });
+
+  it("STAGE-SIZE-05: the xs select margin uses the xs gap", () => {
+    const margin = partsOf(lastOf("div.bare.xs > select", "margin") ?? "");
+    const padding = partsOf(lastOf("div.bare.xs > select", "padding") ?? "");
+
+    expect(margin[1]).toBe("calc(-20px - var(--ctl-px-xs))");
+    expect(padding[1]).toBe("calc(20px + var(--ctl-px-xs))");
+  });
 });
+
+// The last value of a declaration in the rules of these selectors, in order (a later selector of the
+// list wins over an earlier one).
+function lastIn(selectors: readonly string[], name: string): string | null {
+  let found: string | null = null;
+
+  for (const selector of selectors) found = lastOf(normal(selector), name) ?? found;
+
+  return found;
+}
+
+// The selector with one space around each ">".
+function normal(selector: string): string {
+  return selector.replace(/\s*>\s*/g, " > ").replace(/\s+/g, " ").trim();
+}
+
+// The parts of a shorthand value, split on the spaces outside parentheses.
+function partsOf(value: string): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let part = "";
+
+  for (const c of value.trim()) {
+    if (c === "(") depth += 1;
+    if (c === ")") depth -= 1;
+    if (c === " " && depth === 0) {
+      if (part !== "") parts.push(part);
+      part = "";
+    } else part += c;
+  }
+  if (part !== "") parts.push(part);
+
+  return parts;
+}
+
+const firstPart = (value: string | null): string => partsOf(value ?? "")[0] ?? "";
+
+// A px value, a token var(--x) of the scale, or NaN.
+function pxOf(value: string | null, tokens: Record<string, string | null>): number {
+  const text = (value ?? "").trim();
+  const token = /^var\((--[\w-]+)\)$/.exec(text);
+  const resolved = token == null ? text : (tokens[token[1] ?? ""] ?? "");
+  const px = /^(\d+(?:\.\d+)?)px$/.exec(resolved);
+
+  return px == null ? Number.NaN : Number(px[1]);
+}
+
+// The font size of a font shorthand ("15px / 22px var(--sans)" gives 15px), or null.
+function fontSizeOf(font: string | null): string | null {
+  return font == null ? null : (partsOf(font.replace("/", " / "))[0] ?? null);
+}
+
+// The font size and line height of the text area in a frame of this chain: the rules
+// "<frame> > .tarea" or "<frame> .tarea", the font shorthand or the longhands.
+function textAreaFont(chain: readonly string[]): { size: string | null; lineHeight: string | null } {
+  let size: string | null = null;
+  let lineHeight: string | null = null;
+
+  for (const frame of chain) {
+    for (const selector of [`${frame} > .tarea`, `${frame} .tarea`]) {
+      const font = lastOf(normal(selector), "font");
+
+      if (font != null) {
+        const parts = partsOf(font.replace("/", " / "));
+        const slash = parts.indexOf("/");
+
+        size = parts[0] ?? size;
+        if (slash >= 0) lineHeight = parts[slash + 1] ?? lineHeight;
+      }
+      size = lastOf(normal(selector), "font-size") ?? size;
+      lineHeight = lastOf(normal(selector), "line-height") ?? lineHeight;
+    }
+  }
+  return { size, lineHeight };
+}
