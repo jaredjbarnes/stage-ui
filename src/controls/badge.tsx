@@ -1,0 +1,18 @@
+// (0.4.0, S9, Jared: "Agreed") A quiet count on a row or a tile: unread messages, open items.
+//   <span class="badge[ attn]" aria-label={`${count} ${label}`}>{shown}</span>
+// shown: the count; "99+" above 99. count 0 or less: nothing is drawn (null).
+// tone "attention": the --ai fill (a count that asks for the person); "default": var(--raise2)
+// with var(--ink) text. Height 20 px, radius 10, padding 0 7px, 12 px tabular figures.
+// `label` says what is counted ("unread"), so a screen reader says "3 unread", not "3".
+export type BadgeTone = "default" | "attention";
+
+export interface BadgeProps {
+  count: number;
+  label: string;
+  tone?: BadgeTone;
+}
+
+export function Badge(props: BadgeProps): JSX.Element | null {
+  void props;
+  throw new Error("not implemented");
+}

@@ -56,6 +56,16 @@ export interface ButtonProps {
   onClick?: () => void;
   // Extra content after the label (a count). Not for layout.
   trailing?: ReactNode;
+  // (0.4.0, S9 Tooltip) A short tip on hover and on keyboard focus: what the button does, or its
+  // shortcut ("Search (/)"). The button draws <span class="tip" role="tooltip" id={`${id}-tip`}>
+  // {tooltip}</span> inside it and gets aria-describedby={`${id}-tip`} and the class `has-tip`.
+  // CSS: the tip is below the button, centered, var(--pop) fill, 12 px text, no pointer events;
+  // opacity 0 at rest; opacity 1 on :hover and :focus-visible, with transition-delay 0.4s on show
+  // and 0s on hide; prefers-reduced-motion: no transition (it still waits 0.4s on hover only by the
+  // delay, which is not motion). Escape (WCAG 1.4.13): keydown Escape sets data-tip-hidden on the
+  // button until pointerleave or blur, and the tip is hidden while it is set. An icon-only Button
+  // keeps its title only when it has no tooltip (two tips would show). Not on a disabled button.
+  tooltip?: string;
 }
 
 export function Button({

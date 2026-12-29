@@ -48,6 +48,10 @@ export { DisclosureRow, type DisclosureRowProps } from "./controls/disclosure_ro
 export { DisclosureSection, type DisclosureSectionProps } from "./controls/disclosure_section";
 export type { DisclosureSource, OneOpenSlot } from "./controls/disclosure_source";
 export { OneOpenPresenter } from "./controls/one_open_presenter";
+// (0.4.0, S9) Badge and EmptyState. (Tooltip is Button `tooltip`.)
+export { Badge, type BadgeProps, type BadgeTone } from "./controls/badge";
+export { BADGE_MAX, badgeTextOf } from "./controls/badge_text";
+export { EmptyState, type EmptyStateAction, type EmptyStateProps } from "./controls/empty_state";
 export { ValueRow } from "./controls/value_row";
 export { DisclosurePresenter } from "./controls/disclosure_presenter";
 export { Icon, type IconName } from "./controls/icon";
