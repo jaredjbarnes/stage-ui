@@ -55,6 +55,8 @@ export interface TextInputProps {
   // input does NOT compare values (the app knows the saved value and skips a commit with no
   // change). Enter calls onCommit first, then onEnter (if given), with one preventDefault.
   // NOT called while the row saves (row.busy, D25), while disabled, or when `readOnly` is true.
+  // (C-UI041-01, Jared: "yes, skip onEnter while saving too") onEnter has the same gate: NOT called
+  // while the row saves, while disabled, or when `readOnly` is true. Enter then does nothing.
   // An unmount gives no blur: an app that closes a panel commits from its own model (SaveGroup R2).
   onCommit?: () => void;
   // (0.4.1, COMMIT, TO BUILD) Escape: the app puts the saved value back. It answers true when it
