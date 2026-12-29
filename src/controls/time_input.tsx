@@ -1,5 +1,12 @@
+import { useSignalValue } from "@j13b/react-state";
+import { type KeyboardEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { formatTime } from "../clock/format_time";
 import type { HourCycle, IsoTime } from "../clock/iso_time";
-import type { TimeTextOutcome } from "../clock/time_text";
+import { DEFAULT_TIME_STEP, type TimeKey, TimePickerPresenter } from "../clock/time_picker_presenter";
+import { TIME_PLACEHOLDER_12, TIME_PLACEHOLDER_24, type TimeTextOutcome } from "../clock/time_text";
+import { Popover } from "../overlay/popover";
+import { useFieldState } from "./field_context";
+import { Icon } from "./icon";
 
 // (0.4.0, TIME, Jared 2026-12-29: "We need to make a time input too, the built is is just ugly")
 // A time of day, in a FieldRow or a BareField: the sibling of the TYPED DateInput, with the same
@@ -43,7 +50,187 @@ export interface TimeInputProps {
   onTyped?: (outcome: TimeTextOutcome) => void;
 }
 
-export function TimeInput(props: TimeInputProps): JSX.Element {
-  void props;
-  throw new Error("not implemented");
+export function TimeInput({
+  id,
+  describedBy,
+  value,
+  placeholder,
+  step = DEFAULT_TIME_STEP,
+  min,
+  max,
+  clearable = false,
+  hourCycle = 12,
+  onChange,
+  onTyped,
+}: TimeInputProps): JSX.Element {
+  const row = useFieldState();
+  const input = useRef<HTMLInputElement>(null);
+  const anchor = useRef<HTMLButtonElement>(null);
+  const list = useRef<HTMLUListElement | null>(null);
+  // The Portal mounts its children one pass after the Popover opens, so the listbox takes the
+  // focus when it is attached (a stable callback ref), not in an effect of this component.
+  const attachList = useCallback((element: HTMLUListElement | null) => {
+    list.current = element;
+    element?.focus();
+  }, []);
+  // Set by a pick or an Escape: the focus goes back to the text box when the list closes.
+  const returnFocus = useRef(false);
+  const picker = useMemo(
+    () => new TimePickerPresenter({ step, min, max, cycle: hourCycle }),
+    [step, min, max, hourCycle]
+  );
+  const open = useSignalValue(picker.open);
+  const text = useSignalValue(picker.text);
+  const focused = useSignalValue(picker.focused);
+  const listId = `${id}-times`;
+  const optionId = (time: IsoTime) => `${listId}-${time.replace(":", "")}`;
+
+  useEffect(() => () => picker.dispose(), [picker]);
+  // The text follows the value prop, and drops a text that was not committed.
+  useLayoutEffect(() => {
+    picker.handleValue(value);
+  }, [picker, value]);
+  // When the list closes by a pick or an Escape, the focus goes back to the text box. (This runs
+  // after the Popover gave it to its anchor.)
+  useLayoutEffect(() => {
+    if (open) return;
+    if (returnFocus.current) {
+      returnFocus.current = false;
+      input.current?.focus();
+    }
+  }, [open]);
+  // The focused option scrolls into view.
+  useLayoutEffect(() => {
+    if (!open || focused == null) return;
+    list.current?.querySelector(`#${CSS.escape(optionId(focused))}`)?.scrollIntoView?.({ block: "nearest" });
+  });
+
+  const commit = () => {
+    const outcome = picker.handleCommit(value, clearable);
+
+    // No edit since the last commit, pick or value: no callback.
+    if (outcome.kind === "untouched") return;
+    onTyped?.(outcome);
+    if (outcome.kind === "time") onChange(outcome.time);
+    else if (outcome.kind === "cleared") onChange(null);
+  };
+  const pick = (time: IsoTime) => {
+    const outcome = picker.handlePick(time);
+
+    if (outcome.kind !== "picked") return;
+    returnFocus.current = true;
+    onTyped?.({ kind: "time", time });
+    onChange(time);
+  };
+  const onListKey = (event: KeyboardEvent<HTMLUListElement>) => {
+    if (isTimeKey(event.key)) {
+      event.preventDefault();
+      const outcome = picker.handleKey(event.key);
+
+      if (outcome.kind === "picked") pick(outcome.time);
+
+      return;
+    }
+    // A printable key is type-ahead; any other key (Tab, Shift) only resets its buffer.
+    if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      event.preventDefault();
+    }
+    picker.handleTypeAhead(event.key);
+  };
+
+  return (
+    <>
+      <input
+        ref={input}
+        id={id}
+        className="dval-in"
+        type="text"
+        inputMode="text"
+        value={text}
+        placeholder={placeholder ?? (hourCycle === 12 ? TIME_PLACEHOLDER_12 : TIME_PLACEHOLDER_24)}
+        autoComplete="off"
+        spellCheck={false}
+        aria-describedby={describedBy}
+        aria-invalid={row.invalid ? true : undefined}
+        disabled={row.disabled}
+        onChange={(event) => picker.handleType(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            commit();
+          } else if (event.key === "ArrowDown") {
+            event.preventDefault();
+            picker.handleOpen(value);
+          }
+        }}
+        onBlur={commit}
+      />
+      <button
+        ref={anchor}
+        type="button"
+        className="dcal ring-in"
+        aria-label="Choose a time"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={listId}
+        disabled={row.disabled}
+        onClick={() => (open ? picker.handleClose() : picker.handleOpen(value))}
+      >
+        <Icon name="clock" size={18} />
+      </button>
+      <Popover
+        anchor={anchor}
+        open={open}
+        onClose={(reason) => {
+          if (reason === "escape") returnFocus.current = true;
+          picker.handleClose();
+        }}
+        role="dialog"
+        label="Choose a time"
+        placement={TIME_LIST_PLACEMENT}
+        focus="none"
+        className="tlist"
+      >
+        <ul
+          ref={attachList}
+          role="listbox"
+          id={listId}
+          aria-label="Times"
+          aria-activedescendant={focused == null ? undefined : optionId(focused)}
+          tabIndex={0}
+          onKeyDown={onListKey}
+        >
+          {picker.choices.map((time) => (
+            <li
+              key={time}
+              role="option"
+              id={optionId(time)}
+              aria-selected={time === value}
+              className={time === focused ? "focused" : undefined}
+              onClick={() => pick(time)}
+            >
+              {formatTime(time, hourCycle)}
+            </li>
+          ))}
+        </ul>
+      </Popover>
+    </>
+  );
+}
+
+const TIME_LIST_PLACEMENT = { side: "bottom", align: "end" } as const;
+
+const TIME_KEYS: ReadonlySet<string> = new Set<TimeKey>([
+  "ArrowUp",
+  "ArrowDown",
+  "PageUp",
+  "PageDown",
+  "Home",
+  "End",
+  "Enter",
+  " ",
+]);
+
+function isTimeKey(key: string): key is TimeKey {
+  return TIME_KEYS.has(key);
 }

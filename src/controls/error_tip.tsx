@@ -17,6 +17,8 @@ export interface ErrorTipProps {
   action?: TipAction;
 }
 
-export function ErrorTip({ rowId, label, text }: ErrorTipProps): JSX.Element {
-  return <TipButton id={`${rowId}-err`} icon="alert" label={`Error: ${label}`} text={text} tone="bad" />;
+export function ErrorTip({ rowId, label, text, action }: ErrorTipProps): JSX.Element {
+  return (
+    <TipButton id={`${rowId}-err`} icon="alert" label={`Error: ${label}`} text={text} tone="bad" action={action} />
+  );
 }

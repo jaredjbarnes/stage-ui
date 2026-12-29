@@ -1,3 +1,4 @@
+import { UnsavedMark } from "./unsaved_mark";
 import { useId } from "react";
 import { CheckInput } from "./check_input";
 import { FieldContext } from "./field_context";
@@ -16,6 +17,7 @@ export function Tick({
   checked,
   disabled,
   onToggle,
+  unsaved = false,
 }: {
   label: string;
   detail?: string;
@@ -39,6 +41,7 @@ export function Tick({
       <FieldContext.Provider value={{ invalid: false, disabled: disabled === true }}>
         <CheckInput id={id} checked={checked} onToggle={onToggle} />
       </FieldContext.Provider>
+      {unsaved ? <UnsavedMark /> : null}
     </label>
   );
 }

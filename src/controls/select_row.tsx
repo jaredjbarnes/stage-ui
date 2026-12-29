@@ -1,3 +1,4 @@
+import { UnsavedMark } from "./unsaved_mark";
 import { useId } from "react";
 import { FieldLabel } from "./field_label";
 import { describedByOf } from "./field_note";
@@ -49,6 +50,7 @@ export function SelectRow<K extends string>({
   error,
   disabled,
   onChange,
+  unsaved = false,
 }: SelectRowProps<K>): JSX.Element {
   const id = useId();
   const invalid = error != null && error !== "";
@@ -65,6 +67,7 @@ export function SelectRow<K extends string>({
           onChange={onChange}
         />
       </FieldContext.Provider>
+      {unsaved ? <UnsavedMark /> : null}
     </div>
   );
 }

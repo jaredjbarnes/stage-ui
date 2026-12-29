@@ -31,6 +31,9 @@ import { TextField } from "../controls/text_field";
 import { TextInput } from "../controls/text_input";
 import { ExternalLink, TextLink } from "../controls/text_link";
 import { Tick } from "../controls/tick";
+import { TimeInput } from "../controls/time_input";
+import type { IsoTime } from "../clock/iso_time";
+import { TIME_TEXT_WORDS } from "../clock/time_text";
 import { ToggleButton } from "../controls/toggle_button";
 import { ToggleGroup } from "../controls/toggle_group";
 import { ValueRow } from "../controls/value_row";
@@ -454,6 +457,38 @@ function SaveGroupSample({ state }: { state: GalleryState }) {
   );
 }
 
+// (0.4.0, S12) The sample keeps its own value and shows a refused text as the row error.
+function TimeSample({ state }: { state: GalleryState }) {
+  const [time, setTime] = useState<IsoTime | null>("09:30");
+  const [error, setError] = useState<string | null>(
+    state === "error" ? TIME_TEXT_WORDS.not_a_time : null
+  );
+
+  return (
+    <FormGroup>
+      <FieldRow label="Start" error={error} disabled={state === "disabled"}>
+        {(id, describedBy) => (
+          <TimeInput
+            id={id}
+            describedBy={describedBy}
+            value={time}
+            clearable
+            onChange={setTime}
+            onTyped={(outcome) =>
+              setError(outcome.kind === "refused" ? TIME_TEXT_WORDS[outcome.reason] : null)
+            }
+          />
+        )}
+      </FieldRow>
+      <FieldRow label="End (24 h)">
+        {(id, describedBy) => (
+          <TimeInput id={id} describedBy={describedBy} value="17:00" hourCycle={24} step={30} onChange={none} />
+        )}
+      </FieldRow>
+    </FormGroup>
+  );
+}
+
 function HostRows() {
   const [host, setHost] = useState("localhost");
 
@@ -734,6 +769,14 @@ export const GALLERY_SAMPLES: Readonly<Record<string, GallerySample>> = {
       <EmptyState text="No conversation matches this search." />
     ),
   SaveGroup: (state) => <SaveGroupSample state={state} />,
+  TimeInput: (state) => (
+    <>
+      <TimeSample state={state} />
+      {state === "open" ? (
+        <OpenNote>Press ArrowDown in the field, or click the clock: the list opens at the value.</OpenNote>
+      ) : null}
+    </>
+  ),
   Switch: (state) => <SwitchSample state={state} />,
   SwitchInput: (state) => <SwitchInputSample state={state} />,
   ToggleButton: (state) => <ToggleButtonSample state={state} />,

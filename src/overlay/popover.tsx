@@ -1,4 +1,5 @@
-import { type ReactNode, type RefObject, useLayoutEffect, useRef, useState } from "react";
+import { type ReactNode, type RefObject, useContext, useLayoutEffect, useRef, useState } from "react";
+import { SaveGroupContext } from "../controls/save_group_context";
 import { useOverlayStack } from "./overlay_context";
 import { DEFAULT_PLACEMENT, type Placement } from "./placement";
 import { PopoverBox } from "./popover_box";
@@ -54,6 +55,7 @@ export interface PopoverProps {
 
 export function Popover(props: PopoverProps): JSX.Element | null {
   const stack = useOverlayStack();
+  const group = useContext(SaveGroupContext);
   const latest = useRef({ props, stack });
 
   latest.current = { props, stack };
@@ -81,6 +83,7 @@ export function Popover(props: PopoverProps): JSX.Element | null {
         tabIndex={props.focus === "box" ? -1 : undefined}
         data-side={side}
         data-align={align}
+        data-sgroup={group?.groupId}
       >
         {props.children}
       </div>

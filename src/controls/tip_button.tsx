@@ -1,6 +1,7 @@
 import { useSignalValue } from "@j13b/react-state";
 import { useEffect, useRef, useState } from "react";
 import { Popover } from "../overlay/popover";
+import { Button } from "./button";
 import { DisclosurePresenter } from "./disclosure_presenter";
 import { Icon, type IconName } from "./icon";
 
@@ -62,7 +63,7 @@ const TONE_ICON_SIZE: Readonly<Record<TipTone, number>> = { info: 14, bad: 16 };
 
 const TIP_PLACEMENT = { side: "bottom", align: "start" } as const;
 
-export function TipButton({ id, icon, label, text, tone }: TipButtonProps): JSX.Element {
+export function TipButton({ id, icon, label, text, tone, action }: TipButtonProps): JSX.Element {
   const [tip] = useState(() => new DisclosurePresenter());
   const open = useSignalValue(tip.open);
   const anchor = useRef<HTMLButtonElement>(null);
@@ -96,6 +97,17 @@ export function TipButton({ id, icon, label, text, tone }: TipButtonProps): JSX.
         className={`tip ${tone}`}
       >
         {text}
+        {action != null ? (
+          <Button
+            label={action.label}
+            kind="secondary"
+            size="sm"
+            onClick={() => {
+              action.onClick();
+              tip.handleClose();
+            }}
+          />
+        ) : null}
       </Popover>
     </>
   );

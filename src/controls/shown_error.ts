@@ -13,7 +13,8 @@ export interface ShownError {
 }
 
 export function shownErrorOf(error: string | null | undefined, save: SaveState | undefined): ShownError | null {
-  void error;
-  void save;
-  throw new Error("not implemented");
+  if (error != null && error !== "") return { text: error };
+  if (save?.kind === "failed") return { text: `Not saved: ${save.reason}`, retry: save.onRetry };
+
+  return null;
 }

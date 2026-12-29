@@ -19,8 +19,15 @@ export interface FocusTarget {
 }
 
 export function focusLeftGroup(group: ContainsNode, next: FocusTarget | null, groupId?: string): boolean {
-  void group;
-  void next;
-  void groupId;
-  throw new Error("not implemented");
+  if (next == null) return true;
+  if (group.contains(next)) return false;
+  if (groupId == null) return true;
+
+  return next.closest(`[data-sgroup="${cssString(groupId)}"]`) == null;
+}
+
+// The id inside a quoted attribute selector. A React useId (":r1:") has colons, which are safe in
+// quotes; a quote or a backslash is escaped.
+function cssString(value: string): string {
+  return value.replace(/["\\]/g, "\\$&");
 }

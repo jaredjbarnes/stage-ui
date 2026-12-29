@@ -1,6 +1,7 @@
-import { type FocusEvent, type KeyboardEvent, type ReactNode, useId } from "react";
+import { type FocusEvent, type KeyboardEvent, type ReactNode, useId, useMemo } from "react";
 import { focusLeftGroup } from "./focus_left_group";
 import { Icon } from "./icon";
+import { SaveGroupContext } from "./save_group_context";
 import { saveGroupStateOf, type SaveGroupState } from "./save_group_state";
 import type { SaveState } from "./save_state";
 
@@ -77,43 +78,51 @@ export function SaveGroup({
   const id = useId();
   const state = saveGroupStateOf(dirty, invalidCount, save);
   const look = LOOK_OF[state.kind];
+  // (rev 8, D13) The members' popovers carry this id (data-sgroup), so they are part of the group.
+  const scope = useMemo(() => ({ groupId: id }), [id]);
 
-  // A leave commits only a valid change. A move between members is not a leave.
+  // A leave commits only a valid change. A move between members, or into a member's popover, is
+  // not a leave.
   const onBlur = (event: FocusEvent<HTMLDivElement>) => {
     if (!dirty || invalidCount > 0) return;
-    if (focusLeftGroup(event.currentTarget, event.relatedTarget)) onCommit();
+    const next = event.relatedTarget instanceof Element ? event.relatedTarget : null;
+
+    if (focusLeftGroup(event.currentTarget, next, id)) onCommit();
   };
-  // Escape reverts the group and stops there, so a panel around it does not also close.
+  // Escape reverts the group and stops there, so a panel around it does not also close. An Escape
+  // that a member already used (a popover closed: defaultPrevented) only did that.
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== "Escape") return;
+    if (event.key !== "Escape" || event.defaultPrevented) return;
     event.stopPropagation();
     onRevert();
   };
 
   return (
-    <div
-      className={`sgroup${look.group}`}
-      role="group"
-      aria-labelledby={`${id}-title`}
-      onBlur={onBlur}
-      onKeyDown={onKeyDown}
-    >
-      <div className="scard">
-        <div className="shead">
-          <Icon name="link" size={15} />
-          <span className="t" id={`${id}-title`}>
-            {title}
-          </span>
-          <span className="hint">Saves together</span>
-          <HeadState state={state} />
-          <span className="sr" aria-live="polite">
-            {wordsOf(state)}
-          </span>
+    <SaveGroupContext.Provider value={scope}>
+      <div
+        className={`sgroup${look.group}`}
+        role="group"
+        aria-labelledby={`${id}-title`}
+        onBlur={onBlur}
+        onKeyDown={onKeyDown}
+      >
+        <div className="scard">
+          <div className="shead">
+            <Icon name="link" size={15} />
+            <span className="t" id={`${id}-title`}>
+              {title}
+            </span>
+            <span className="hint">Saves together</span>
+            <HeadState state={state} />
+            <span className="sr" aria-live="polite">
+              {wordsOf(state)}
+            </span>
+          </div>
+          {children}
         </div>
-        {children}
+        <div className="smsg">{look.message}</div>
       </div>
-      <div className="smsg">{look.message}</div>
-    </div>
+    </SaveGroupContext.Provider>
   );
 }
 

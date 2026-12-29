@@ -1,3 +1,4 @@
+import { UnsavedMark } from "./unsaved_mark";
 import { useId } from "react";
 import { FieldContext } from "./field_context";
 import type { SaveState } from "./save_state";
@@ -26,7 +27,7 @@ export interface SwitchProps {
   onToggle: () => void;
 }
 
-export function Switch({ label, detail, on, disabled, onToggle }: SwitchProps): JSX.Element {
+export function Switch({ label, detail, on, disabled, onToggle, unsaved = false }: SwitchProps): JSX.Element {
   const id = useId();
 
   return (
@@ -38,6 +39,7 @@ export function Switch({ label, detail, on, disabled, onToggle }: SwitchProps): 
       <FieldContext.Provider value={{ invalid: false, disabled: disabled === true }}>
         <SwitchInput id={id} on={on} onToggle={onToggle} />
       </FieldContext.Provider>
+      {unsaved ? <UnsavedMark /> : null}
     </label>
   );
 }

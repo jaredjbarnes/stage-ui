@@ -3,6 +3,7 @@ import { FieldContext } from "./field_context";
 import { FieldLabel } from "./field_label";
 import { describedByOf } from "./field_note";
 import type { SaveState } from "./save_state";
+import { UnsavedMark } from "./unsaved_mark";
 import { useFrameClick } from "./use_frame_click";
 
 // (design system 0.2.0) One field of a form: the label on the LEFT, the control on the RIGHT, in a
@@ -41,6 +42,7 @@ export function FieldRow({
   description,
   error,
   disabled = false,
+  unsaved = false,
   children,
 }: FieldRowProps): JSX.Element {
   const id = useId();
@@ -56,6 +58,7 @@ export function FieldRow({
       <FieldContext.Provider value={{ invalid, disabled }}>
         {children(id, describedByOf(id, description, error))}
       </FieldContext.Provider>
+      {unsaved ? <UnsavedMark /> : null}
     </div>
   );
 }

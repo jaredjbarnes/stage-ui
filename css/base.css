@@ -2684,3 +2684,49 @@ button.fr.nav:disabled {
     animation: none;
   }
 }
+
+/* ─── (0.4.0, SAVEGROUP) The unsaved mark of a member row: STRUCTURE ONLY ─────────────────────
+   An overlay: no layout space and no pointer events. Its look is on hold (save_mark.tsx). */
+.smark.unsaved {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* ─── (0.4.0, S12) TimeInput: the list of times ──────────────────────────────────────────────
+   At most 6 options show (216 px); the list scrolls. The value has the --p fill; the focused
+   option (aria-activedescendant) has --raise2. */
+.pop.tlist {
+  padding: 6px;
+}
+
+.tlist [role="listbox"] {
+  max-height: 216px;
+  min-width: 128px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  outline: none;
+}
+
+.tlist [role="option"] {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--r-sm);
+  font: 14px var(--mono);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.tlist [role="option"]:hover,
+.tlist [role="option"].focused {
+  background: var(--raise2);
+}
+
+.tlist [role="option"][aria-selected="true"] {
+  background: var(--p);
+  color: var(--onp);
+}
