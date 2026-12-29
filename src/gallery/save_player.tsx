@@ -6,6 +6,7 @@ import { FormGroup } from "../controls/form_group";
 import { SaveGroup } from "../controls/save_group";
 import { TextInput } from "../controls/text_input";
 import { Tick } from "../controls/tick";
+import { BareTogglesOnSave } from "./bare_toggles_on_save";
 import { SavePlayerControls } from "./save_player_controls";
 import { SavePlayerPresenter } from "./save_player_presenter";
 
@@ -35,6 +36,7 @@ export function SavePlayer() {
       <BareField label="Title" size="sm" save={save}>
         {(id, describedBy) => <TextInput id={id} describedBy={describedBy} value={title} onChange={setTitle} />}
       </BareField>
+      <BareTogglesOnSave save={save} />
       <SaveGroup
         title="Server"
         changedCount={0}
