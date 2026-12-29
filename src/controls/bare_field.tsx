@@ -67,6 +67,11 @@ import { useFrameClick } from "./use_frame_click";
 // (0.3.1, SIZE) The sizes are the ONE control scale, the same as Button: md 44 px, sm 36 px, xs
 // 32 px (css/tokens.css --h-*, --ctl-r-*, --ctl-px-*, --ctl-t-*). So a bare control and a Button
 // of one size always line up. This replaces the "Button md 48 / sm 40" values above.
+// (HALO, CHANGE) A bare toggle gets room inside its ring: div.bare:has(> .tk) and
+// div.bare:has(> .sw) take padding 7px (height auto, no border, no fill), and the ring sits at
+// inset 0 as a pill: border-radius 18px for the tick (a 36 px box) and 19px for the switch (a 54 x
+// 38 px box). So the control has 4 px of clear space inside the 3 px ring. REMOVE the ::after
+// inset -4px rules.
 // (review part c, BUG-C04, CHANGE) The ghost rules must not reach a bare toggle: add
 // :not(:has(> .tk)):not(:has(> .sw)) to div.bare.ghost.bad and to
 // div.bare.ghost:not(.off):focus-within, as the ghost hover rule already has.

@@ -1,3 +1,8 @@
+// (TO BUILD, Jared: "make an example of the saving cycle so I can see it on that page") The
+// RangeInput sample also shows the save cycle: a FieldRow "Volume" and a BareField sm range that
+// take `save` from one SavePlayerPresenter, and the player controls (Play, Succeeds / Fails, Save
+// time). Letting go of either slider (onCommit) calls handlePlay, so a drag makes one save. It shows
+// the overlay, the lock while saving, and the failed disc with Retry on a range.
 import { useState } from "react";
 import { BareField, type BareFieldSize } from "../controls/bare_field";
 import { FieldRow } from "../controls/field_row";

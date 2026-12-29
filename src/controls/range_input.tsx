@@ -36,6 +36,13 @@ import { defaultRangeFormat, type RangeSpec, rangeKeyValue, rangePercentOf, snap
 //   (rev 10 check) A bare range is in the ghost exclusions too: div.bare.ghost.bad,
 //     div.bare.ghost hover and focus-within, and the bare hover all add :not(:has(> .rng)), as for
 //     the bare toggles. A bare range with an error shows the disc and no red border.
+//   (HALO, Jared: "give the range a little more room to breath with the halo") A bare range keeps
+//     the GEOMETRY of a bare frame of its size: height var(--h-md|sm|xs) and padding 0
+//     var(--ctl-px-md|sm|xs); only the border and the fill are transparent. The ring is the normal
+//     bare ring (inset 3px, radius calc(var(--ctl-r-*) - 3px)); REMOVE the ::after inset -4px rule.
+//     So the thumb has 7, 4 and 4 px above and below it inside the ring, the track ends 12, 8 and
+//     6 px from it, and a bare range is as tall as the other bare controls beside it.
+//     (This replaces "height auto, padding 0" below.)
 //   div.bare:has(> .rng): no box (height auto, padding 0, transparent border and background), as a
 //     bare toggle; the ring outside at inset -4px.
 //   div.bare.sm > .rng { --rg-thumb: 16px }; div.bare.xs > .rng { --rg-h: 3px; --rg-thumb: 12px;
@@ -47,6 +54,11 @@ export interface RangeInputProps extends RangeSpec {
   value: number;
   onChange: (value: number) => void;
   format?: (value: number) => string;
+  // (Jared: the save cycle on a range) The value is final: called on the pointerup that ends a
+  // press or a drag, and on the keyup of a range key, with snapRangeValue(Number(input.value)).
+  // onChange follows the drag; onCommit is where an app starts a save, so a drag makes ONE save.
+  // While the row saves (D25) it is not called.
+  onCommit?: (value: number) => void;
 }
 
 export function RangeInput({

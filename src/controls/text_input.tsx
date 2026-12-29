@@ -11,17 +11,12 @@ import { useTextClick } from "./use_text_click";
 //   password         masked; `revealable` adds an eye Button (ghost, icon only) after it.
 //   number           inputMode numeric; whole numbers; min and max are shown in help, not enforced
 //                    by the browser (the domain refuses).
-//   money            inputMode decimal, a "$" prefix in --faint; the text goes to the domain as typed.
-//   (fix batch, MONEY, Jared: "the dollar sign is far away from the actual value") In a FieldRow
-//   (text right-aligned) the "$" hugs the value: the input is only as wide as its text, so "$" and
-//   "12.50" sit together at the value side, 4 px apart. css/base.css:
-//     .fr .pre { margin-left: auto; margin-right: 4px }
-//     .fr .pre + input.ti { flex: 0 1 auto; field-sizing: content; min-width: 2ch }
-//   (field-sizing content: an empty input is as wide as its placeholder; a long value shrinks
-//   with the row and scrolls.) The empty part of the row is then frame: a press there focuses the
-//   input by the frame rule (frameClickAction), so select-all still works. Rejected: one inline
-//   flex group for "$" + input (new markup, and the group would still need the input to fit its
-//   text). A BareField does not change: "$" stays at the start and div.bare > .ti keeps flex 1.
+//   money            inputMode decimal; the text goes to the domain as typed.
+//   (0.4.0, D30, Jared: "I don't want start adornments yet") money draws NO "$": REMOVE the
+//   span.pre and its CSS (.fr .pre, .fr .pre + input.ti with field-sizing, div.bare .pre). The kind
+//   stays: it gives inputMode "decimal" (the number pad with a point), and it is the hook for the
+//   later work on how a field says what it is (field-meaning.html). The label says the unit
+//   ("Daily limit (USD)"). D20 (the "$" hugs the value) is dropped with the prefix.
 //   (DS-G) date is removed: use DateInput (the calendar popover). Jared: "Lets build a custom date
 //   picker, the popover experience there is not very good."
 // readOnly: the value shows, it can be selected and copied, the ring shows on focus, no edit. For a
