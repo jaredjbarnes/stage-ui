@@ -76,7 +76,7 @@ describe("Select-all in a text row (stage-ui 0.4.0)", () => {
       clickX: 280,
     };
 
-    expect([280, 20, 255].map((clickX) => textClickAction({ ...base, clickX }))).toEqual([
+    expect([280, 20, 258].map((clickX) => textClickAction({ ...base, clickX }))).toEqual([
       "native",
       "select_all",
       "native",

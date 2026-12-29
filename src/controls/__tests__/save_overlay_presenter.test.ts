@@ -31,4 +31,26 @@ describe("SaveOverlayPresenter (stage-ui 0.4.0, rev 9)", () => {
 
     expect(seen).toEqual(["idle", "busy", "enter-end", "done", "idle", "busy", "enter-end", "bad"]);
   });
+
+  it("STAGE-SAVE-21: a second saving while busy plays no new entry", () => {
+    const overlay = new SaveOverlayPresenter();
+    const seen: string[] = [overlay.stepBroadcast.get()];
+    const subscription = overlay.stepBroadcast.subscribe((step) => {
+      seen.push(step);
+    });
+
+    onTestFinished(() => {
+      subscription.unsubscribe();
+      overlay.dispose();
+    });
+    overlay.handleSave({ kind: "saving" });
+    seen.push("enter-end");
+    overlay.handleEnterEnd();
+    // A render that made a new { kind: "saving" } object: the same save, so no new entry.
+    overlay.handleSave({ kind: "saving" });
+    overlay.handleSave({ kind: "saved" });
+
+    // "done" comes with no second "enter-end".
+    expect(seen).toEqual(["idle", "busy", "enter-end", "done"]);
+  });
 });

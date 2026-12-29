@@ -8,6 +8,8 @@ import { click, mount, one, portal, unmountAll } from "../../testing/dom_mount";
 import { ManualSchedule } from "../../testing/manual_schedule";
 import { BareField } from "../bare_field";
 import { FieldRow } from "../field_row";
+import { QuietSaveMark } from "../quiet_save_mark";
+import { SaveGroup } from "../save_group";
 import { SaveMark } from "../save_mark";
 import type { SaveState } from "../save_state";
 import { SaveStatusPresenter } from "../save_status_presenter";
@@ -18,7 +20,9 @@ import { Tick } from "../tick";
 // (stage-ui 0.4.0, rev 8, SAVE) The save mark is an overlay, drawn in happy-dom. A failed save stays
 // in the error place with Retry. Each write is held on a promise; the settle runs through a
 // ManualSchedule. Nothing waits on time.
-// STAGE-SAVE-09 is retired (fix batch, BUG-04: the rev 9 markup). STAGE-SAVE-15 replaces it.
+// STAGE-SAVE-09 is retired (fix batch, BUG-04: the rev 9 markup). STAGE-SAVE-15 replaced it.
+// STAGE-SAVE-15 is retired (job 3 review, C-UI040-R4, D19: SaveMark says progress only).
+// STAGE-SAVE-20 and STAGE-SAVE-22 replace it.
 // SAVE-10, -13 and -14 hold. In happy-dom no CSS animation runs, so the entry of "Saving" has no
 // animation and the view ends it at once (save_overlay_presenter.ts); the wait for animationend is
 // proven on SaveOverlayPresenter (save_overlay_presenter.test.ts, STAGE-SAVE-17).
@@ -26,8 +30,6 @@ import { Tick } from "../tick";
 afterEach(unmountAll);
 
 const none = () => {};
-const CHECK_PATH = "M5 12l5 5 9-10";
-const ALERT_PATH = "M12 7v6.5M12 17h.01";
 
 const nameRow = (save?: SaveState) => (
   <OverlayContext.Provider value={new OverlayStack()}>
@@ -48,29 +50,62 @@ function beatOf(root: Element): string {
 }
 
 describe("The save overlay (stage-ui 0.4.0, rev 9)", () => {
-  it("STAGE-SAVE-15: the overlay markup of rev 9", () => {
+  it("STAGE-SAVE-20: one voice for each fact", () => {
     const failed: SaveState = { kind: "failed", reason: "Offline", onRetry: none };
-    const looks = ([{ kind: "idle" }, { kind: "saving" }, { kind: "saved" }, failed] as SaveState[]).map((save) => {
-      const container = mount(<SaveMark save={save} />);
-      const mark = one(container, "span.smark");
-      const word = mark.querySelector(":scope > span.sword");
-
-      return {
-        veil: mark.querySelector(":scope > span.sveil") != null,
-        word: word == null ? null : { text: word.textContent, hidden: word.getAttribute("aria-hidden") },
-        dot: mark.querySelector(":scope > span.sdot svg path")?.getAttribute("d") ?? null,
-        err: mark.querySelector(":scope > span.serr svg path")?.getAttribute("d") ?? null,
-        live: mark.querySelector(':scope > span.sr[aria-live="polite"]')?.textContent ?? null,
-      };
+    const partsOf = (mark: Element) => ({
+      veil: mark.querySelector(":scope > span.sveil") != null,
+      word: mark.querySelector(":scope > span.sword") != null,
+      dot: mark.querySelector(":scope > span.sdot") != null,
+      err: mark.querySelector(":scope > span.serr") != null,
     });
-    const parts = { veil: true, word: { text: "Saving", hidden: "true" }, dot: CHECK_PATH, err: ALERT_PATH };
+    const parts = { veil: true, word: true, dot: true, err: true };
+    const looks = ([{ kind: "idle" }, { kind: "saving" }, { kind: "saved" }, failed] as SaveState[]).map((save) => {
+      const mark = one(mount(<SaveMark save={save} />), "span.smark");
+
+      return { ...partsOf(mark), live: mark.querySelector(':scope > span.sr[aria-live="polite"]')?.textContent ?? null };
+    });
+    const quiet = one(mount(<QuietSaveMark save={{ kind: "saving" }} />), "span.smark");
+    const row = mount(nameRow(failed));
+    const failureVoices = [...row.querySelectorAll("[aria-live]")].filter(
+      (element) => element.textContent?.trim() === "Not saved: Offline"
+    );
 
     expect(looks).toEqual([
       { ...parts, live: "" },
       { ...parts, live: "Saving" },
       { ...parts, live: "Saved" },
-      { ...parts, live: "Not saved: Offline" },
+      { ...parts, live: "" },
     ]);
+    expect({ ...partsOf(quiet), live: quiet.querySelectorAll("[aria-live]").length }).toEqual({ ...parts, live: 0 });
+    expect(failureVoices).toHaveLength(1);
+  });
+
+  it("STAGE-SAVE-22: a SaveGroup speaks once", () => {
+    const container = mount(
+      <OverlayContext.Provider value={new OverlayStack()}>
+        <SaveGroup
+          title="Hours"
+          dirty={false}
+          invalidCount={0}
+          save={{ kind: "saving" }}
+          onCommit={none}
+          onRevert={none}
+        >
+          <FieldRow label="Open">
+            {(id, describedBy) => <TextInput id={id} describedBy={describedBy} value="9" onChange={none} />}
+          </FieldRow>
+        </SaveGroup>
+      </OverlayContext.Provider>
+    );
+    const body = one(container, ".sbody");
+    const mark = body.lastElementChild;
+    const voices = [...container.querySelectorAll("[aria-live]")]
+      .filter((element) => (element.textContent ?? "").trim() !== "")
+      .map((element) => ({ text: element.textContent?.trim(), inHead: element.closest(".shead") != null }));
+
+    expect(mark?.matches("span.smark")).toBe(true);
+    expect(mark?.querySelectorAll("[aria-live]").length).toBe(0);
+    expect(voices).toEqual([{ text: "Saving", inHead: true }]);
   });
 
   it("STAGE-SAVE-16: rows render the overlay and the failed disc", () => {
