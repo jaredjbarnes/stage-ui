@@ -9,6 +9,7 @@ import { focusLeftGroup } from "../focus_left_group";
 import { SaveGroup } from "../save_group";
 import type { SaveState } from "../save_state";
 import { TextInput } from "../text_input";
+import { TimeInput } from "../time_input";
 
 // (stage-ui 0.4.0, rev 7, SAVEGROUP) SaveGroup and focusLeftGroup, in happy-dom. focusout events go
 // in with their relatedTarget; each onCommit and onRevert records into an array. The group holds no
@@ -170,5 +171,67 @@ describe("SaveGroup (stage-ui 0.4.0)", () => {
     expect(one(failedBox, ".smsg").textContent).toBe(
       "The server did not save the group. Your values are still here."
     );
+  });
+
+  it("STAGE-SGROUP-07: a member popover is part of the group", () => {
+    const group = document.createElement("div");
+    const a = document.createElement("input");
+    const p = document.createElement("div");
+    const q = document.createElement("div");
+
+    group.append(a);
+    p.setAttribute("data-sgroup", "g1");
+    q.setAttribute("data-sgroup", "g2");
+    document.body.append(group, p, q);
+
+    const answers = [focusLeftGroup(group, p, "g1"), focusLeftGroup(group, q, "g1"), focusLeftGroup(group, p)];
+
+    group.remove();
+    p.remove();
+    q.remove();
+
+    expect(answers).toEqual([false, true, true]);
+  });
+
+  it("STAGE-SGROUP-08: opening a member list does not commit, and its Escape does not revert", () => {
+    const seen: string[] = [];
+    const container = mount(
+      <OverlayContext.Provider value={new OverlayStack()}>
+        <SaveGroup
+          title="Shift"
+          dirty
+          invalidCount={0}
+          save={{ kind: "idle" }}
+          onCommit={() => seen.push("commit")}
+          onRevert={() => seen.push("revert")}
+        >
+          <FieldRow label="Note">
+            {(id, describedBy) => <TextInput id={id} describedBy={describedBy} value="a" onChange={none} />}
+          </FieldRow>
+          <FieldRow label="Start">
+            {(id, describedBy) => <TimeInput id={id} describedBy={describedBy} value="09:30" onChange={none} />}
+          </FieldRow>
+        </SaveGroup>
+      </OverlayContext.Provider>
+    );
+    const root = one(container, ".sgroup");
+    const groupId = (root.getAttribute("aria-labelledby") ?? "").replace(/-title$/, "");
+    const time = one<HTMLInputElement>(root, "input.dval-in");
+
+    key(time, "ArrowDown");
+    const list = document.querySelector<HTMLElement>('[role="listbox"]');
+
+    if (list == null) throw new Error("the list did not open");
+    const marked = list.closest("[data-sgroup]")?.getAttribute("data-sgroup") ?? null;
+
+    key(list, "Escape");
+    const afterEscape = { list: document.querySelector('[role="listbox"]'), seen: [...seen] };
+
+    focusOut(time, null);
+
+    expect(groupId).not.toBe("");
+    expect(marked).toBe(groupId);
+    expect(afterEscape).toEqual({ list: null, seen: [] });
+    expect(seen).toEqual(["commit"]);
   });
 });

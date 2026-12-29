@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { declarationOf, lastValue, reducedItems, topItems } from "../../testing/css_items";
+import { declarationOf, lastValue, topItems } from "../../testing/css_items";
 
 // (stage-ui 0.4.0, rev 7) The tooltip and the save mark, read as text from css/base.css. Node, no
 // DOM (happy-dom does not read the CSS files).
+// STAGE-SAVE-01, -02 and -07 are retired (Revision 8). SAVE-01 and SAVE-02 were in
+// save_mark_events.test.tsx, which is removed; SAVE-07 was here. Their successors (SAVE-09, -10,
+// -12, -13, -14) are held until Jared rules on the look of the save states.
 
 describe("The CSS of the tooltip and the save mark (stage-ui 0.4.0)", () => {
   it("STAGE-TIP-02: the tooltip CSS", () => {
@@ -26,17 +29,5 @@ describe("The CSS of the tooltip and the save mark (stage-ui 0.4.0)", () => {
       { selector: ".has-tip:focus-visible .tip", opacity: "1", delay: "0.4s" },
     ]);
     expect(hidden.length).toBeGreaterThan(0);
-  });
-
-  it("STAGE-SAVE-07: reduced motion", () => {
-    const top = topItems();
-    const reduced = reducedItems();
-    const check = lastValue(top, ".smark.done svg", "transition") ?? "";
-
-    expect(lastValue(top, ".smark", "width") ?? lastValue(top, ".smark", "min-width")).toBe("20px");
-    expect(check).toMatch(/opacity 0\.2s/);
-    expect(check).toMatch(/transform 0\.2s/);
-    expect(lastValue(reduced, ".smark.done svg", "transition")).toBe("none");
-    expect(lastValue(reduced, ".smark .spin", "animation")).toBe("none");
   });
 });
