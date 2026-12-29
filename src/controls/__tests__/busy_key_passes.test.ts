@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type BusyKey, busyKeyPasses } from "../busy_key_allowed";
+import { type BusyKey, busyKeyPasses } from "../busy_key_passes";
 
 // (stage-ui 0.4.0, review part d, BUG-D03, D29) The keys that pass the busy block of a control while
 // its row saves. Pure. Node, no DOM.

@@ -1,5 +1,5 @@
 import type { KeyboardEvent, PointerEvent } from "react";
-import { busyKeyPasses } from "./busy_key_allowed";
+import { busyKeyPasses } from "./busy_key_passes";
 
 // (0.4.0, SAVE-LOCK, D25) The lock of a control while its row saves (field_context.ts). A control
 // asks busyLockOf(field.busy === true) one time for each render and uses what it gives. FREE
