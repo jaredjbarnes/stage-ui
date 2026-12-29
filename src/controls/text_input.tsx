@@ -85,6 +85,8 @@ export function TextInput({
   revealable = false,
   onChange,
   onEnter,
+  onCommit,
+  onCancel,
   panelFocus = false,
   autoFocus = false,
   autoComplete = "off",
@@ -96,6 +98,9 @@ export function TextInput({
   const textClick = useTextClick();
   const [shown, setShown] = useState(false);
   const { type, inputMode } = INPUT_OF[kind];
+  // (0.4.1, COMMIT; C-UI041-01) No onCommit, onEnter or onCancel while the row saves, while
+  // disabled, or when readOnly.
+  const closed = row.busy === true || row.disabled === true || readOnly === true;
 
   return (
     <>
@@ -120,10 +125,19 @@ export function TextInput({
         onPointerUp={textClick.onPointerUp}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={(e) => {
-          if (e.key === "Enter" && onEnter != null) {
+          if (closed) return;
+
+          if (e.key === "Enter" && (onCommit != null || onEnter != null)) {
             e.preventDefault();
-            onEnter();
+            onCommit?.();
+            onEnter?.();
+          } else if (e.key === "Escape" && onCancel != null && onCancel()) {
+            e.preventDefault();
+            e.stopPropagation();
           }
+        }}
+        onBlur={() => {
+          if (!closed) onCommit?.();
         }}
       />
       {kind === "password" && revealable ? (

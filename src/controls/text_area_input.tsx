@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { useFieldState } from "./field_context";
+import { isCommitChord } from "./is_commit_chord";
 import { rowsFor, TEXT_AREA_MAX_ROWS, TEXT_AREA_MIN_ROWS } from "./text_area";
 import { useMountFocus } from "./use_mount_focus";
 
@@ -46,6 +47,7 @@ export function TextAreaInput({
   mono = false,
   readOnly,
   onChange,
+  onCommit,
   panelFocus = false,
   autoFocus = false,
 }: TextAreaInputProps): JSX.Element {
@@ -53,6 +55,8 @@ export function TextAreaInput({
   const ref = useRef<HTMLTextAreaElement>(null);
 
   useMountFocus(ref, autoFocus);
+  // (0.4.1, COMMIT) No onCommit while the row saves, while disabled, or when readOnly.
+  const closed = field.busy === true || field.disabled === true || readOnly === true;
 
   return (
     <>
@@ -72,6 +76,16 @@ export function TextAreaInput({
         aria-describedby={describedBy}
         spellCheck={!mono}
         onChange={(e) => onChange(e.target.value)}
+        onKeyDown={(e) => {
+          // The chord always gets preventDefault while onCommit is given: no browser save dialog.
+          if (onCommit == null || !isCommitChord(e)) return;
+
+          e.preventDefault();
+          if (!closed) onCommit();
+        }}
+        onBlur={() => {
+          if (!closed) onCommit?.();
+        }}
       />
       {max != null ? (
         <span className="count">

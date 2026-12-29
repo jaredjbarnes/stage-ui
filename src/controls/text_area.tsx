@@ -77,6 +77,7 @@ export function TextArea({
   disabled,
   readOnly,
   onChange,
+  onCommit,
   panelFocus = false,
   autoFocus = false,
   save,
@@ -107,6 +108,7 @@ export function TextArea({
           mono={mono}
           readOnly={readOnly}
           onChange={onChange}
+          onCommit={onCommit}
           panelFocus={panelFocus}
           autoFocus={autoFocus}
         />
