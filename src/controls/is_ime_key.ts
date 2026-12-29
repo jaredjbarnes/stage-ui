@@ -7,6 +7,8 @@ export interface ImeKey {
 }
 
 export function isImeKey(event: ImeKey): boolean {
-  void event;
-  throw new Error("not implemented");
+  return event.isComposing || event.keyCode === IME_KEY_CODE;
 }
+
+// The keyCode that a browser gives to each key that goes to an IME.
+const IME_KEY_CODE = 229;

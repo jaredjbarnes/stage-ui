@@ -1,5 +1,8 @@
 import { useRef, useState } from "react";
 import { Button } from "./button";
+import { blurLeftFrame } from "./blur_left_frame";
+import { isCommitChord } from "./is_commit_chord";
+import { isImeKey } from "./is_ime_key";
 import { useFieldState } from "./field_context";
 import { useMountFocus } from "./use_mount_focus";
 import { useTextClick } from "./use_text_click";
@@ -139,19 +142,28 @@ export function TextInput({
         onPointerUp={textClick.onPointerUp}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={(e) => {
-          if (closed) return;
+          // Rule 1: the IME owns a key that it composes.
+          if (isImeKey({ isComposing: e.nativeEvent.isComposing, keyCode: e.keyCode })) return;
 
-          if (e.key === "Enter" && (onCommit != null || onEnter != null)) {
-            e.preventDefault();
+          if (e.key === "Enter") {
+            // Rule 4: onEnter owns the submit, so Enter is stopped also while closed.
+            if (onEnter != null) e.preventDefault();
+            if (closed) return;
+
             onCommit?.();
             onEnter?.();
-          } else if (e.key === "Escape" && onCancel != null && onCancel()) {
+          } else if (isCommitChord(e)) {
+            if (onCommit == null) return;
+
+            e.preventDefault();
+            if (!closed) onCommit();
+          } else if (e.key === "Escape" && !closed && onCancel != null && onCancel()) {
             e.preventDefault();
             e.stopPropagation();
           }
         }}
-        onBlur={() => {
-          if (!closed) onCommit?.();
+        onBlur={(e) => {
+          if (!closed && blurLeftFrame(e)) onCommit?.();
         }}
       />
       {kind === "password" && revealable ? (

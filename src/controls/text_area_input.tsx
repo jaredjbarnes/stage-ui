@@ -1,6 +1,8 @@
 import { useRef } from "react";
 import { useFieldState } from "./field_context";
+import { blurLeftFrame } from "./blur_left_frame";
 import { isCommitChord } from "./is_commit_chord";
+import { isImeKey } from "./is_ime_key";
 import { rowsFor, TEXT_AREA_MAX_ROWS, TEXT_AREA_MIN_ROWS } from "./text_area";
 import { useMountFocus } from "./use_mount_focus";
 
@@ -81,12 +83,14 @@ export function TextAreaInput({
         onKeyDown={(e) => {
           // The chord always gets preventDefault while onCommit is given: no browser save dialog.
           if (onCommit == null || !isCommitChord(e)) return;
+          // The IME owns a key that it composes, also the chord.
+          if (isImeKey({ isComposing: e.nativeEvent.isComposing, keyCode: e.keyCode })) return;
 
           e.preventDefault();
           if (!closed) onCommit();
         }}
-        onBlur={() => {
-          if (!closed) onCommit?.();
+        onBlur={(e) => {
+          if (!closed && blurLeftFrame(e)) onCommit?.();
         }}
       />
       {max != null ? (
