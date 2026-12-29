@@ -6,7 +6,8 @@ import { Icon } from "./icon";
 // (design system 0.2.0) A choice from a list, in a form: a row with the label left and the chosen
 // value right; the native select covers the whole row, so a click anywhere opens it (the stage-ui
 // `.fr.pick` look). Use Segmented for 2 to 4 named views, Tick for on/off, SelectRow for anything
-// else. Focus: the row ring. Never a standalone select.
+// else. Focus: the row ring. (0.3.1) For a select that stands alone, use BareField + SelectInput;
+// SelectRow now composes SelectInput, and its props and markup do not change.
 // (DS-G) changed:
 //   - the left side is FieldLabel: the label, the InfoTip of `description` (replaces help) and the
 //     ErrorTip of `error` (no error line under the row). Both buttons sit above the select, so

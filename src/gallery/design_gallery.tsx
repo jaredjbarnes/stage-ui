@@ -8,7 +8,7 @@ import { GALLERY_SAMPLES } from "./gallery_samples";
 // shows a line that says so.
 // The releases of the catalog. The type is here, not in src/testing, because dist ships no types of
 // src/testing and an app reads this one.
-export type GalleryRelease = "0.2.0" | "0.3.0" | "0.4.0";
+export type GalleryRelease = "0.2.0" | "0.3.0" | "0.3.1" | "0.4.0";
 
 export function DesignGallery({ release }: { release?: GalleryRelease }): JSX.Element {
   const entries = GALLERY_CATALOG.filter((entry) => release == null || entry.release === release);

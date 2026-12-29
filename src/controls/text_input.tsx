@@ -4,7 +4,8 @@ import { useFieldState } from "./field_context";
 import { useMountFocus } from "./use_mount_focus";
 
 // (design system 0.2.0) The input INSIDE a FieldRow. Right-aligned, 14 px mono, --muted at rest and
-// --ink when focused (the stage-ui `.fr input` look). Never used outside a FieldRow.
+// --ink when focused (the stage-ui `.fr input` look). Used in a FieldRow or (0.3.1) a BareField,
+// where `.bare input` gives it the stand-alone look (left-aligned sans); the control does not change.
 //   text | email     plain text.
 //   password         masked; `revealable` adds an eye Button (ghost, icon only) after it.
 //   number           inputMode numeric; whole numbers; min and max are shown in help, not enforced

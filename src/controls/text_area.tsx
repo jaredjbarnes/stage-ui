@@ -17,6 +17,8 @@ import { useMountFocus } from "./use_mount_focus";
 //     is given (the domain refuses, the count only shows);
 //   - focus: the ring INSIDE the row (inset 3 px, radius 12), as FieldRow. The scroll is on the
 //     textarea, never on the row, so the ring is never clipped.
+// (0.3.1) TextArea composes TextAreaInput (the textarea and the count). Its props and markup do not
+// change. For a text area that stands alone, use BareField + TextAreaInput.
 // (design system 0.3.0) Two new optional props, with the same rules as TextInput:
 //   panelFocus  true: the textarea has data-panel-focus="" (PanelStack focuses it on a push, and on
 //               a replace that keeps a person who types).

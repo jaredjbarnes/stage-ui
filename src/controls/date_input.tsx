@@ -16,6 +16,8 @@ import { Button } from "./button";
 import { useFieldState } from "./field_context";
 import { Icon } from "./icon";
 
+// (0.3.1) Also in a BareField: the frame names it (label for) and gives disabled and invalid; the
+// CSS of `.bare .dval` aligns it left. The control does not change.
 // (design system 0.2.0, DS-G) A day, in a FieldRow: the control that replaces TextInput kind "date".
 // Jared: "Lets build a custom date picker, the popover experience there is not very good."
 //

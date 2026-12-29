@@ -2,6 +2,8 @@ import { type CSSProperties, type KeyboardEvent, useRef } from "react";
 import { useFieldState } from "./field_context";
 import { rovingIndexOf } from "./roving_index_of";
 
+// (0.3.1) Also in a BareField: its hidden label has the id `${id}-label`, so aria-labelledby works
+// unchanged. The control does not change.
 // (design system 0.3.0) A choice of one color among a few swatches, inside a FieldRow (the avatar
 // color of an agent). It replaces the squad agent_color_row (in the squad ALLOWED list until now).
 //   <FieldRow label="Color">{(id, describedBy) =>

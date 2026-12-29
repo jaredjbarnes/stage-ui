@@ -4,6 +4,8 @@ import { Icon } from "./icon";
 // and a round check on the right (22 px, --p when on, a line ring when off). The whole row toggles.
 // role="switch" is not used: a check states a fact, as in the agent form today.
 // Focus: the row ring. Disabled: opacity 0.4.
+// (0.3.1) Tick composes CheckInput (the hidden checkbox and the circle). Its props and markup do
+// not change. For a check that stands alone, use BareField + CheckInput.
 // TickGroup: a FormGroup of Ticks with an optional title; it is a FormGroup, so it mixes with rows.
 export function Tick({
   label,

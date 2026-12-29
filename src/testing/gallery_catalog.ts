@@ -24,7 +24,7 @@ export type GalleryState =
 export interface GalleryEntry {
   component: string;
   sample?: string;
-  release: "0.2.0" | "0.3.0" | "0.4.0";
+  release: "0.2.0" | "0.3.0" | "0.3.1" | "0.4.0";
   states: readonly GalleryState[];
 }
 
@@ -44,6 +44,13 @@ export const GALLERY_CATALOG: readonly GalleryEntry[] = [
     states: ["empty", "rest", "focus", "error", "read_only", "long_text"],
   },
   { component: "SelectRow", release: "0.2.0", states: ["rest", "focus", "error", "disabled"] },
+  // (0.3.1) Controls that stand alone: BareField holds each control with a hidden label. Samples:
+  // "Filter by agent" (SelectInput, sm), "New goal title" (TextInput), "Notes" (TextAreaInput),
+  // "Due" (DateInput), "Color" (Swatches), "Done" (CheckInput).
+  { component: "BareField", release: "0.3.1", states: ["rest", "focus", "error", "disabled"] },
+  { component: "SelectInput", release: "0.3.1", states: ["rest", "focus", "error", "disabled"] },
+  { component: "TextAreaInput", release: "0.3.1", states: ["empty", "rest", "focus", "error"] },
+  { component: "CheckInput", release: "0.3.1", states: ["on", "off", "focus", "disabled"] },
   // (DS-G) The calendar popover. A fixed Today (2026-12-27) and value, so the gallery never moves.
   { component: "DateInput", release: "0.2.0", states: ["empty", "rest", "focus", "open", "error", "disabled"] },
   { component: "Tick", release: "0.2.0", states: ["on", "off", "focus", "disabled"] },

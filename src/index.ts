@@ -15,6 +15,11 @@ export { List, type ListProps, ListRow } from "./controls/list_row";
 export { rovingIndexOf } from "./controls/roving_index_of";
 export { type SwatchChoice, Swatches, type SwatchesProps } from "./controls/swatches";
 export { type SelectOption, SelectRow, type SelectRowProps } from "./controls/select_row";
+// (0.3.1) A control that stands alone: the frame, and the controls that were only parts of a row.
+export { BareField, type BareFieldProps, type BareFieldSize } from "./controls/bare_field";
+export { SelectInput, type SelectInputProps } from "./controls/select_input";
+export { TextAreaInput, type TextAreaInputProps } from "./controls/text_area_input";
+export { CheckInput, type CheckInputProps } from "./controls/check_input";
 export { rowsFor, TEXT_AREA_MAX_ROWS, TEXT_AREA_MIN_ROWS, TextArea, type TextAreaProps } from "./controls/text_area";
 export { TextField } from "./controls/text_field";
 export { TextInput, type TextInputKind, type TextInputProps } from "./controls/text_input";
@@ -95,6 +100,10 @@ export type { PanelFactory } from "./stack/panel_factory";
 export type { PanelOptions } from "./stack/panel_options";
 export type { PanelPresenter } from "./stack/panel_presenter";
 export { PanelStack } from "./stack/panel_stack";
+// (design system 0.3.1, Q-DS-1) Show the first problem after a refused submit.
+export { revealFirstError } from "./reveal/reveal_first_error";
+export { REVEAL_EVENT, type RevealDetail, type RevealOutcome } from "./reveal/reveal_outcome";
+export { useRevealErrors } from "./reveal/use_reveal_errors";
 // (design system 0.3.0, STAGE-FOCUS) The replace focus rule.
 export { type ReplaceFocus, replaceFocusOf, TEXT_FIELD_TYPES } from "./stack/replace_focus_of";
 export type { StackHeader } from "./stack/stack_header";
