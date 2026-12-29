@@ -1,7 +1,8 @@
 import { type KeyboardEvent, useRef } from "react";
 import type { IconName } from "./icon";
+import { busyLockOf } from "./busy_lock";
+import { useFieldState } from "./field_context";
 import { rovingIndexOf } from "./roving_index_of";
-import { ToggleButton } from "./toggle_button";
 import { ToggleItem } from "./toggle_item";
 import { toggledValues } from "./toggled_values";
 
@@ -73,10 +74,12 @@ function SingleGroup<K extends string>({
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const chosen = options.findIndex(({ key }) => key === value);
   const tabStop = chosen < 0 ? 0 : chosen;
+  // (D29) In a saving row: no change, and the arrows do not move (lock.key blocks them).
+  const lock = busyLockOf(useFieldState().busy === true);
   // A press of the chosen item does nothing: a radio group always has one value.
-  const choose = (key: K) => {
+  const choose = lock.change((key: K) => {
     if (key !== value) onChange(key);
-  };
+  });
 
   const handleKey = (event: KeyboardEvent<HTMLButtonElement>, at: number) => {
     const element = event.currentTarget;
@@ -103,7 +106,8 @@ function SingleGroup<K extends string>({
           pressed={option.key === value}
           tabIndex={at === tabStop ? 0 : -1}
           onToggle={() => choose(option.key)}
-          onKeyDown={(event) => handleKey(event, at)}
+          marks={lock.marks}
+          onKeyDown={lock.key((event: KeyboardEvent<HTMLButtonElement>) => handleKey(event, at))}
           buttonRef={(element) => {
             buttons.current[at] = element;
           }}
@@ -123,18 +127,24 @@ function MultipleGroup<K extends string>({
   onChange,
 }: MultipleToggleGroupProps<K>): JSX.Element {
   const keys = options.map(({ key }) => key);
+  // (D29) In a saving row: no change.
+  const lock = busyLockOf(useFieldState().busy === true);
+  const change = lock.change(onChange);
 
   return (
     <div role="group" aria-label={label} className={groupClass(size)}>
       {options.map((option) => (
-        <ToggleButton
+        <ToggleItem
           key={option.key}
+          role={undefined}
           label={option.label}
           icon={option.icon}
           size={size}
           disabled={disabled}
           pressed={values.includes(option.key)}
-          onToggle={() => onChange(toggledValues(values, option.key, keys))}
+          marks={lock.marks}
+          onKeyDown={lock.key()}
+          onToggle={() => change(toggledValues(values, option.key, keys))}
         />
       ))}
     </div>

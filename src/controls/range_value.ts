@@ -25,7 +25,7 @@ export function rangeDecimalsOf(step: number): number {
 // 0.30000000000000004 gives 0.3). The grid starts at min. A NaN gives min.
 export function snapRangeValue(value: number, spec: RangeSpec): number {
   if (Number.isNaN(value)) return spec.min;
-  const decimals = Math.max(rangeDecimalsOf(spec.step), rangeDecimalsOf(spec.min));
+  const decimals = gridDecimalsOf(spec);
   const round = (n: number) => Number(n.toFixed(decimals));
   const clamped = Math.min(spec.max, Math.max(spec.min, value));
   if (spec.step <= 0) return round(clamped);
@@ -58,7 +58,7 @@ export function rangePercentOf(value: number, spec: RangeSpec): number {
 // (review part d, BUG-D05, CHANGE) The decimals are the larger of the step and min decimals, the
 // same as snapRangeValue: min 0.05, step 0.1 gives "0.05" and "0.15", never "0.1".
 export function defaultRangeFormat(value: number, spec: RangeSpec): string {
-  return value.toFixed(rangeDecimalsOf(spec.step));
+  return value.toFixed(gridDecimalsOf(spec));
 }
 
 type RangeKeyMove = (value: number, spec: RangeSpec, page: number) => number;
@@ -75,3 +75,8 @@ const RANGE_KEY_MOVES: ReadonlyMap<string, RangeKeyMove> = new Map(Object.entrie
   Home: (_value, spec) => spec.min,
   End: (_value, spec) => spec.max,
 } satisfies Record<string, RangeKeyMove>));
+
+// The decimals of the step grid: the larger of the step and min decimals (the grid starts at min).
+function gridDecimalsOf(spec: RangeSpec): number {
+  return Math.max(rangeDecimalsOf(spec.step), rangeDecimalsOf(spec.min));
+}

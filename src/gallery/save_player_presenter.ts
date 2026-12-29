@@ -65,10 +65,9 @@ export class SavePlayerPresenter {
   // (synchronously, inside handlePlay), so the step exists when handlePlay returns.
   handlePlay(): void {
     if (this._running.get()) return;
-    // The write starts here, not inside track(), so its step is scheduled before handlePlay returns.
-    const answer = this._fakeWrite(this._outcome.get(), this._delayMs.get());
-
-    this._status.track(() => answer);
+    // (D29) Each call of the write makes a fresh answer with the outcome and delay of now, so a
+    // Retry plays a new save. track() calls the write at once, so the step exists on return.
+    this._status.track(() => this._fakeWrite(this._outcome.get(), this._delayMs.get()));
   }
 
   handleOutcome(outcome: SavePlayOutcome): void {

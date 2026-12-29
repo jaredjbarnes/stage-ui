@@ -13,7 +13,7 @@ import { Popover } from "../overlay/popover";
 import { localToday } from "../time/local_today";
 import type { Today } from "../time/today";
 import { Button } from "./button";
-import { busyLockOf } from "./busy_lock";
+import { type BusyLock, busyLockOf } from "./busy_lock";
 import { useFieldState } from "./field_context";
 import { Icon } from "./icon";
 
@@ -257,16 +257,17 @@ export function DateInput({
           clearable={clearable}
           min={min}
           max={max}
-          onPick={(day) => {
+          lock={lock}
+          onPick={lock.change((day: IsoDay) => {
             if (picker.handlePick(day).kind !== "picked") return;
             // (rev 1b) A typed field: the pick clears an old refusal, then gives the day.
             if (typed) onTyped?.({ kind: "day", day });
             onChange(day);
-          }}
-          onClear={() => {
+          })}
+          onClear={lock.change(() => {
             picker.handleClose();
             onChange(null);
-          }}
+          })}
         />
       </Popover>
     </>
@@ -312,12 +313,14 @@ interface CalendarProps {
   clearable: boolean;
   min?: IsoDay;
   max?: IsoDay;
+  // (D29) The lock of the row: the calendar keys go through it.
+  lock: BusyLock;
   onPick: (day: IsoDay) => void;
   onClear: () => void;
 }
 
 // The open calendar: the month header, the weekday heads, the 6-week grid and the Clear footer.
-function Calendar({ picker, value, clearable, min, max, onPick, onClear }: CalendarProps): JSX.Element {
+function Calendar({ picker, value, clearable, min, max, lock, onPick, onClear }: CalendarProps): JSX.Element {
   const month = useSignalValue(picker.month);
   const focused = useSignalValue(picker.focused);
   const years = yearChoicesOf({ today: picker.today, min, max, focused });
@@ -390,7 +393,7 @@ function Calendar({ picker, value, clearable, min, max, onPick, onClear }: Calen
           }}
         />
       </div>
-      <table ref={grid} role="grid" aria-label={formatMonth(month)} onKeyDown={onKey}>
+      <table ref={grid} role="grid" aria-label={formatMonth(month)} onKeyDown={lock.key(onKey)}>
         <thead>
           <tr>
             {WEEKDAY_NAMES.map((_, index) => {

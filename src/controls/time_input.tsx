@@ -211,7 +211,7 @@ export function TimeInput({
           aria-label="Times"
           aria-activedescendant={focused == null ? undefined : optionId(focused)}
           tabIndex={0}
-          onKeyDown={onListKey}
+          onKeyDown={lock.key(onListKey)}
         >
           {picker.choices.map((time) => (
             <li
@@ -220,7 +220,7 @@ export function TimeInput({
               id={optionId(time)}
               aria-selected={time === value}
               className={time === focused ? "focused" : undefined}
-              onClick={() => pick(time)}
+              onClick={lock.change(() => pick(time))}
             >
               {formatTime(time, hourCycle)}
             </li>

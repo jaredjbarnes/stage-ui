@@ -3,12 +3,6 @@
 // (the app model decides), so they pass. Every other key is blocked on a control that would change
 // by it (select, check, switch, range, the time and date buttons). A text input is readOnly
 // instead, so its keys need no block (arrows and select-all still work, and change nothing).
-export function busyKeyAllowed(key: string): boolean {
-  return BUSY_KEYS.has(key);
-}
-
-const BUSY_KEYS: ReadonlySet<string> = new Set(["Tab", "Escape"]);
-
 // (review part d, BUG-D03, CHANGE) A key chord or a function key is not an edit: Cmd+C, Ctrl+A,
 // Cmd+W, Cmd+F, F5 and F12 must work while saving. The real guard is lock.change (a change is
 // dropped); the key block only stops the native behaviour. busyKeyPasses REPLACES busyKeyAllowed:
@@ -23,6 +17,10 @@ export interface BusyKey {
 }
 
 export function busyKeyPasses(event: BusyKey): boolean {
-  void event;
-  throw new Error("not implemented");
+  return PASS_KEYS.has(event.key) || event.metaKey || event.ctrlKey || FUNCTION_KEY.test(event.key);
 }
+
+const PASS_KEYS: ReadonlySet<string> = new Set(["Tab", "Escape"]);
+
+// F1 to F24.
+const FUNCTION_KEY = /^F([1-9]|1[0-9]|2[0-4])$/;

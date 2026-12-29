@@ -148,7 +148,7 @@ export function SaveGroup({
             <span className="t" id={`${id}-title`}>
               {title}
             </span>
-            <HeadState state={state} />
+            <HeadState state={state} focusBody={() => firstMemberControlOf(body.current)?.focus()} />
             {state.kind === "dirty" ? (
               // (D28) Revert, then the focus goes to the first member control: the button goes
               // away with the dirty state, and the focus must not drop to the body.
@@ -217,7 +217,8 @@ function wordsOf(state: SaveGroupState): string {
   }
 }
 
-function HeadState({ state }: { state: SaveGroupState }): JSX.Element {
+// `focusBody` moves the focus to the first member control (used by Retry, D29).
+function HeadState({ state, focusBody }: { state: SaveGroupState; focusBody: () => void }): JSX.Element {
   switch (state.kind) {
     case "clean":
       return <span className="state" />;
@@ -252,7 +253,10 @@ function HeadState({ state }: { state: SaveGroupState }): JSX.Element {
             // and no leave (and no second onCommit) comes.
             className="smark-retry ring-in"
             aria-label="Not saved. Retry"
-            onClick={state.onRetry}
+            onClick={() => {
+              focusBody();
+              state.onRetry();
+            }}
           >
             <Icon name="alert" size={14} /> Retry
           </button>

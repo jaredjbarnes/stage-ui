@@ -1,9 +1,9 @@
 import type { KeyboardEvent, PointerEvent } from "react";
-import { busyKeyAllowed } from "./busy_key_allowed";
+import { busyKeyPasses } from "./busy_key_allowed";
 
 // (0.4.0, SAVE-LOCK, D25) The lock of a control while its row saves (field_context.ts). A control
 // asks busyLockOf(field.busy === true) one time for each render and uses what it gives. FREE
-// changes nothing. LOCKED marks the control busy, blocks a key that busyKeyAllowed refuses, blocks
+// changes nothing. LOCKED marks the control busy, blocks a key that busyKeyPasses refuses, blocks
 // a pointerdown (then focuses the control by script, so the focus and the ring stay) and drops a
 // change. It never sets `disabled`: the focus and the Tab order stay.
 // The text controls (TextInput, TextAreaInput) do not use it: they are readOnly instead.
@@ -39,7 +39,7 @@ const FREE: BusyLock = {
 const LOCKED: BusyLock = {
   marks: { "aria-busy": true, "aria-disabled": true },
   key: (own) => (event) => {
-    if (!busyKeyAllowed(event.key)) {
+    if (!busyKeyPasses(event)) {
       event.preventDefault();
 
       return;

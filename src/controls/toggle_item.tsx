@@ -1,4 +1,5 @@
 import type { KeyboardEvent, Ref } from "react";
+import type { BusyMarks } from "./busy_lock";
 import { ICON_SIZE } from "./button";
 import { Icon } from "./icon";
 import type { ToggleButtonProps } from "./toggle_button";
@@ -10,6 +11,8 @@ export interface ToggleItemProps extends ToggleButtonProps {
   tabIndex?: number;
   onKeyDown?: (event: KeyboardEvent<HTMLButtonElement>) => void;
   buttonRef?: Ref<HTMLButtonElement>;
+  // (D29) aria-busy and aria-disabled while the row saves (busy_lock.ts).
+  marks?: BusyMarks;
 }
 
 export function ToggleItem({
@@ -24,6 +27,7 @@ export function ToggleItem({
   tabIndex,
   onKeyDown,
   buttonRef,
+  marks,
 }: ToggleItemProps): JSX.Element {
   const named = iconOnly ? label : undefined;
   const classes = ["btn", "secondary", size, "ring-in", "tog"];
@@ -43,6 +47,7 @@ export function ToggleItem({
       title={named}
       tabIndex={tabIndex}
       disabled={disabled}
+      {...marks}
       onClick={() => onToggle()}
       onKeyDown={onKeyDown}
     >
