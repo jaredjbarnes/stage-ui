@@ -1,3 +1,4 @@
+import { busyLockOf } from "./busy_lock";
 import { useFieldState } from "./field_context";
 import { Icon } from "./icon";
 import type { SelectOption } from "./select_row";
@@ -31,6 +32,8 @@ export function SelectInput<K extends string>({
   onChange,
 }: SelectInputProps<K>): JSX.Element {
   const field = useFieldState();
+  const lock = busyLockOf(field.busy === true);
+  const change = lock.change(onChange);
   const byKey = new Map<string, K>(options.map(({ key }) => [key, key]));
 
   return (
@@ -41,11 +44,14 @@ export function SelectInput<K extends string>({
         disabled={field.disabled}
         aria-invalid={field.invalid ? true : undefined}
         aria-describedby={describedBy}
+        {...lock.marks}
+        onKeyDown={lock.key()}
+        onPointerDown={lock.pointer()}
         onChange={(e) => {
           // Only a key that an option has: a tampered or stale value calls nothing.
           const key = byKey.get(e.target.value);
 
-          if (key != null) onChange(key);
+          if (key != null) change(key);
         }}
       >
         {options.map((option) => (

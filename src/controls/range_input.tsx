@@ -1,4 +1,7 @@
-import type { RangeSpec } from "./range_value";
+import type { CSSProperties, KeyboardEvent } from "react";
+import { busyLockOf } from "./busy_lock";
+import { useFieldState } from "./field_context";
+import { defaultRangeFormat, type RangeSpec, rangeKeyValue, rangePercentOf, snapRangeValue } from "./range_value";
 
 // (0.4.0, RANGE) A number in a range: a slider and its value. The control of the FieldRow family:
 // it goes in a FieldRow (label left; slider and value right) or in a BareField (alone; the label is
@@ -43,7 +46,57 @@ export interface RangeInputProps extends RangeSpec {
   format?: (value: number) => string;
 }
 
-export function RangeInput(props: RangeInputProps): JSX.Element {
-  void props;
-  throw new Error("not implemented");
+export function RangeInput({
+  id,
+  describedBy,
+  value,
+  min,
+  max,
+  step,
+  onChange,
+  format,
+}: RangeInputProps): JSX.Element {
+  const field = useFieldState();
+  const spec: RangeSpec = { min, max, step };
+  const formatOf = format ?? ((n: number) => defaultRangeFormat(n, spec));
+  const lock = busyLockOf(field.busy === true);
+  // A disabled range takes no change either (a key event still reaches a disabled input).
+  const change = field.disabled ? noop : lock.change(onChange);
+  const readoutChars = Math.max(formatOf(min).length, formatOf(max).length);
+  const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    const next = rangeKeyValue(event.key, value, spec);
+
+    if (next == null) return;
+    // Each range key is done here, so every engine moves the same way.
+    event.preventDefault();
+    if (next !== value) change(next);
+  };
+
+  return (
+    <span className="rng" style={{ "--rv-ch": `${readoutChars}ch` } as CSSProperties}>
+      <input
+        type="range"
+        className="rg"
+        id={id}
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        style={{ "--pct": `${rangePercentOf(value, spec)}%` } as CSSProperties}
+        aria-valuetext={formatOf(value)}
+        aria-describedby={describedBy}
+        aria-invalid={field.invalid ? true : undefined}
+        disabled={field.disabled}
+        {...lock.marks}
+        onKeyDown={lock.key(onKeyDown)}
+        onPointerDown={lock.pointer()}
+        onChange={(event) => change(snapRangeValue(Number(event.target.value), spec))}
+      />
+      <output className="rv" htmlFor={id} aria-hidden="true">
+        {formatOf(value)}
+      </output>
+    </span>
+  );
 }
+
+const noop = () => {};

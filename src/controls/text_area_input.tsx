@@ -59,7 +59,9 @@ export function TextAreaInput({
         value={value}
         placeholder={placeholder}
         disabled={field.disabled}
-        readOnly={readOnly}
+        // (D25) While the row saves: readOnly (the focus and the selection stay).
+        readOnly={readOnly === true || field.busy === true}
+        aria-busy={field.busy === true ? true : undefined}
         aria-invalid={field.invalid ? true : undefined}
         aria-describedby={describedBy}
         spellCheck={!mono}

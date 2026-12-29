@@ -6,6 +6,7 @@ import { retryAction } from "./field_label";
 import { RowMarks } from "./row_marks";
 import type { SaveState } from "./save_state";
 import { shownErrorOf } from "./shown_error";
+import { useRowBusy } from "./use_row_busy";
 import { useFrameClick } from "./use_frame_click";
 
 // (0.3.1, Jared 2026-12-29: "we need to make inputs that can be placed alone, well not within a
@@ -118,6 +119,7 @@ export function BareField({
   const invalid = error != null && error !== "";
   // The error place: a value error, or a failed save with its Retry.
   const shown = shownErrorOf(error, save);
+  const busy = useRowBusy(save);
   const classes = [
     "bare",
     size === "md" ? null : size,
@@ -140,7 +142,7 @@ export function BareField({
       <span id={`${id}-error`} className="sr" aria-live="polite">
         {shown?.text ?? ""}
       </span>
-      <FieldContext.Provider value={{ invalid, disabled }}>
+      <FieldContext.Provider value={{ invalid, disabled, busy }}>
         {children(id, describedByOf(id, undefined, shown?.text))}
       </FieldContext.Provider>
       <RowMarks save={save} />

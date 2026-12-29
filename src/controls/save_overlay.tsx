@@ -33,6 +33,12 @@ import type { SaveState } from "./save_state";
 //     overlay fades. So the hand-off has no jump.
 //   REMOVED: sw-hit, err-hit and tip-in. Reduced motion: .bad .sword rm-word-out 860ms; .bad .serr
 //     rm-err (a fade in at scale 1) then sm-out 240ms at 860ms; the path drawn at once.
+//   (rev 10b, Jared: "Sometimes the checkbox doesn't show up") The check and the "!" show in EVERY
+//   container. REMOVE the rule "div.bare .smark .sdot svg, .sgroup .sbody > .smark .sdot svg
+//   { display: none }" (base.css, "The icons show only in a row"); no rule may hide .sdot svg or
+//   .serr svg. A replay needs no key on .sdot or .serr: an outcome shows only after the entry of
+//   "Saving" ended (SaveOverlayPresenter), so a styled busy frame always lies between two outcomes,
+//   and the check and "!" animations start again from none.
 //   Containers: FieldRow, SelectRow, BareField, Tick and Switch put the disc first, at --lx, so the
 //   circles meet. SaveGroup has no disc in its body (the head says "Not saved"): its quiet overlay
 //   plays the same step at --lx and fades with no hand-off.
@@ -78,7 +84,7 @@ export function SaveOverlay({ save, voice }: SaveOverlayProps): JSX.Element {
         <Icon name="check" size={14} />
       </span>
       <span className="serr" aria-hidden="true">
-        <Icon name="alert" size={18} />
+        <Icon name="alert" size={16} />
       </span>
       {voice}
     </span>

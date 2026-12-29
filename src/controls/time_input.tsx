@@ -1,10 +1,11 @@
 import { useSignalValue } from "@j13b/react-state";
-import { type KeyboardEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { type ChangeEvent, type KeyboardEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { formatTime } from "../clock/format_time";
 import type { HourCycle, IsoTime } from "../clock/iso_time";
 import { DEFAULT_TIME_STEP, type TimeKey, TimePickerPresenter } from "../clock/time_picker_presenter";
 import { TIME_PLACEHOLDER_12, TIME_PLACEHOLDER_24, type TimeTextOutcome } from "../clock/time_text";
 import { Popover } from "../overlay/popover";
+import { busyLockOf } from "./busy_lock";
 import { useFieldState } from "./field_context";
 import { Icon } from "./icon";
 
@@ -66,6 +67,8 @@ export function TimeInput({
   onTyped,
 }: TimeInputProps): JSX.Element {
   const row = useFieldState();
+  // (D25) While the row saves: no typing, no list and no change.
+  const lock = busyLockOf(row.busy === true);
   const input = useRef<HTMLInputElement>(null);
   const anchor = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLUListElement | null>(null);
@@ -155,8 +158,10 @@ export function TimeInput({
         aria-describedby={describedBy}
         aria-invalid={row.invalid ? true : undefined}
         disabled={row.disabled}
-        onChange={(event) => picker.handleType(event.target.value)}
-        onKeyDown={(event) => {
+        {...lock.marks}
+        onPointerDown={lock.pointer()}
+        onChange={lock.change((event: ChangeEvent<HTMLInputElement>) => picker.handleType(event.target.value))}
+        onKeyDown={lock.key((event) => {
           if (event.key === "Enter") {
             event.preventDefault();
             commit();
@@ -164,7 +169,7 @@ export function TimeInput({
             event.preventDefault();
             picker.handleOpen(value);
           }
-        }}
+        })}
         onBlur={commit}
       />
       <button
@@ -176,7 +181,10 @@ export function TimeInput({
         aria-expanded={open}
         aria-controls={listId}
         disabled={row.disabled}
-        onClick={() => (open ? picker.handleClose() : picker.handleOpen(value))}
+        {...lock.marks}
+        onKeyDown={lock.key()}
+        onPointerDown={lock.pointer()}
+        onClick={lock.change(() => (open ? picker.handleClose() : picker.handleOpen(value)))}
       >
         <Icon name="clock" size={18} />
       </button>

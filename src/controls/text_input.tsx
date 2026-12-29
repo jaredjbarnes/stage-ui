@@ -99,7 +99,9 @@ export function TextInput({
         value={value}
         placeholder={placeholder}
         disabled={row.disabled}
-        readOnly={readOnly}
+        // (D25) While the row saves: readOnly (the focus, the caret and select-all stay).
+        readOnly={readOnly === true || row.busy === true}
+        aria-busy={row.busy === true ? true : undefined}
         aria-invalid={invalid || row.invalid ? true : undefined}
         aria-describedby={describedBy}
         autoComplete={autoComplete}

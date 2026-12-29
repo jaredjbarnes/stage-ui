@@ -6,6 +6,7 @@ import { TextAreaInput } from "./text_area_input";
 import { RowMarks } from "./row_marks";
 import type { SaveState } from "./save_state";
 import { shownErrorOf } from "./shown_error";
+import { useRowBusy } from "./use_row_busy";
 import { useFrameClick } from "./use_frame_click";
 
 // (design system 0.2.0) Multi-line text in a form. It is a row of a FormGroup with the label ABOVE
@@ -81,6 +82,7 @@ export function TextArea({
   const id = useId();
   const invalid = error != null && error !== "";
   const shown = shownErrorOf(error, save);
+  const busy = useRowBusy(save);
   const onFramePress = useFrameClick(disabled === true);
 
   return (
@@ -91,7 +93,7 @@ export function TextArea({
       <div className="fhead">
         <FieldLabel rowId={id} label={label} description={description} error={shown?.text} retry={shown?.retry} />
       </div>
-      <FieldContext.Provider value={{ invalid, disabled: disabled === true }}>
+      <FieldContext.Provider value={{ invalid, disabled: disabled === true, busy }}>
         <TextAreaInput
           id={id}
           describedBy={describedByOf(id, description, shown?.text)}

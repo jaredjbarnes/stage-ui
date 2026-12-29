@@ -4,6 +4,7 @@
 // by it (select, check, switch, range, the time and date buttons). A text input is readOnly
 // instead, so its keys need no block (arrows and select-all still work, and change nothing).
 export function busyKeyAllowed(key: string): boolean {
-  void key;
-  throw new Error("not implemented");
+  return BUSY_KEYS.has(key);
 }
+
+const BUSY_KEYS: ReadonlySet<string> = new Set(["Tab", "Escape"]);

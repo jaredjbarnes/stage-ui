@@ -6,6 +6,7 @@ import { SelectInput } from "./select_input";
 import { RowMarks } from "./row_marks";
 import type { SaveState } from "./save_state";
 import { shownErrorOf } from "./shown_error";
+import { useRowBusy } from "./use_row_busy";
 
 // (design system 0.2.0) A choice from a list, in a form: a row with the label left and the chosen
 // value right; the native select covers the whole row, so a click anywhere opens it (the stage-ui
@@ -57,11 +58,12 @@ export function SelectRow<K extends string>({
   const id = useId();
   const invalid = error != null && error !== "";
   const shown = shownErrorOf(error, save);
+  const busy = useRowBusy(save);
 
   return (
     <div className={`fr pick ring-in-within${shown != null ? " bad" : ""}${disabled ? " off" : ""}`}>
       <FieldLabel rowId={id} label={label} description={description} error={shown?.text} retry={shown?.retry} />
-      <FieldContext.Provider value={{ invalid, disabled: disabled === true }}>
+      <FieldContext.Provider value={{ invalid, disabled: disabled === true, busy }}>
         <SelectInput
           id={id}
           describedBy={describedByOf(id, description, shown?.text)}

@@ -5,6 +5,7 @@ import { describedByOf } from "./field_note";
 import type { SaveState } from "./save_state";
 import { RowMarks } from "./row_marks";
 import { shownErrorOf } from "./shown_error";
+import { useRowBusy } from "./use_row_busy";
 import { useFrameClick } from "./use_frame_click";
 
 // (design system 0.2.0) One field of a form: the label on the LEFT, the control on the RIGHT, in a
@@ -51,6 +52,7 @@ export function FieldRow({
   const invalid = error != null && error !== "";
   // The error place: a value error, or a failed save with its Retry.
   const shown = shownErrorOf(error, save);
+  const busy = useRowBusy(save);
   const onFramePress = useFrameClick(disabled);
 
   return (
@@ -59,7 +61,7 @@ export function FieldRow({
       onPointerDown={onFramePress}
     >
       <FieldLabel rowId={id} label={label} description={description} error={shown?.text} retry={shown?.retry} />
-      <FieldContext.Provider value={{ invalid, disabled }}>
+      <FieldContext.Provider value={{ invalid, disabled, busy }}>
         {children(id, describedByOf(id, description, shown?.text))}
       </FieldContext.Provider>
       <RowMarks save={save} unsaved={unsaved} />

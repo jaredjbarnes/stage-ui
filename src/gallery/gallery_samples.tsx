@@ -42,6 +42,8 @@ import type { IsoDay } from "../date/iso_day";
 import { Popover } from "../overlay/popover";
 import type { GalleryState } from "../testing/gallery_catalog";
 import { fixedToday } from "../time/fixed_today";
+import { RangeInputSample } from "./range_input_sample";
+import { SavePlayer } from "./save_player";
 
 // (design system 0.2.0) One sample for each component of GALLERY_CATALOG: a function of the state
 // that it draws. The handlers do nothing: the gallery shows the looks, not a flow. The focus state
@@ -769,6 +771,7 @@ export const GALLERY_SAMPLES: Readonly<Record<string, GallerySample>> = {
       <EmptyState text="No conversation matches this search." />
     ),
   SaveGroup: (state) => <SaveGroupSample state={state} />,
+  RangeInput: (state) => <RangeInputSample state={state} />,
   // (0.4.0 player) TO BUILD: the sample shows the SavePlayerPresenter player at the top in every
   // state (gallery/save_player_presenter.ts), then the rows; the state picks the save state below.
   // (rev 9) The save overlay over a row and a bare frame. The state picks the save state; a new
@@ -785,6 +788,7 @@ export const GALLERY_SAMPLES: Readonly<Record<string, GallerySample>> = {
 
     return (
       <>
+        <SavePlayer />
         <FormGroup>
           <FieldRow label="Title" save={save}>
             {(id, describedBy) => <TextInput id={id} describedBy={describedBy} value="Weekly review" onChange={none} />}

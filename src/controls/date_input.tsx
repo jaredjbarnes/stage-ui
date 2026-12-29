@@ -1,5 +1,5 @@
 import { useSignalValue } from "@j13b/react-state";
-import { type KeyboardEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { type ChangeEvent, type KeyboardEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { type DateKey, DatePickerPresenter } from "../date/date_picker_presenter";
 import { formatDay } from "../date/format_day";
 import { formatDayLong } from "../date/format_day_long";
@@ -13,6 +13,7 @@ import { Popover } from "../overlay/popover";
 import { localToday } from "../time/local_today";
 import type { Today } from "../time/today";
 import { Button } from "./button";
+import { busyLockOf } from "./busy_lock";
 import { useFieldState } from "./field_context";
 import { Icon } from "./icon";
 
@@ -146,6 +147,8 @@ export function DateInput({
   autoComplete = "off",
 }: DateInputProps): JSX.Element {
   const row = useFieldState();
+  // (D25) While the row saves: no typing, no calendar and no change.
+  const lock = busyLockOf(row.busy === true);
   // The element that the calendar anchors to and gives the focus back to: the field button, or the
   // calendar button of a typed field.
   const anchor = useRef<HTMLButtonElement>(null);
@@ -168,7 +171,7 @@ export function DateInput({
     if (outcome.kind === "day") onChange(outcome.day);
     else if (outcome.kind === "cleared") onChange(null);
   };
-  const toggle = () => (open ? picker.handleClose() : picker.handleOpen(value));
+  const toggle = lock.change(() => (open ? picker.handleClose() : picker.handleOpen(value)));
 
   return (
     <>
@@ -186,12 +189,14 @@ export function DateInput({
             aria-invalid={row.invalid ? true : undefined}
             disabled={row.disabled}
             spellCheck={false}
-            onChange={(event) => picker.handleType(event.target.value)}
-            onKeyDown={(event) => {
+            {...lock.marks}
+            onPointerDown={lock.pointer()}
+            onChange={lock.change((event: ChangeEvent<HTMLInputElement>) => picker.handleType(event.target.value))}
+            onKeyDown={lock.key((event) => {
               if (event.key !== "Enter") return;
               event.preventDefault();
               commit();
-            }}
+            })}
             onBlur={commit}
           />
           <button
@@ -203,6 +208,9 @@ export function DateInput({
             aria-expanded={open}
             aria-controls={calendarId}
             disabled={row.disabled}
+            {...lock.marks}
+            onKeyDown={lock.key()}
+            onPointerDown={lock.pointer()}
             onClick={toggle}
           >
             <Icon name="calendar" size={18} />
@@ -221,6 +229,9 @@ export function DateInput({
           aria-controls={calendarId}
           aria-describedby={describedBy}
           aria-invalid={row.invalid ? true : undefined}
+          {...lock.marks}
+          onKeyDown={lock.key()}
+          onPointerDown={lock.pointer()}
           onClick={toggle}
         >
           {value != null ? formatDay(value) : (placeholder ?? DATE_PLACEHOLDER)}

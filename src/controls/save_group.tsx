@@ -3,6 +3,7 @@ import { FocusScopeContext } from "../overlay/focus_scope_context";
 import { focusLeftGroup } from "./focus_left_group";
 import { Icon } from "./icon";
 import { QuietSaveMark } from "./quiet_save_mark";
+import { SaveGroupBusyContext } from "./save_group_busy_context";
 // (SAVE-LOCK) SaveGroup provides SaveGroupBusyContext = (save.kind === "saving") around its rows.
 import { saveGroupStateOf, type SaveGroupState } from "./save_group_state";
 import type { SaveState } from "./save_state";
@@ -130,7 +131,8 @@ export function SaveGroup({
           </div>
           {/* (rev 9, R4) ONE quiet save overlay over the rows: the head words already speak. */}
           <div className="sbody">
-            {children}
+            {/* (D25) Every member is locked while the group saves. */}
+            <SaveGroupBusyContext.Provider value={save.kind === "saving"}>{children}</SaveGroupBusyContext.Provider>
             <QuietSaveMark save={save} />
           </div>
         </div>

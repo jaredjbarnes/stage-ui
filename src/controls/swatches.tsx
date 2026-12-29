@@ -1,4 +1,5 @@
 import { type CSSProperties, type KeyboardEvent, useRef } from "react";
+import { busyLockOf } from "./busy_lock";
 import { useFieldState } from "./field_context";
 import { rovingIndexOf } from "./roving_index_of";
 
@@ -59,6 +60,8 @@ export function Swatches<K extends string>({
   onChange,
 }: SwatchesProps<K>): JSX.Element {
   const row = useFieldState();
+  const lock = busyLockOf(row.busy === true);
+  const change = lock.change(onChange);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const checked = choices.findIndex(({ key }) => key === value);
   const tabStop = checked < 0 ? 0 : checked;
@@ -77,7 +80,7 @@ export function Swatches<K extends string>({
     if (next == null || target == null) return;
     event.preventDefault();
     buttons.current[next]?.focus();
-    onChange(target.key);
+    change(target.key);
   };
 
   return (
@@ -88,6 +91,7 @@ export function Swatches<K extends string>({
       aria-labelledby={`${id}-label`}
       aria-describedby={describedBy}
       aria-invalid={row.invalid ? true : undefined}
+      {...lock.marks}
     >
       {choices.map((choice, at) => (
         <button
@@ -103,8 +107,9 @@ export function Swatches<K extends string>({
           tabIndex={at === tabStop ? 0 : -1}
           disabled={row.disabled}
           style={{ "--swatch": choice.color } as CSSProperties}
-          onClick={() => onChange(choice.key)}
-          onKeyDown={(event) => handleKey(event, at)}
+          onClick={() => change(choice.key)}
+          onPointerDown={lock.pointer()}
+          onKeyDown={lock.key((event) => handleKey(event, at))}
         />
       ))}
     </div>

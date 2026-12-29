@@ -1,3 +1,4 @@
+import { busyLockOf } from "./busy_lock";
 import { useFieldState } from "./field_context";
 import { Icon } from "./icon";
 
@@ -25,6 +26,9 @@ export interface CheckInputProps {
 
 export function CheckInput({ id, describedBy, labelledBy, checked, onToggle }: CheckInputProps): JSX.Element {
   const field = useFieldState();
+  // (D25) While the row saves: no toggle. React puts a controlled checkbox back by itself.
+  const lock = busyLockOf(field.busy === true);
+  const toggle = lock.change(onToggle);
 
   return (
     <>
@@ -37,7 +41,10 @@ export function CheckInput({ id, describedBy, labelledBy, checked, onToggle }: C
         aria-invalid={field.invalid ? true : undefined}
         aria-labelledby={labelledBy}
         aria-describedby={describedBy}
-        onChange={() => onToggle()}
+        {...lock.marks}
+        onKeyDown={lock.key()}
+        onPointerDown={lock.pointer()}
+        onChange={() => toggle()}
       />
       <span className="tk" aria-hidden="true">
         <Icon name="check" size={14} strokeWidth={2.4} />

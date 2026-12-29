@@ -2050,7 +2050,7 @@ div.bare.xs {
 }
 
 /* The Button surface of a chooser: var(--raise) on hover. A disabled frame does not change. */
-div.bare:not(.off):not(:has(> .tk)):not(:has(> .sw)):hover {
+div.bare:not(.off):not(:has(> .tk)):not(:has(> .sw)):not(:has(> .rng)):hover {
   background: var(--raise);
 }
 
@@ -2076,8 +2076,8 @@ div.bare.ghost {
   color: var(--muted);
 }
 
-div.bare.ghost:not(.off):not(:has(> .tk)):not(:has(> .sw)):hover,
-div.bare.ghost:not(.off):not(:has(> .tk)):not(:has(> .sw)):focus-within {
+div.bare.ghost:not(.off):not(:has(> .tk)):not(:has(> .sw)):not(:has(> .rng)):hover,
+div.bare.ghost:not(.off):not(:has(> .tk)):not(:has(> .sw)):not(:has(> .rng)):focus-within {
   background: var(--raise);
   color: var(--ink);
 }
@@ -2814,9 +2814,21 @@ div.bare.xs .smark {
   z-index: 1;
 }
 
+/* (rev 10, D24) The error mark IS the error disc of the row: the same 22 px box at the content
+   start (--lx), the same alert icon (16 px), so the hand-off at the end has no jump. --ey is its
+   centre line: 50%, or the label line of a TextArea. */
 .smark .serr {
-  left: 0;
+  left: var(--lx);
+  top: var(--ey, 50%);
   color: var(--bad);
+  transform: scale(0);
+  z-index: 1;
+  border-radius: 0;
+}
+
+/* A TextArea: the disc sits on the label line (.fhead: 14 px padding + half of its 22 px). */
+.fr.stack > .smark {
+  --ey: 25px;
 }
 
 /* 1. SAVING: the veil fades in; the word comes from the left edge to the label, then shimmers. */
@@ -2873,35 +2885,38 @@ div.bare.xs .smark {
   animation: chk-draw 860ms linear forwards;
 }
 
-/* 3. FAILED: the error mark comes in at the left and hits the word; the word gives and turns
-   red; all fades. Then the disc shows at the label (the from-save ErrorTip). */
+/* 3. FAILED (rev 10, D24, 1100 ms, the mirror of SAVED): the red dot appears first, at the place
+   and size of the disc that stays (0-180); the word moves right, clear of the dot (0-300); it goes
+   back left into the dot while the dot grows (300-560); the "!" draws (560-700); the dot goes back
+   to the disc size (to 860); the overlay fades (860-1100) over the disc of the row. */
 .smark.bad .sveil {
   opacity: 1;
-  animation: sm-out 260ms ease-in 740ms forwards;
+  animation: sm-out 240ms ease-in 860ms forwards;
 }
 
 .smark.bad .sword {
   opacity: 1;
-  animation:
-    sw-hit 600ms linear forwards,
-    sm-out 260ms ease-in 740ms forwards;
+  animation: sw-back 560ms linear forwards;
 }
 
 .smark.bad .serr {
+  opacity: 1;
   animation:
-    err-hit 600ms linear forwards,
-    sm-out 260ms ease-in 740ms forwards;
+    err-life 860ms linear forwards,
+    sm-out 240ms ease-in 860ms forwards;
 }
 
+.smark.bad .serr svg path {
+  stroke-dasharray: 20;
+  stroke-dashoffset: 20;
+  opacity: 0;
+  animation: bang-draw 860ms linear forwards;
+}
+
+/* The disc of the row is there under the overlay from 860 ms, in the same place and size. */
 .fr > .ftip.from-save,
 div.bare > .ftip.from-save {
-  animation: tip-in 220ms ease-out 980ms both;
-}
-
-/* The icons show only in a row: a bare frame is compact, a SaveGroup says it in its head. */
-div.bare .smark .sdot svg,
-.sgroup .sbody > .smark .sdot svg {
-  display: none;
+  animation: tip-hand 1ms linear 860ms both;
 }
 
 @keyframes sm-in {
@@ -3002,56 +3017,74 @@ div.bare .smark .sdot svg,
   }
 }
 
-@keyframes sw-hit {
-  0%,
-  68% {
-    transform: translateY(-50%);
-  }
-  73% {
-    transform: translateY(-50%) translateX(6px) scaleX(0.9);
-    color: var(--bad);
-  }
-  84% {
-    transform: translateY(-50%) translateX(-2px);
-    color: var(--bad);
-  }
-  100% {
-    transform: translateY(-50%);
-    color: var(--bad);
-  }
-}
-
-@keyframes err-hit {
+/* The disc circle (the 16 px icon) is scale 1. It appears at 1 (the disc size), grows to 1.85
+   and 1.65 as it takes the word (the 1.12 and 1 of the green dot), and ends at 1. */
+@keyframes err-life {
   0% {
-    left: 0;
-    opacity: 0;
-    transform: scale(0.6);
+    transform: scale(0);
   }
-  30% {
-    left: 2px;
-    opacity: 1;
+  21% {
     transform: scale(1);
   }
-  70% {
-    left: calc(var(--lx) - 20px);
+  54% {
+    transform: scale(1);
   }
-  80% {
-    left: calc(var(--lx) - 25px);
+  65% {
+    transform: scale(1.85);
+  }
+  72%,
+  86% {
+    transform: scale(1.65);
   }
   100% {
-    left: calc(var(--lx) - 22px);
-    opacity: 1;
+    transform: scale(1);
   }
 }
 
-@keyframes tip-in {
+@keyframes bang-draw {
+  0%,
+  62% {
+    opacity: 0;
+    stroke-dashoffset: 20;
+  }
+  64% {
+    opacity: 1;
+  }
+  80%,
+  100% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes tip-hand {
   from {
     opacity: 0;
-    transform: scale(0.6);
   }
   to {
     opacity: 1;
-    transform: scale(1);
+  }
+}
+
+/* The word moves right (0-300 ms, ease-out) by the dot width and a little more (22 + 12 px), so
+   the dot at its start never covers it; then back left into the dot (300-560 ms, the ease-in of
+   sw-into); it fades at the end, under the dot. */
+@keyframes sw-back {
+  0% {
+    transform: translateY(-50%) translateX(0);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  54% {
+    transform: translateY(-50%) translateX(34px);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.75, 0);
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-50%) translateX(calc(-100% + 11px));
+    opacity: 0;
   }
 }
 
@@ -3109,7 +3142,7 @@ div.bare .smark .sdot svg,
   0% {
     opacity: 0;
   }
-  30%,
+  20%,
   100% {
     opacity: 1;
   }
@@ -3138,16 +3171,20 @@ div.bare .smark .sdot svg,
   }
 
   .smark.bad .sword {
-    color: var(--bad);
-    animation: sm-out 260ms ease-in 740ms forwards;
+    animation: rm-word-out 860ms linear forwards;
   }
 
   .smark.bad .serr {
-    left: calc(var(--lx) - 22px);
     transform: none;
     animation:
-      rm-err 600ms linear forwards,
-      sm-out 260ms ease-in 740ms forwards;
+      rm-err 860ms linear forwards,
+      sm-out 240ms ease-in 860ms forwards;
+  }
+
+  .smark.bad .serr svg path {
+    opacity: 1;
+    stroke-dashoffset: 0;
+    animation: none;
   }
 
   .fr > .ftip.from-save,
@@ -3237,4 +3274,134 @@ div.bare:has(> .tk)::after {
 div.bare:has(> .sw)::after {
   inset: -4px;
   border-radius: 16px;
+}
+
+/* ─── (0.4.0, RANGE, D26) RangeInput: a slider and its value (range_input.tsx) ───────────────
+   Neutral by the colour rule: the fill and the thumb are var(--p), the rest of the track is
+   var(--line2). The view sets --pct (the place of the value, 0% to 100%) and --rv-ch (the width of
+   the readout, so it does not move). No ring class on .rng: the row draws the one ring. */
+.rng {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 0 1 260px;
+  min-width: 120px;
+  margin-left: auto;
+  --rg-h: 4px;
+  --rg-thumb: 18px;
+}
+
+.rng .rg {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  min-width: 60px;
+  height: var(--rg-thumb);
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.rng .rg:focus {
+  outline: none;
+}
+
+.rng .rg::-webkit-slider-runnable-track {
+  height: var(--rg-h);
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--p) 0 var(--pct), var(--line2) var(--pct) 100%);
+}
+
+.rng .rg::-moz-range-track {
+  height: var(--rg-h);
+  border-radius: 999px;
+  background: var(--line2);
+}
+
+.rng .rg::-moz-range-progress {
+  height: var(--rg-h);
+  border-radius: 999px;
+  background: var(--p);
+}
+
+.rng .rg::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: var(--rg-thumb);
+  height: var(--rg-thumb);
+  margin-top: calc((var(--rg-h) - var(--rg-thumb)) / 2);
+  border-radius: 50%;
+  background: var(--p);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  transition: transform 0.12s var(--ease);
+}
+
+.rng .rg::-moz-range-thumb {
+  width: var(--rg-thumb);
+  height: var(--rg-thumb);
+  border: 0;
+  border-radius: 50%;
+  background: var(--p);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  transition: transform 0.12s var(--ease);
+}
+
+.rng .rg:active::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+
+.rng .rg:active::-moz-range-thumb {
+  transform: scale(1.12);
+}
+
+.rng .rv {
+  font: 13px var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  min-width: var(--rv-ch, 4ch);
+  text-align: right;
+}
+
+.fr:has(> .rng) {
+  cursor: default;
+}
+
+/* A bare range has no box, as a bare toggle. The ring draws outside. */
+div.bare:has(> .rng) {
+  height: auto;
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+}
+
+div.bare:has(> .rng)::after {
+  inset: -4px;
+}
+
+div.bare.sm > .rng {
+  --rg-thumb: 16px;
+}
+
+div.bare.xs > .rng {
+  --rg-h: 3px;
+  --rg-thumb: 12px;
+  gap: 8px;
+}
+
+div.bare.xs > .rng .rv {
+  font-size: 12px;
+}
+
+.off .rng .rg {
+  cursor: default;
+}
+
+/* One rule for each engine: a list with an unknown vendor pseudo-element drops the whole rule. */
+@media (prefers-reduced-motion: reduce) {
+  .rng .rg::-webkit-slider-thumb {
+    transition: none;
+  }
+
+  .rng .rg::-moz-range-thumb {
+    transition: none;
+  }
 }

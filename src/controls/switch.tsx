@@ -6,6 +6,7 @@ import { retryAction } from "./field_label";
 import { RowMarks } from "./row_marks";
 import type { SaveState } from "./save_state";
 import { shownErrorOf } from "./shown_error";
+import { useRowBusy } from "./use_row_busy";
 import { SwitchInput } from "./switch_input";
 
 // (0.4.0, TOGGLE, Jared 2026-12-29: "We also need a toggle buttons") THE on/off SETTING that works
@@ -45,6 +46,7 @@ export function Switch({ label, detail, on, disabled, onToggle, unsaved = false,
   const id = useId();
   // A Switch has no value error: its error place shows only a failed save.
   const shown = shownErrorOf(undefined, save);
+  const busy = useRowBusy(save);
 
   return (
     // htmlFor: the label names the switch, also when a Retry disc (a button) comes first.
@@ -58,7 +60,7 @@ export function Switch({ label, detail, on, disabled, onToggle, unsaved = false,
         </span>
         {detail != null ? <span className="d">{detail}</span> : null}
       </span>
-      <FieldContext.Provider value={{ invalid: false, disabled: disabled === true }}>
+      <FieldContext.Provider value={{ invalid: false, disabled: disabled === true, busy }}>
         <SwitchInput id={id} labelledBy={`${id}-label`} describedBy={describedByOf(id, undefined, shown?.text)} on={on} onToggle={onToggle} />
       </FieldContext.Provider>
       {/* (D23) The failed-save voice of the row: always present, so a change is said once. */}

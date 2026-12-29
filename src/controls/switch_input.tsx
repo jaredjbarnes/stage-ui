@@ -1,3 +1,4 @@
+import { busyLockOf } from "./busy_lock";
 import { useFieldState } from "./field_context";
 
 // (0.4.0, TOGGLE) The switch itself, for a Switch row or a BareField:
@@ -22,6 +23,9 @@ export interface SwitchInputProps {
 
 export function SwitchInput({ id, describedBy, labelledBy, on, onToggle }: SwitchInputProps): JSX.Element {
   const field = useFieldState();
+  // (D25) While the row saves: no toggle. React puts a controlled checkbox back by itself.
+  const lock = busyLockOf(field.busy === true);
+  const toggle = lock.change(onToggle);
 
   return (
     <>
@@ -35,7 +39,10 @@ export function SwitchInput({ id, describedBy, labelledBy, on, onToggle }: Switc
         disabled={field.disabled}
         aria-labelledby={labelledBy}
         aria-describedby={describedBy}
-        onChange={() => onToggle()}
+        {...lock.marks}
+        onKeyDown={lock.key()}
+        onPointerDown={lock.pointer()}
+        onChange={() => toggle()}
       />
       <span className="sw" aria-hidden="true">
         <span className="knob" />
