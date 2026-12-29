@@ -247,6 +247,9 @@ function HeadState({ state }: { state: SaveGroupState }): JSX.Element {
           Not saved{" "}
           <button
             type="button"
+            // (review part d, BUG-D04, CHANGE) Retry unmounts with the failed state. Its onClick FIRST
+            // focuses firstMemberControlOf(body), THEN calls onRetry, so the focus stays in the group
+            // and no leave (and no second onCommit) comes.
             className="smark-retry ring-in"
             aria-label="Not saved. Retry"
             onClick={state.onRetry}

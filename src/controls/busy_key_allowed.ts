@@ -8,3 +8,21 @@ export function busyKeyAllowed(key: string): boolean {
 }
 
 const BUSY_KEYS: ReadonlySet<string> = new Set(["Tab", "Escape"]);
+
+// (review part d, BUG-D03, CHANGE) A key chord or a function key is not an edit: Cmd+C, Ctrl+A,
+// Cmd+W, Cmd+F, F5 and F12 must work while saving. The real guard is lock.change (a change is
+// dropped); the key block only stops the native behaviour. busyKeyPasses REPLACES busyKeyAllowed:
+// true for Tab, Escape, any key with metaKey or ctrlKey, and F1..F24; false for the rest (Alt is
+// not a pass: Alt+ArrowDown opens a select). busy_lock.ts calls busyKeyPasses(event). REMOVE
+// busyKeyAllowed then.
+export interface BusyKey {
+  key: string;
+  metaKey: boolean;
+  ctrlKey: boolean;
+  altKey: boolean;
+}
+
+export function busyKeyPasses(event: BusyKey): boolean {
+  void event;
+  throw new Error("not implemented");
+}

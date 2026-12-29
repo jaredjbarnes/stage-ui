@@ -12,6 +12,8 @@ export interface SegOption<K extends string> {
 // to 4 named views; a choice of more is a SelectRow.
 // (0.3.1, SIZE) A segment is sm of the control scale (36 px); small is xs (32 px). No change of size.
 // A pill track of mutually exclusive choices; the selected segment is filled.
+// (review part d, BUG-D02, CHANGE) Segmented reads the lock too (useFieldState, busyLockOf): in a
+// saving row, a press or an arrow changes nothing. Outside a row (the view tabs), busy is false.
 export function Segmented<K extends string>({
   options,
   value,

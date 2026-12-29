@@ -49,6 +49,10 @@ export type ToggleGroupProps<K extends string> =
   | SingleToggleGroupProps<K>
   | MultipleToggleGroupProps<K>;
 
+// (review part d, BUG-D02, CHANGE) ToggleGroup reads useFieldState() and busyLockOf(field.busy):
+// each item gets lock.marks, its click goes through lock.change, its keydown through lock.key, and
+// a roving arrow move that would change the value is dropped. A ToggleGroup in a saving FieldRow
+// or SaveGroup takes no change, as R5 put its save on the row. Outside a row, busy is false.
 export function ToggleGroup<K extends string>(props: ToggleGroupProps<K>): JSX.Element {
   return props.mode === "single" ? <SingleGroup {...props} /> : <MultipleGroup {...props} />;
 }

@@ -27,6 +27,9 @@ const SAVE_DID_NOT_FINISH = "The save did not finish";
 const SAVING: SaveState = { kind: "saving" };
 const SAVED: SaveState = { kind: "saved" };
 
+// (review part d, suspicion) A write that never answers keeps the row "saving" (and locked, D25).
+// The time limit belongs to the app's write (it knows its server): the write rejects or answers a
+// reason after its own time limit. stage-ui does not pick one.
 export class SaveStatusPresenter {
   private readonly _state = new Signal<SaveState>(SAVE_IDLE);
   private readonly _settleMs: number;

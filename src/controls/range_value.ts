@@ -55,6 +55,8 @@ export function rangePercentOf(value: number, spec: RangeSpec): number {
 }
 
 // The default readout: the value with the decimals of the step ("1.0", "70", "0.70").
+// (review part d, BUG-D05, CHANGE) The decimals are the larger of the step and min decimals, the
+// same as snapRangeValue: min 0.05, step 0.1 gives "0.05" and "0.15", never "0.1".
 export function defaultRangeFormat(value: number, spec: RangeSpec): string {
   return value.toFixed(rangeDecimalsOf(spec.step));
 }

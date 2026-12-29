@@ -53,6 +53,9 @@ export interface TimeInputProps {
   onTyped?: (outcome: TimeTextOutcome) => void;
 }
 
+// (review part d, BUG-D01, CHANGE) The open list is part of the lock (D25): its onKeyDown goes
+// through lock.key (Escape still closes it) and each option click through lock.change(pick). So a
+// pick or an Enter in the list while the row saves changes nothing. The list may stay open.
 export function TimeInput({
   id,
   describedBy,

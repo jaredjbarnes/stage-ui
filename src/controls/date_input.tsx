@@ -132,6 +132,8 @@ function isDateKey(key: string): key is DateKey {
   return DATE_KEYS.has(key);
 }
 
+// (review part d, BUG-D01, CHANGE) The calendar is part of the lock (D25): a day pick, the clear
+// action and the calendar keys go through lock.change and lock.key, as the box does.
 export function DateInput({
   id,
   describedBy,

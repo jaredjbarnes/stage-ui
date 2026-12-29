@@ -20,6 +20,9 @@ export interface SavePlayerConfig {
   schedule?: Schedule;
 }
 
+// (review part d, BUG-D06, CHANGE) The write given to track() makes a NEW fake answer at each call
+// (() => this._fakeWrite(outcome, delay) with the CURRENT outcome and delay), so Retry of a failed
+// save plays a fresh save with the choice of now, not the old resolved answer.
 export class SavePlayerPresenter {
   private readonly _schedule: Schedule;
   private readonly _status: SaveStatusPresenter;
