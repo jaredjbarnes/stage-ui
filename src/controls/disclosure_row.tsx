@@ -6,9 +6,9 @@ import { useDisclosureState } from "./use_disclosure_state";
 
 // (0.4.0, ACCORDION) The accordion INSIDE a FormGroup: a row that looks like NavRow, but its chevron
 // turns down (rotate(90deg)) and its child rows open in place, under it, in the same card.
-//   <div class="fr disc[ bad][ open]">
+//   <div class="fr disc ring-in-within[ bad][ open]">
 //     [<ErrorTip rowId={id} label={label} text={error} />]
-//     <button type="button" class="disc-btn ring-in" id={`${id}-head`} aria-expanded={open}
+//     <button type="button" class="disc-btn" id={`${id}-head`} aria-expanded={open}
 //             aria-controls={`${id}-rows`} disabled>
 //       <span class="l">{label}</span>[<span class="v">{summary}</span>]
 //       <Icon name="chev" size={16} className="disc-chev" />
@@ -18,6 +18,13 @@ import { useDisclosureState } from "./use_disclosure_state";
 //     {children}   (FieldRow, SelectRow, Tick, Switch, NavRow …: the same thin line between rows,
 //                   and an indent of 18 px on the left, so the person sees that they belong to it)
 //   </div>
+// (fix batch, ACC-RING2, Jared: "thats a bit weird too") ONE ring for the row, on the row host,
+// the same as a FieldRow: div.fr.disc carries ring-in-within (inset 3px, radius 12px). The button
+// has NO ring-in: with it, .fr:has(:focus-visible) drew the row ring AND .ring-in:focus-visible drew
+// a second ring on the button box (which starts after the 18 px row padding and cuts the chevron).
+// ringHostOf(button) is then div.fr.disc, so the sticky mark (D17) goes on the row too.
+// NavRow has no double: it is one element (button.fr.nav.ring-in) with one ::after. The
+// DisclosureSection head has no .fr around it, so its one ring is on .dsec-btn (ACC-09).
 // A fragment: the head row and the rows are children of the FormGroup card, so the card radius and
 // the row lines do not change. Closed rows stay in the DOM with `hidden` (aria-controls needs the
 // element; a hidden row is not focusable and not read).

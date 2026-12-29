@@ -11,6 +11,10 @@ import type { SaveState } from "./save_state";
 //     under reduced motion). entered = true; a pending outcome shows now.
 //   A view where the entry has no animation (animation-name none) calls handleEnterEnd at once.
 //   A new saving resets entered and drops a pending outcome.
+//   (review C-UI040-R6, CHANGE) A saving that comes while the step is already "busy" changes
+//   nothing: no new entry plays (the class does not change, so no animationend comes). It is the
+//   same save, or a render that made a new { kind: "saving" } object. Only a saving from idle, done
+//   or bad starts an entry.
 export type SaveOverlayStep = "idle" | "busy" | "done" | "bad";
 
 export class SaveOverlayPresenter {

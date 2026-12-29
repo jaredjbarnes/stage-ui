@@ -145,7 +145,8 @@ p {
  *   .ring-in            on the focusable element (button, a, [tabindex]): ::after at inset 3px with
  *                       radius calc(var(--r) - 3px), on :focus-visible.
  *   .ring-in-within     on the wrapper of an input, a textarea or a select (they cannot draw
- *                       ::after): ::after at inset 3px, on :focus-within. A text input shows the
+ *                       ::after): ::after at inset 3px, on :has(:focus-visible) or [data-focus-ring] (D17; not
+ *                       :focus-within). A text input shows the
  *                       ring on ANY focus (the browser gives :focus-visible to text fields on click).
  *   [data-ring="on"]    the same ring with no focus: the gallery and the tests use it to show the
  *                       focus state still.

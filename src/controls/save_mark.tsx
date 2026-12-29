@@ -36,6 +36,12 @@ import type { SaveState } from "./save_state";
 //     <span class="sr" aria-live="polite">{"" | "Saving" | "Saved" | `Not saved: ${reason}`}</span>
 //   </span>
 // The live words follow the SAVE STATE at once (not the step), so a screen reader hears the truth.
+// (review C-UI040-R4, CHANGE: one voice for each fact) The span.sr live words say PROGRESS only:
+// idle "", saving "Saving", saved "Saved", failed "". A failed save is said once, by the error place
+// (the live `${id}-error` span of FieldLabel or BareField, which holds shownErrorOf(...).text).
+// SaveGroup says the state in its head words, so it renders QuietSaveMark (quiet_save_mark.tsx):
+// the same span.smark and parts, with no live span. Both share one internal part, so the markup
+// cannot drift.
 // The ErrorTip of a failed save appears with the class from-save (it fades in after the overlay).
 // Each container (FieldRow, BareField, SelectRow, TextArea, Tick, Switch, ToggleGroup) renders
 // <SaveMark save={save} /> as its LAST child when `save` is given, and its ErrorTip from
