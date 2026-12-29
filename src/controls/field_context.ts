@@ -11,7 +11,7 @@ import { createContext, useContext } from "react";
 //   TextInput, TextAreaInput: readOnly, aria-busy="true".
 //   SelectInput, CheckInput, SwitchInput, RangeInput, TimeInput, DateInput, Swatches:
 //     aria-busy="true" and aria-disabled="true"; onChange or onToggle is not called; keydown with a
-//     key that busyKeyAllowed refuses -> preventDefault; a pointerdown that would open or change
+//     key that busyKeyPasses refuses -> preventDefault; a pointerdown that would open or change
 //     -> preventDefault (and focus the control by script). A controlled checkbox reverts itself.
 // The overlay keeps pointer-events none: the block lives on the control. On failed or saved the
 // row is not busy, so the field is editable at once (Retry and edits work).

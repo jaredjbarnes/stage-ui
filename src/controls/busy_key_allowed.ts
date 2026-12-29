@@ -1,14 +1,12 @@
-// (0.4.0, SAVE-LOCK, Jared: "I think we should disable it while its saving too") Pure. Whether a key
-// still works on a control while its row saves. Tab moves the focus and Escape closes or reverts
-// (the app model decides), so they pass. Every other key is blocked on a control that would change
-// by it (select, check, switch, range, the time and date buttons). A text input is readOnly
-// instead, so its keys need no block (arrows and select-all still work, and change nothing).
-// (review part d, BUG-D03, CHANGE) A key chord or a function key is not an edit: Cmd+C, Ctrl+A,
-// Cmd+W, Cmd+F, F5 and F12 must work while saving. The real guard is lock.change (a change is
-// dropped); the key block only stops the native behaviour. busyKeyPasses REPLACES busyKeyAllowed:
-// true for Tab, Escape, any key with metaKey or ctrlKey, and F1..F24; false for the rest (Alt is
-// not a pass: Alt+ArrowDown opens a select). busy_lock.ts calls busyKeyPasses(event). REMOVE
-// busyKeyAllowed then.
+// (0.4.0, SAVE-LOCK, D25; review part d, D29) Pure. Whether a key passes on a control while its
+// row saves. The real guard is lock.change (a change is dropped); this block only stops the native
+// behaviour of a key on a control that would change by it (select, check, switch, range, toggle,
+// the time and date buttons). A text input is readOnly instead, so its keys need no block.
+// It passes: Tab (moves the focus), Escape (closes, or reverts: the app model decides), any key
+// with metaKey or ctrlKey (Cmd+C, Ctrl+A, Cmd+W, Cmd+F: a chord is not an edit) and F1..F24.
+// It blocks the rest. Alt is not a pass: Alt+ArrowDown opens a select. busy_lock.ts calls it.
+// (part d check) RENAME this file to busy_key_passes.ts (one file, named for its function); the
+// test import moves with it.
 export interface BusyKey {
   key: string;
   metaKey: boolean;

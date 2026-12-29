@@ -22,7 +22,7 @@ import { defaultRangeFormat, type RangeSpec, rangeKeyValue, rangePercentOf, snap
 //   differs). Pointer: the native drag; onChange(snapRangeValue(Number(event.target.value))).
 // No ring class on span.rng: the row (FieldRow .fr, BareField div.bare) draws the one ring (D21).
 // While the row saves (field.busy, see field_context.ts) the control takes no change: keys other
-//   than busyKeyAllowed are blocked, the pointerdown is blocked (preventDefault, then focus the
+//   than busyKeyPasses lets through are blocked, the pointerdown is blocked (preventDefault, then focus the
 //   input by script so the focus and the ring stay), and onChange is not called.
 // Look (css/base.css, from save-states-mock.html rev 10; neutral by the colour rule, D22):
 //   .rng { display flex; align-items center; gap 12px; flex 0 1 260px; min-width 120px;
