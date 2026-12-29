@@ -54,9 +54,12 @@ describe("The CSS of the fix batch (stage-ui 0.4.0)", () => {
       backface: lastValue(top, ".btn", "backface-visibility"),
       smoothing: lastValue(top, ".btn", "-webkit-font-smoothing"),
     }).toEqual({ backface: "hidden", smoothing: "antialiased" });
+    // (C-UI040-06) The press rules carry the two guards of STAGE-PRESS-02, so ".btn:active" and
+    // ".btn[data-pressed]" of the scenario name the guarded press rules.
+    const guards = ':not(:disabled):not([aria-busy="true"])';
     expect(
-      [".btn:hover:not(:disabled)", ".btn:focus-visible", ".btn:active", ".btn[data-pressed]"].map((selector) =>
-        lastValue(top, selector, "will-change")
+      [".btn:hover:not(:disabled)", ".btn:focus-visible", `.btn:active${guards}`, `.btn[data-pressed]${guards}`].map(
+        (selector) => lastValue(top, selector, "will-change")
       )
     ).toEqual(["transform", "transform", "transform", "transform"]);
     expect(presses.length).toBeGreaterThan(0);
