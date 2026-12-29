@@ -52,10 +52,20 @@ export interface RangeInputProps extends RangeSpec {
   value: number;
   onChange: (value: number) => void;
   format?: (value: number) => string;
-  // (Jared: the save cycle on a range) The value is final: called on the pointerup that ends a
-  // press or a drag, and on the keyup of a range key, with snapRangeValue(Number(input.value)).
-  // onChange follows the drag; onCommit is where an app starts a save, so a drag makes ONE save.
-  // While the row saves (D25) it is not called.
+  // (Jared: the save cycle on a range; D32, BUG-E01) onCommit gets the value at the END OF A MOVE,
+  // and only when the value changed during the move. onChange follows the drag; onCommit is where
+  // an app starts a save, so one move makes at most ONE save.
+  //   A move STARTS on a primary pointerdown on the input (button 0; the busy lock already refuses
+  //   it while the row saves), or on the keydown of a range key when no move is open. The start
+  //   keeps the `value` prop of that moment. The pointerdown also calls
+  //   setPointerCapture(pointerId) (when the element has it), so the let-go reaches the input in
+  //   every engine (S-E01).
+  //   A move ENDS on pointerup, pointercancel (a touch drag that becomes a scroll, S-E02), the keyup
+  //   of a range key, or blur. The end reads snapRangeValue(Number(input.value)) and calls
+  //   rangeMoveEnd(start, final) (range_value.ts). A number goes to onCommit; null sends nothing
+  //   (no open move: a stray pointerup or a right-click; or no change: S-E03, ArrowRight at max).
+  //   The open move is a ref in the view (number | null), cleared at each end.
+  // While the row saves (D25) no move starts, and a commit is dropped by the lock.
   onCommit?: (value: number) => void;
 }
 

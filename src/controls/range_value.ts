@@ -80,3 +80,9 @@ const RANGE_KEY_MOVES: ReadonlyMap<string, RangeKeyMove> = new Map(Object.entrie
 function gridDecimalsOf(spec: RangeSpec): number {
   return Math.max(rangeDecimalsOf(spec.step), rangeDecimalsOf(spec.min));
 }
+
+// (D32, BUG-E01) The end of a slider move: the value to commit, or null. null when no move is open
+// (start null) or when the final value equals the start (no change). Pure; the view keeps start.
+export function rangeMoveEnd(start: number | null, final: number): number | null {
+  throw new Error("not implemented");
+}

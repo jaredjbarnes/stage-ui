@@ -42,6 +42,14 @@ import type { SaveState } from "./save_state";
 //   Containers: FieldRow, SelectRow, BareField, Tick and Switch put the disc first, at --lx, so the
 //   circles meet. SaveGroup has no disc in its body (the head says "Not saved"): its quiet overlay
 //   plays the same step at --lx and fades with no hand-off.
+//   (D32, BUG-E02) A bare Tick or Switch frame has 7 px padding (D31), so its overlay uses
+//   --lx: 7px and --dx: 7px: the failed disc lands on the ErrorTip disc (no jump) and the saved dot
+//   sits on the control box. The frame (36 or 54 px wide) has no room for a word, so in it
+//   .sword is display none: the saving step is the veil and the lock; the voice (QuietSaveMark)
+//   still says "Saving", "Saved" and "Not saved". css/base.css:
+//     div.bare:has(> .tk) .smark, div.bare:has(> .sw) .smark { --lx: 7px; --dx: 7px }
+//     div.bare:has(> .tk) .smark .sword, div.bare:has(> .sw) .smark .sword { display: none }
+//   (These selectors have more weight than div.bare.sm .smark and div.bare.xs .smark.)
 export interface SaveOverlayProps {
   save: SaveState;
   voice?: ReactNode;
