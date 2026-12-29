@@ -12,6 +12,8 @@ import type { ParsedTimeText } from "./time_text";
 //                 3 PM); cycle 24 -> 09:00, 09:30.
 //   "13:00 pm", "9:75", "25:00", "0 am" -> refused no_such_time
 //   "noon-ish", "9:3:0", "abc" -> refused not_a_time
+// (review part b, S-04, CHANGE) Also: dots in am/pm ("9:30 a.m.", "9 p.m.") and spaces around the
+// colon ("9 : 30") are taken.
 export function parseTypedTime(text: string, cycle: HourCycle): ParsedTimeText {
   const typed = text.trim().toLowerCase();
 

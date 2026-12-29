@@ -56,7 +56,16 @@ export interface ButtonProps {
   onClick?: () => void;
   // Extra content after the label (a count). Not for layout.
   trailing?: ReactNode;
-  // (0.4.0, S9 Tooltip) A short tip on hover and on keyboard focus: what the button does, or its
+  // (D1 rev, Jared: "the text within the button just jumps around"; he keeps the label scaling with
+// the button) CHANGE: the scale stays as it is (scale(0.96) primary, scale(0.98) others; no ::before).
+// The jitter is the text drawn again at each frame: the label is laid out at each sub-pixel size
+// and its anti-aliasing changes when the transform starts. CSS:
+//   .btn { backface-visibility: hidden; -webkit-font-smoothing: antialiased; }
+//   .btn:hover:not(:disabled), .btn:focus-visible, .btn:active, .btn[data-pressed]
+//     { will-change: transform; }   (the layer exists BEFORE the press, so the GPU scales a bitmap)
+// No change of padding, border width, font-weight or letter-spacing on press (checked: none today).
+// The transform values do not change, so the PRESS scenarios on scale stay.
+// (0.4.0, S9 Tooltip) A short tip on hover and on keyboard focus: what the button does, or its
   // shortcut ("Search (/)"). The button draws <span class="tip" role="tooltip" id={`${id}-tip`}>
   // {tooltip}</span> inside it and gets aria-describedby={`${id}-tip`} and the class `has-tip`.
   // CSS: the tip is below the button, centered, var(--pop) fill, 12 px text, no pointer events;
@@ -65,6 +74,11 @@ export interface ButtonProps {
   // delay, which is not motion). Escape (WCAG 1.4.13): keydown Escape sets data-tip-hidden on the
   // button until pointerleave or blur, and the tip is hidden while it is set. An icon-only Button
   // keeps its title only when it has no tooltip (two tips would show). Not on a disabled button.
+  // (review part b, BUG-01, CHANGE) The tip class is `btip`, never `tip`: `.pop.tip` is the box of
+  // InfoTip and ErrorTip, and a shared `.tip` rule hid them. The CSS uses .btip and .has-tip.
+  // (BUG-05, CHANGE) <span class="btip" role="tooltip" id={`${id}-tip`} aria-hidden="true">: the tip
+  // is not part of the name ("Search", not "Search Search (/)"); aria-describedby still reads it.
+  // (BUG-08, CHANGE) When disabled or busy becomes true, the Button removes data-pressed.
   tooltip?: string;
 }
 

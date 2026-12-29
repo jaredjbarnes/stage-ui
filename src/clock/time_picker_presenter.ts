@@ -22,6 +22,10 @@ import type { TimeCommit } from "./time_text";
 // again after a key that is not type-ahead).
 // handlePick(time) gives "picked" (the text becomes formatTime(time); closes) or "refused" for a
 // time outside min..max.
+// (review part b, BUG-07) Type-ahead: when buffer + char does not parse to a time, the buffer starts
+// again from char alone ("p" then "3" goes to 3:00 PM; it is never dead). When buffer + char
+// parses, it refines (HOLD: "2" then "3" is 23:00; to search again, press any key that is not
+// type-ahead, as an arrow).
 export type TimeKey = "ArrowUp" | "ArrowDown" | "PageUp" | "PageDown" | "Home" | "End" | "Enter" | " ";
 
 export type TimePickOutcome = { kind: "picked"; time: IsoTime } | { kind: "refused"; reason: "before_min" | "after_max" };

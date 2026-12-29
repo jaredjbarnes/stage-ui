@@ -17,6 +17,10 @@ import { useDisclosureState } from "./use_disclosure_state";
 // The caption has the look of the FormGroup caption (.gcap), so a folded FormGroup reads as a
 // FormGroup: put the FormGroup (with no title) as the child. The level is h2, as List's title.
 // State, keyboard, error and motion: the same rules as DisclosureRow.
+// (review batch, ACC-RING, Jared's Focus screenshot: "it looks really odd") The head button was
+// sized to its caps text, so its inner ring (inset 3 px) lay on the letters and the chevron.
+// CHANGE: .dsec-btn { padding: 8px 12px; margin: -8px -12px; --r: 10px; border-radius: 10px }:
+// the ring sits in the padding, 5 px clear of the text, and the caption does not move.
 export type DisclosureSectionProps = {
   title: string;
   error?: string | null;

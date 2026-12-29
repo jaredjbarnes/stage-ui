@@ -7,6 +7,9 @@ import { textClickAction } from "./text_click";
 // the click x, measures the value with `measure` (the font from getComputedStyle), asks
 // textClickAction, and calls input.select() on "select_all". `measure` is a parameter so a test can
 // pass a fake; production uses measureTextWidth.
+// (review part b, BUG-02) The hook gives align = textAlignOf(getComputedStyle(input).textAlign,
+// getComputedStyle(input).direction) and contentWidth = input.clientWidth - padding-left -
+// padding-right, read at the pointerdown.
 export interface TextClickHandlers {
   onPointerDown: (event: PointerEvent<HTMLInputElement>) => void;
   onPointerUp: (event: PointerEvent<HTMLInputElement>) => void;

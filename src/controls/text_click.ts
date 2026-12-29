@@ -18,7 +18,21 @@
 //   … clickX: 98   -> "native" (inside the slack: a click at the end of the text places the caret)
 //   … clickX: 40   -> "native" (on the text)
 //   … wasFocused: true -> "native";  … textWidth: null -> "native"
+// (review part b, BUG-02, CHANGE; Jared: "I couldn't just click on the text it still just
+// highlighted") The text is not always at the left. A FieldRow input is text-align right. The hook
+// reads the computed text-align and direction of the input and gives the PHYSICAL side of the text
+// (textAlignOf, text_align_of.ts) and the content width (clientWidth - padding-left - padding-right).
+//   align "left"   (default)   the text is [0, textWidth]: past = clickX > textWidth + slack.
+//   align "right"              the text is [contentWidth - textWidth, contentWidth]: past =
+//                              clickX < contentWidth - textWidth - slack (the empty part is LEFT).
+//   align "center"             the text is centered: past = outside it by more than the slack, on
+//                              either side.
+// When the value is wider than the input (it scrolls), the text fills it: nothing is past.
+//   … align "right", contentWidth 300, textWidth 40: clickX 280 -> "native" (on the text);
+//     clickX 20 -> "select_all" (the empty left part).
 export const PAST_TEXT_SLACK_PX = 4;
+
+export type TextSide = "left" | "right" | "center";
 
 export type TextClickAction = "select_all" | "native";
 
@@ -30,6 +44,9 @@ export interface TextClick {
   valueLength: number;
   clickX: number;
   textWidth: number | null;
+  // (BUG-02) Default "left". With "right" or "center", contentWidth is required.
+  align?: TextSide;
+  contentWidth?: number;
 }
 
 export function textClickAction(click: TextClick): TextClickAction {

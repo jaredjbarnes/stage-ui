@@ -21,6 +21,24 @@ import type { SaveState } from "./save_state";
 // its LAST child and is position relative. The element stays the same across states (no key
 // change), so a class change starts the animation of the new state one time.
 //
+// (rev 9, Jared's storyboard; review part b BUG-04: build it, 0.4.0 must not export a throw)
+// Markup (the same element in each step; the class is the step of SaveOverlayPresenter):
+//   <span class="smark[ busy| done| bad]">
+//     <span class="sveil" />                                    the blur veil
+//     <span class="sword" aria-hidden="true">Saving</span>      onAnimationEnd -> handleEnterEnd
+//                                                               (only for the entry animation)
+//     <span class="sdot" aria-hidden="true"><Icon check 14 /></span>    the green dot, right
+//     <span class="serr" aria-hidden="true"><Icon alert 18 /></span>    the error mark, left
+//     <span class="sr" aria-live="polite">{"" | "Saving" | "Saved" | `Not saved: ${reason}`}</span>
+//   </span>
+// The live words follow the SAVE STATE at once (not the step), so a screen reader hears the truth.
+// The ErrorTip of a failed save appears with the class from-save (it fades in after the overlay).
+// Each container (FieldRow, BareField, SelectRow, TextArea, Tick, Switch, ToggleGroup) renders
+// <SaveMark save={save} /> as its LAST child when `save` is given, and its ErrorTip from
+// shownErrorOf(error, save). A SaveGroup renders ONE SaveMark over its rows (.sbody), not the head.
+// CSS: css/base.css takes the rev 9 block of save-states-mock.html (timeline in architect notes rev 9).
+// The overlay root never animates its own opacity (the blur would see nothing); each part fades.
+// The rev 8 look below is REPLACED by rev 9.
 // ON HOLD (2026-12-29, Jared: "I want the overlay, just not the one you buit"): the structure
 // stays (absolute, inset 0, pointer-events none, the classes busy, done, bad, the lifecycle, the
 // error that stays on the disc). The LOOK below (sweep, glow, pop, ring, nudge, the timings) is

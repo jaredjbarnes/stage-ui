@@ -6,6 +6,8 @@ import { badgeTextOf } from "./badge_text";
 // tone "attention": the --ai fill (a count that asks for the person); "default": var(--raise2)
 // with var(--ink) text. Height 20 px, radius 10, padding 0 7px, 12 px tabular figures.
 // `label` says what is counted ("unread"), so a screen reader says "3 unread", not "3".
+// (review part b, BUG-06, CHANGE) <span class="badge" role="img" aria-label=…>: a plain span may
+// not carry a name. The squad tile badge does the same.
 export type BadgeTone = "default" | "attention";
 
 export interface BadgeProps {

@@ -63,6 +63,18 @@ import { useFrameClick } from "./use_frame_click";
 // (0.3.1, SIZE) The sizes are the ONE control scale, the same as Button: md 44 px, sm 36 px, xs
 // 32 px (css/tokens.css --h-*, --ctl-r-*, --ctl-px-*, --ctl-t-*). So a bare control and a Button
 // of one size always line up. This replaces the "Button md 48 / sm 40" values above.
+// (review batch, BARE-TOGGLE, Jared: "On the toggle check box thing, it doesn't need a border like
+// the others It can just hang out with its own height, we still want the focus animation") CHANGE:
+// a BareField that holds a CheckInput (> .tk) or a SwitchInput (> .sw) draws NO box:
+//   div.bare:has(> .tk), div.bare:has(> .sw) { height: auto; padding: 0; border-color: transparent;
+//     background: transparent; } and no hover fill.
+//   The control keeps its own size (the tick box and the 40 x 24 track) on every size step; `size`
+//   changes nothing for these two.
+//   The focus ring stays: ring-in-within draws OUTSIDE the control here (::after inset -4px, the
+//   radius of the control + 4px), because inside a box-less frame an inset ring would cover it.
+//   The error state keeps the red disc at the start (ErrorTip) and has no red border (no box).
+//   The label stays hidden (a BareField never shows its label); a toggle that needs visible words
+//   is a Tick or a Switch row. Text, select, date and time keep their frame.
 export type BareFieldSize = "md" | "sm" | "xs";
 
 // (0.3.1, QUIET) The surface, a separate axis from size, with the vocabulary of Button kinds:

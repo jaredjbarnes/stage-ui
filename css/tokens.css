@@ -136,6 +136,10 @@ p {
 }
 
 /* ─── (design system 0.2.0) contract ──────────────────────────────
+ * (0.4.0, review batch, RING) CHANGE for the developer: each ring selector of this file draws on
+ *  :focus-visible OR [data-focus-ring] (set by trackFocusRing, src/focus/focus_ring_tracker.ts), and
+ *  none uses :focus-within. So a ring shown by the keyboard stays through a pointer press inside the
+ *  control, and a plain click on a switch adds no ring.
  * FOCUS RING. One look: the travelling light (below). One rule: the ring is drawn INSIDE the box of
  * the control or of its row, never outside it, so no parent with overflow can clip it.
  *   .ring-in            on the focusable element (button, a, [tabindex]): ::after at inset 3px with

@@ -26,6 +26,17 @@ import { rovingIndexOf } from "./roving_index_of";
 // choose two times.
 // disabled from the row (FieldContext): every button is disabled, nothing calls onChange.
 // The library knows no palette: `color` is any CSS color ("#f43f5e", "var(--avatar-rose)").
+// (review batch, SWATCH, Jared: "the color pickers … go outside the bounds", "maybe is the
+// animation that says its focused. It goes over it") Cause: the chosen ring is a box-shadow of 4 px
+// OUTSIDE a 28 px disc (36 px), and the frame draws its own focus ring 3 to 7 px inside its border.
+// In a bare sm frame (34 px inside) and xs (30 px) the chosen ring crosses the border and the frame
+// ring. CHANGE:
+//   - the chosen ring is INSIDE the disc: box-shadow inset 0 0 0 2px var(--ink) (no outer spill,
+//     no overlap with a neighbour);
+//   - the disc follows the control scale: 28 px in a row and in a bare md frame, 24 px in sm,
+//     20 px in xs;
+//   - a BareField that holds Swatches draws no frame ring (div.bare:has(> .swatches)); the focused
+//     disc shows its own ring-in ring (inset 3 px), so one ring shows, inside the disc.
 export interface SwatchChoice<K extends string> {
   key: K;
   label: string;

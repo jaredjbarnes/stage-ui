@@ -19,7 +19,11 @@
 //   frameClickAction({ target: "button", … })   = "native"
 //   frameClickAction({ …, holds: "other" })     = "native" (a select or a date opens on its own)
 //   frameClickAction({ …, disabled: true })     = "native"
-export type FrameTarget = "control" | "button" | "frame";
+// (review part b, BUG-03, CHANGE) "outside": the target is not a DOM child of the frame (a press in
+// a portaled popover of the field bubbles through React). Always "native".
+// (review part b, S-01, CHANGE) A touch press (pointerType "touch") is "outside" too: a pointerdown
+// can be the start of a scroll, so the frame does nothing and the browser decides.
+export type FrameTarget = "control" | "button" | "frame" | "outside";
 export type FrameHolds = "text" | "text_area" | "other";
 export type FrameClickAction = "select_all" | "focus_end" | "native";
 

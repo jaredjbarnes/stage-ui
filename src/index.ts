@@ -174,3 +174,5 @@ export type { CancelSchedule, Schedule } from "./time/schedule";
 export { scheduleTimeout } from "./time/schedule_timeout";
 export { localToday } from "./time/local_today";
 export type { Today } from "./time/today";
+// (0.4.0, review batch, RING) The sticky focus ring: install once at the app root.
+export { type FocusRingDocument, RING_HOST_SELECTOR, type RingNode, ringHostOf, trackFocusRing } from "./focus/focus_ring_tracker";
