@@ -1408,23 +1408,6 @@ kbd {
   text-align: right;
 }
 
-/* (0.4.0, MONEY, D20) In a row the "$" hugs the value: the input is only as wide as its text, so
-   "$" and the value sit together at the value side, 4 px apart. The empty part of the row is frame
-   (a press there selects all, by the frame rule). */
-.fr .pre {
-  color: var(--faint);
-  font: 14px var(--mono);
-  flex: none;
-  margin-left: auto;
-  margin-right: 4px;
-}
-
-.fr .pre + input.ti {
-  flex: 0 1 auto;
-  field-sizing: content;
-  min-width: 2ch;
-}
-
 /* SelectRow: the chevron lets clicks through to the select. (DS-G) It sits on the value side, at
    the right edge of the row. */
 .fr.pick > svg {
@@ -2149,14 +2132,6 @@ div.bare.sm > select ~ svg {
 div.bare.xs > select ~ svg {
   width: 14px;
   height: 14px;
-}
-
-/* TextInput money: the $ before the text, faint and mono. It sits at the start, not at the
-   value side of a row. */
-div.bare .pre {
-  color: var(--faint);
-  font-family: var(--mono);
-  flex: none;
 }
 
 /* TextInput: the text fills the frame. */
@@ -3265,24 +3240,24 @@ div.bare .smark.unsaved::before {
 
 /* ─── (0.4.0, BARE-TOGGLE) A bare CheckInput or SwitchInput has no box ───────────────────────
    The control keeps its own size at every size step. No border, no fill, no hover fill, no red
-   border (the error disc stays). The focus ring draws OUTSIDE the control (inset -4px), because
-   an inset ring would cover it in a box-less frame. */
+   border (the error disc stays). (D31, HALO) The frame has 7 px of padding and the ring sits at
+   inset 0 as a pill, so the control has 4 px of clear space inside the 3 px ring. */
 div.bare:has(> .tk),
 div.bare:has(> .sw) {
   height: auto;
-  padding: 0;
+  padding: 7px;
   border-color: transparent;
   background: transparent;
 }
 
 div.bare:has(> .tk)::after {
-  inset: -4px;
-  border-radius: 15px;
+  inset: 0;
+  border-radius: 18px;
 }
 
 div.bare:has(> .sw)::after {
-  inset: -4px;
-  border-radius: 16px;
+  inset: 0;
+  border-radius: 19px;
 }
 
 /* ─── (0.4.0, RANGE, D26) RangeInput: a slider and its value (range_input.tsx) ───────────────
@@ -3374,16 +3349,11 @@ div.bare:has(> .sw)::after {
   cursor: default;
 }
 
-/* A bare range has no box, as a bare toggle. The ring draws outside. */
+/* (D31, HALO) A bare range keeps the geometry and the ring of a bare frame of its size; only the
+   border and the fill are transparent. So it is as tall as the bare controls beside it. */
 div.bare:has(> .rng) {
-  height: auto;
-  padding: 0;
   border-color: transparent;
   background: transparent;
-}
-
-div.bare:has(> .rng)::after {
-  inset: -4px;
 }
 
 div.bare.sm > .rng {

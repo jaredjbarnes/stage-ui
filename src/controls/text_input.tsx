@@ -84,7 +84,6 @@ export function TextInput({
 
   return (
     <>
-      {kind === "money" ? <span className="pre">$</span> : null}
       <input
         ref={ref}
         id={id}

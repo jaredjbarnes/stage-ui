@@ -69,6 +69,7 @@ export function RangeInput({
   max,
   step,
   onChange,
+  onCommit,
   format,
 }: RangeInputProps): JSX.Element {
   const field = useFieldState();
@@ -77,6 +78,9 @@ export function RangeInput({
   const lock = busyLockOf(field.busy === true);
   // A disabled range takes no change either (a key event still reaches a disabled input).
   const change = field.disabled ? noop : lock.change(onChange);
+  const commit = field.disabled || onCommit == null ? noop : lock.change(onCommit);
+  // The value is final: the value of the input now, on the grid.
+  const commitNow = (input: HTMLInputElement) => commit(snapRangeValue(Number(input.value), spec));
   const readoutChars = Math.max(formatOf(min).length, formatOf(max).length);
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     const next = rangeKeyValue(event.key, value, spec);
@@ -105,6 +109,11 @@ export function RangeInput({
         {...lock.marks}
         onKeyDown={lock.key(onKeyDown)}
         onPointerDown={lock.pointer()}
+        onPointerUp={(event) => commitNow(event.currentTarget)}
+        onKeyUp={(event) => {
+          // Only the keyup of a range key ends a move.
+          if (rangeKeyValue(event.key, value, spec) != null) commitNow(event.currentTarget);
+        }}
         onChange={(event) => change(snapRangeValue(Number(event.target.value), spec))}
       />
       <output className="rv" htmlFor={id} aria-hidden="true">

@@ -557,7 +557,8 @@ export const GALLERY_SAMPLES: Readonly<Record<string, GallerySample>> = {
   TextInput: (state) => (
     <FormGroup>
       {(["text", "email", "password", "number", "money"] as const).map((kind) => (
-        <FieldRow key={kind} label={kind} disabled={state === "disabled"}>
+        // (D30) money draws no "$": the label says the unit.
+        <FieldRow key={kind} label={kind === "money" ? "Daily limit (USD)" : kind} disabled={state === "disabled"}>
           {(id, describedBy) => (
             <TextInput
               id={id}
