@@ -4,13 +4,13 @@ import { declarationOf, stageCssRules } from "../../testing/css_rules";
 // (stage-ui 0.3.1, SIZE) One control scale. Node, no DOM: the test reads css/tokens.css and
 // css/base.css as text, as the package ships them.
 
-// The values of a declaration in the top-level rules whose selector list holds `selector` exactly,
-// in file order.
+// The values of a declaration in the top-level rules whose selector list holds `selector`, in file
+// order. (C-UI031-05) Both sides are normalized, so the space around ">" does not count.
 function valuesOf(selector: string, name: string): string[] {
   return stageCssRules()
     .filter(
       ({ selector: list, media }) =>
-        media == null && list.split(",").some((one) => one.trim() === selector)
+        media == null && list.split(",").some((one) => normal(one) === normal(selector))
     )
     .map(({ body }) => declarationOf(body, name))
     .filter((value): value is string => value != null);
@@ -111,7 +111,7 @@ describe("The control size scale (stage-ui 0.3.1)", () => {
 function lastIn(selectors: readonly string[], name: string): string | null {
   let found: string | null = null;
 
-  for (const selector of selectors) found = lastOf(normal(selector), name) ?? found;
+  for (const selector of selectors) found = lastOf(selector, name) ?? found;
 
   return found;
 }
@@ -165,7 +165,7 @@ function textAreaFont(chain: readonly string[]): { size: string | null; lineHeig
 
   for (const frame of chain) {
     for (const selector of [`${frame} > .tarea`, `${frame} .tarea`]) {
-      const font = lastOf(normal(selector), "font");
+      const font = lastOf(selector, "font");
 
       if (font != null) {
         const parts = partsOf(font.replace("/", " / "));
@@ -174,8 +174,8 @@ function textAreaFont(chain: readonly string[]): { size: string | null; lineHeig
         size = parts[0] ?? size;
         if (slash >= 0) lineHeight = parts[slash + 1] ?? lineHeight;
       }
-      size = lastOf(normal(selector), "font-size") ?? size;
-      lineHeight = lastOf(normal(selector), "line-height") ?? lineHeight;
+      size = lastOf(selector, "font-size") ?? size;
+      lineHeight = lastOf(selector, "line-height") ?? lineHeight;
     }
   }
   return { size, lineHeight };
