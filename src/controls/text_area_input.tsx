@@ -31,6 +31,8 @@ export interface TextAreaInputProps {
   // gets preventDefault while onCommit is given (no browser save dialog), also while busy. Enter
   // stays a new line. The input does not compare values. NOT called while the row saves (D25),
   // while disabled or when readOnly. Escape does nothing here (a long text keeps its words).
+  // (0.4.1 rev b, TO BUILD) As TextInput rules 1 and 2: a composing key (isImeKey) is ignored
+  // whole, also the chord; no onCommit on a blur whose next focus is inside the frame.
   onCommit?: () => void;
   panelFocus?: boolean;
   autoFocus?: boolean;

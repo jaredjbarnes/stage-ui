@@ -58,6 +58,20 @@ export interface TextInputProps {
   // (C-UI041-01, Jared: "yes, skip onEnter while saving too") onEnter has the same gate: NOT called
   // while the row saves, while disabled, or when `readOnly` is true. Enter then does nothing.
   // An unmount gives no blur: an app that closes a panel commits from its own model (SaveGroup R2).
+  // (0.4.1 rev b, TO BUILD; review-ui041 + job 3) Four more rules:
+  //   1. IME (BUG-01): a keydown with nativeEvent.isComposing true, or keyCode 229, is ignored
+  //      whole: no onCommit, no onEnter, no onCancel, no preventDefault (the IME owns the key).
+  //      Pure helper isImeKey({ isComposing, keyCode }) in is_ime_key.ts.
+  //   2. Blur inside the frame (BUG-02): no onCommit when the next focus (relatedTarget) is inside
+  //      the frame of this input (currentTarget.closest(".fr, div.bare")): the eye button, the
+  //      error disc. Use focusLeftGroup(frame, relatedTarget) (no group id). relatedTarget null
+  //      still commits (the window lost the focus, or a click on a part that takes no focus).
+  //   3. Cmd or Ctrl S (BUG-03): the same chord as TextAreaInput (isCommitChord). While onCommit is
+  //      given: preventDefault always (also when closed), onCommit when not closed.
+  //   4. Enter and preventDefault (the form suspicion + job 3): preventDefault on Enter EXACTLY when
+  //      onEnter is given, open or closed. onEnter owns the submit; while closed it is not called,
+  //      but the key is still stopped, so a <form> does not submit natively while the row saves.
+  //      onCommit alone does not stop Enter: a form around the input still submits as in 0.4.0.
   onCommit?: () => void;
   // (0.4.1, COMMIT, TO BUILD) Escape: the app puts the saved value back. It answers true when it
   // changed something: then the input calls preventDefault and stopPropagation, so the same key
