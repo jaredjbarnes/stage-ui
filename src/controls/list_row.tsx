@@ -6,7 +6,21 @@ import type { ReactNode } from "react";
 // css/base.css cuts it), trailing (a badge, a time, a chevron). min height 60 px. The whole row opens
 // the thing. Focus: the ring inside the row (inset 4 px, radius 16), as stage-ui has it.
 // A row with its own actions puts them in `trailing` as sm Buttons; their clicks do not open the row.
-export function List({ label, children }: { label: string; children: ReactNode }): JSX.Element {
+//
+// (design system 0.3.0, N-52) `showLabel`: the label is also a visible title above the card.
+//   showLabel true:  <h2 id={`${id}-title`} class="h2 list-title">{label}</h2> then
+//                    <div class="list" role="list" aria-labelledby={`${id}-title`}> (no aria-label:
+//                    the visible title names the list). A fragment: no wrapper element, so the CSS
+//                    of .list and its neighbours does not change. 8 px from the title to the card,
+//                    as the caption of a FormGroup. The level is h2: a panel has its h1.
+//   showLabel absent or false: the 0.2.0 markup (aria-label only).
+export interface ListProps {
+  label: string;
+  showLabel?: boolean;
+  children: ReactNode;
+}
+
+export function List({ label, children }: ListProps): JSX.Element {
   return (
     <div className="list" role="list" aria-label={label}>
       {children}

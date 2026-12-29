@@ -5,6 +5,7 @@ import { formatDay } from "../date/format_day";
 import { formatDayLong } from "../date/format_day_long";
 import { formatMonth } from "../date/format_month";
 import { type IsoDay, WEEK_START } from "../date/iso_day";
+import type { DayTextOutcome } from "../date/day_text";
 import { monthGridOf } from "../date/month_grid_of";
 import { WEEKDAY_NAMES } from "../date/day_words";
 import { Popover } from "../overlay/popover";
@@ -46,6 +47,33 @@ import { Icon } from "./icon";
 // button. A click outside closes with no pick.
 // The presenter: DateInput makes its own DatePickerPresenter from today, min and max, and disposes
 // it on unmount.
+//
+// (design system 0.3.0) Two additions. A 0.2.0 call draws as before, plus the year select.
+//
+// 1. The year select (always). The calendar header becomes:
+//      Button "Previous month" | <span class="cal-title" aria-live="polite">{month name}</span> |
+//      <select class="cal-year" aria-label="Year"> | Button "Next month"
+//    The options are yearChoicesOf({ today, min, max, focused }), the selected one is the year of
+//    `month`. A change calls picker.handleYear(year). The focus stays on the select (focusIsOurs =
+//    false, as the month buttons do). The grid aria-label stays formatMonth(month) ("December
+//    2026"), so the grid name has the year.
+//
+// 2. Typed entry (opt in: `typed`). For a day that a person knows (a birth date): typing is quicker
+//    than 40 years of month steps.
+//    Draw (typed): <input id={id} class="dval-in" type="text" inputMode="numeric"
+//      value={picker.text} placeholder={placeholder ?? TYPED_DATE_PLACEHOLDER}
+//      autoComplete={autoComplete ?? "off"} aria-describedby={describedBy}
+//      aria-invalid from the row, disabled from the row, spellCheck false>
+//    then <button type="button" class="dcal ring-in" aria-label="Choose a date"
+//      aria-haspopup="dialog" aria-expanded aria-controls={calendarId} disabled from the row> with
+//      Icon "calendar". The <label for={id}> of FieldRow names the input. The Popover anchors to
+//      the calendar button; a pick or Escape gives the focus back to the calendar button.
+//    The text: DatePickerPresenter owns it (picker.text). handleValue(value) runs on mount and when
+//    the value prop changes. Each keystroke calls handleType(text) (no onChange while the person
+//    types). Enter (preventDefault) or blur of the input calls handleCommit(value, clearable) and
+//    gives the outcome to onTyped; "day" also calls onChange(day), "cleared" calls onChange(null).
+//    A calendar pick works as in 0.2.0: onChange(day); the text follows the new value prop.
+//    Not typed: the 0.2.0 button markup, and `onTyped` and `autoComplete` are not used.
 export interface DateInputProps {
   id: string;
   describedBy?: string;
@@ -57,6 +85,9 @@ export interface DateInputProps {
   // Default: localToday. The gallery and the tests give a fixed day.
   today?: Today;
   onChange: (day: IsoDay | null) => void;
+  typed?: boolean;
+  onTyped?: (outcome: DayTextOutcome) => void;
+  autoComplete?: string;
 }
 
 export const DATE_PLACEHOLDER = "Choose a day";

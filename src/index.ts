@@ -9,8 +9,11 @@ export { Button, type ButtonKind, type ButtonProps, type ButtonSize } from "./co
 export { Chip } from "./controls/chip";
 export { DATE_PLACEHOLDER, DateInput, type DateInputProps } from "./controls/date_input";
 export { FieldRow, type FieldRowProps } from "./controls/field_row";
-export { FormGroup } from "./controls/form_group";
-export { List, ListRow } from "./controls/list_row";
+export { FormGroup, type FormGroupProps } from "./controls/form_group";
+export { List, type ListProps, ListRow } from "./controls/list_row";
+// (design system 0.3.0) New.
+export { rovingIndexOf } from "./controls/roving_index_of";
+export { type SwatchChoice, Swatches, type SwatchesProps } from "./controls/swatches";
 export { type SelectOption, SelectRow, type SelectRowProps } from "./controls/select_row";
 export { rowsFor, TEXT_AREA_MAX_ROWS, TEXT_AREA_MIN_ROWS, TextArea, type TextAreaProps } from "./controls/text_area";
 export { TextField } from "./controls/text_field";
@@ -30,6 +33,17 @@ export { SkeletonRows } from "./controls/skeleton_rows";
 export { addDays } from "./date/add_days";
 export { addMonths } from "./date/add_months";
 export { compareDays } from "./date/compare_days";
+// (design system 0.3.0) The typed day and the year select.
+export {
+  DAY_TEXT_WORDS,
+  type DayTextOutcome,
+  type DayTextRefusalReason,
+  type ParsedDayText,
+  TYPED_DATE_PLACEHOLDER,
+} from "./date/day_text";
+export { formatDayNumeric } from "./date/format_day_numeric";
+export { parseTypedDay } from "./date/parse_typed_day";
+export { YEARS_AHEAD, YEARS_BACK, type YearChoicesInput, yearChoicesOf } from "./date/year_choices_of";
 export {
   type DateKey,
   type DateKeyOutcome,
@@ -81,6 +95,8 @@ export type { PanelFactory } from "./stack/panel_factory";
 export type { PanelOptions } from "./stack/panel_options";
 export type { PanelPresenter } from "./stack/panel_presenter";
 export { PanelStack } from "./stack/panel_stack";
+// (design system 0.3.0, STAGE-FOCUS) The replace focus rule.
+export { type ReplaceFocus, replaceFocusOf, TEXT_FIELD_TYPES } from "./stack/replace_focus_of";
 export type { StackHeader } from "./stack/stack_header";
 export { StackPresenter, type StackPresenterConfig } from "./stack/stack_presenter";
 export type { StackTransition } from "./stack/stack_transition";

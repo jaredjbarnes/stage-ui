@@ -6,15 +6,30 @@ import type { ReactNode } from "react";
 // faint line under the card. Space: 24 px between groups, 8 px from title to card.
 // A field never stands alone in a form. A field outside a form (an "add a folder" box next to its
 // button, a list search) is a TextField or a SearchField.
-export function FormGroup({
-  title,
-  note,
-  children,
-}: {
-  title?: string;
+//
+// (design system 0.3.0, N-54) An error state for a problem of the whole group, which no one row
+// owns ("Tick at least one day" for the Days group). An error needs a title: the type refuses
+// `error` with no title, because the error is drawn as the caption of the group.
+//   error given (a string or null; the app keeps the prop while the form shows):
+//     <div class="fgroup{bad}" role="group" aria-labelledby={`${id}-title`}
+//          aria-describedby={hasError ? `${id}-error` : undefined}>
+//       <div class="cap gcap">{hasError ? <ErrorTip rowId={id} label={title} text={error}/> : null}
+//         <span id={`${id}-title`}>{title}</span></div>
+//       <div class="group">…</div>
+//       {note}
+//       <span id={`${id}-error`} class="sr" aria-live="polite">{hasError ? error : ""}</span>
+//     </div>
+//     The error is the red disc LEFT of the caption, as FieldLabel draws it left of a label (DS-G3).
+//     No error line (DS-G2). The class `bad` on .fgroup draws the card edge in --bad (1 px inset), as
+//     a row with an error. The live copy is always present, so a new error is read (S-01).
+//   error absent (undefined): the 0.2.0 markup, with no role, no ids and no live copy.
+// "" counts as no error. A new error does not open the tip by itself (as ErrorTip).
+export type FormGroupProps = {
   note?: string;
   children: ReactNode;
-}): JSX.Element {
+} & ({ title?: string; error?: undefined } | { title: string; error: string | null });
+
+export function FormGroup({ title, note, children }: FormGroupProps): JSX.Element {
   return (
     <div className="fgroup">
       {title != null ? <div className="cap gcap">{title}</div> : null}

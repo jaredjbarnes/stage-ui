@@ -1,5 +1,6 @@
 import { type IBroadcast, Signal } from "@j13b/state/core";
 import type { Today } from "../time/today";
+import type { DayTextOutcome } from "./day_text";
 import { addDays } from "./add_days";
 import { addMonths } from "./add_months";
 import { compareDays } from "./compare_days";
@@ -28,6 +29,26 @@ import { partsOf } from "./parts_of";
 // handleMonth(step)  the back and forward buttons: month +-1; focused moves by the same months.
 // handleClose()      closes, with no pick.
 // rtl: ArrowLeft and ArrowRight swap when the Popover reports direction rtl (DateInput passes it).
+//
+// (design system 0.3.0) The year select and the typed text. The 0.2.0 members do not change.
+// handleYear(year)   the year select: focused moves to the same month and day in `year`
+//                    (addMonths by 12 x the year step, so Feb 29 becomes Feb 28), held in min..max;
+//                    month follows.
+// text               the text of the typed input. "" at the start.
+// handleValue(value) the value prop is new: text = formatDayNumeric(value), or "" for null. It
+//                    drops a text that the person did not commit.
+// handleType(text)   a keystroke: text = the text as typed. No rule runs.
+// handleCommit(value, clearable)
+//                    Enter or blur. parseTypedDay(text), then:
+//                    "day" in min..max      text = formatDayNumeric(day); { kind: "day", day }.
+//                    "day" before min       { kind: "refused", reason: "before_min", text }.
+//                    "day" after max        { kind: "refused", reason: "after_max", text }.
+//                    "refused" (parse)      { kind: "refused", reason, text }.
+//                    "empty", value != null and clearable
+//                                           { kind: "cleared" }.
+//                    "empty", other cases   text = the value text (or ""); { kind: "kept" }.
+//                    A refused commit leaves `text` as typed.
+// The presenter never calls onChange: DateInput does, from the outcome.
 export type DateKey =
   | "ArrowLeft"
   | "ArrowRight"
@@ -128,6 +149,31 @@ export class DatePickerPresenter {
 
   handleClose(): void {
     this._open.set(false);
+  }
+
+  handleYear(year: number): void {
+    void year;
+    throw new Error("not implemented");
+  }
+
+  get text(): IBroadcast<string> {
+    throw new Error("not implemented");
+  }
+
+  handleValue(value: IsoDay | null): void {
+    void value;
+    throw new Error("not implemented");
+  }
+
+  handleType(text: string): void {
+    void text;
+    throw new Error("not implemented");
+  }
+
+  handleCommit(value: IsoDay | null, clearable: boolean): DayTextOutcome {
+    void value;
+    void clearable;
+    throw new Error("not implemented");
   }
 
   dispose(): void {

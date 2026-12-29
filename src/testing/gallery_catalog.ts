@@ -17,8 +17,13 @@ export type GalleryState =
   // (DS-G) An overlay drawn open: the InfoTip, the DateInput calendar, the Popover.
   | "open";
 
+// (design system 0.3.0) `sample`: the key of the entry in GALLERY_SAMPLES and the React key in
+// DesignGallery. Absent: `component`. A second entry of one component (a 0.3.0 variant of a 0.2.0
+// control) has its own sample key, so two entries never share a key. The heading shows `component`
+// and then `sample` when it is given.
 export interface GalleryEntry {
   component: string;
+  sample?: string;
   release: "0.2.0" | "0.3.0" | "0.4.0";
   states: readonly GalleryState[];
 }
@@ -57,4 +62,11 @@ export const GALLERY_CATALOG: readonly GalleryEntry[] = [
   { component: "Popover", release: "0.2.0", states: ["open"] },
   { component: "Portal", release: "0.2.0", states: ["rest"] },
   { component: "PanelStack", release: "0.2.0", states: ["rest"] },
+  // ─── 0.3.0 ───
+  { component: "Swatches", release: "0.3.0", states: ["rest", "focus", "error", "disabled"] },
+  // The typed day: an empty field, a value, a refused text with its row error, the open calendar
+  // with the year select. A fixed Today (2026-12-27).
+  { component: "DateInput", sample: "DateInput typed", release: "0.3.0", states: ["empty", "rest", "error", "open"] },
+  { component: "List", sample: "List with title", release: "0.3.0", states: ["rest"] },
+  { component: "FormGroup", sample: "FormGroup error", release: "0.3.0", states: ["rest", "error"] },
 ];

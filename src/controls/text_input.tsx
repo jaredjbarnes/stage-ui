@@ -15,6 +15,18 @@ import { useFieldState } from "./field_context";
 // value that is never edited, use ValueRow, not a read-only input.
 // (DS-G) disabled comes from the row (FieldRow disabled, through FieldContext), not from a prop, so
 // the label and the input can never disagree. The reveal Button is disabled with it.
+// (design system 0.3.0) Three new optional props. None changes a 0.2.0 call.
+//   panelFocus    true: the input has the attribute data-panel-focus="". PanelStack focuses it when
+//                 the panel arrives by a push, and when a replace keeps a person who types
+//                 (replaceFocusOf). Use it on the first field of a new form. false or absent: no
+//                 attribute. (The squad PanelFocusMark goes.)
+//   autoFocus     true: the input gets the focus ONE time, when it mounts, with preventScroll. A
+//                 later draw never moves the focus again. Use it for a field that appears in a panel
+//                 that already shows (a "Change" button that opens a field). Do not use it for the
+//                 first field of a pushed panel: that panel is hidden while its motion plays, so use
+//                 panelFocus. (The squad FocusOnMountMark goes.)
+//   autoComplete  the autocomplete attribute ("name", "email", "bday", "username",
+//                 "current-password", "new-password"). Absent: "off", as in 0.2.0.
 export type TextInputKind = "text" | "email" | "password" | "number" | "money";
 
 export interface TextInputProps {
@@ -28,6 +40,9 @@ export interface TextInputProps {
   revealable?: boolean;
   onChange: (text: string) => void;
   onEnter?: () => void;
+  panelFocus?: boolean;
+  autoFocus?: boolean;
+  autoComplete?: string;
 }
 
 export function TextInput({

@@ -16,6 +16,10 @@ import { describedByOf } from "./field_note";
 //     is given (the domain refuses, the count only shows);
 //   - focus: the ring INSIDE the row (inset 3 px, radius 12), as FieldRow. The scroll is on the
 //     textarea, never on the row, so the ring is never clipped.
+// (design system 0.3.0) Two new optional props, with the same rules as TextInput:
+//   panelFocus  true: the textarea has data-panel-focus="" (PanelStack focuses it on a push, and on
+//               a replace that keeps a person who types).
+//   autoFocus   true: the textarea gets the focus one time, when it mounts, with preventScroll.
 export interface TextAreaProps {
   label: string;
   value: string;
@@ -29,6 +33,8 @@ export interface TextAreaProps {
   disabled?: boolean;
   readOnly?: boolean;
   onChange: (text: string) => void;
+  panelFocus?: boolean;
+  autoFocus?: boolean;
 }
 
 export const TEXT_AREA_MIN_ROWS = 3;
