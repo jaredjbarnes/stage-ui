@@ -74,7 +74,8 @@ export function RangeInputSample({ state, gallery }: { state: GalleryState; gall
       {BARE_SIZES.map((size) => (
         <BareRange key={size} size={size} disabled={disabled} save={save} />
       ))}
-      <RangeSaveCycle player={gallery.rangeCycle} />
+      {/* The save cycle shows once, in the rest state: the entry has one player. */}
+      {state === "rest" ? <RangeSaveCycle player={gallery.rangeCycle} /> : null}
     </div>
   );
 }
