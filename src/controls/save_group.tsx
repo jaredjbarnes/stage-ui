@@ -32,8 +32,10 @@ import type { SaveState } from "./save_state";
 // LOOK (not a FormGroup; a FormGroup is only layout and each of its rows saves alone):
 //   a card with a 1 px var(--line2) border, radius 16; a head strip INSIDE the card, 40 px, a
 //   var(--line) line under it: the link icon (15), the title (600), the hint "Saves together"
-//   (--faint), and the state at the right. Border var(--ai) while dirty; var(--bad) when invalid or
-//   failed. A line under the card for invalid and failed.
+//   (--faint), and the state at the right. (rev 8c, Jared: "soften the borders … it was a subtle border") The border stays SUBTLE in
+//   every state: dirty color-mix(in srgb, var(--ai) 35%, var(--line2)); invalid or failed
+//   color-mix(in srgb, var(--bad) 40%, var(--line2)). Never the full state color. The head words
+//   carry the state. A line under the card for invalid and failed.
 //   Head state: clean nothing | dirty a dot and "Unsaved" (--ai) | invalid "Fix N fields" (--bad) |
 //   saving a spinner and "Saving" | saved a check and "Saved" (--ok) | failed "Not saved" + Retry.
 //   Live words (aria-live polite, in the head): "", "Saving", "Saved", "Not saved",

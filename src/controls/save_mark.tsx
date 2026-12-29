@@ -47,7 +47,7 @@ import type { SaveState } from "./save_state";
 // the alert, fading by opacity only. (An opacity fade is not motion.)
 //
 // A SaveGroup member: the row prop `unsaved` adds <span class="smark unsaved"> with a 3 px var(--ai)
-// bar on the LEFT edge (top and bottom 10 px) and the sr word "Unsaved" (not live).
+// bar on the LEFT edge (top and bottom 10 px), var(--ai) at opacity 0.55 (rev 8c: subtle) and the sr word "Unsaved" (not live).
 export interface SaveMarkProps {
   save: SaveState;
 }
