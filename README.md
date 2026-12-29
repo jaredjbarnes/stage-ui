@@ -41,6 +41,16 @@ The package ships its TypeScript and CSS source. The app compiles it with its ow
 
 ## Changes
 
+- 0.4.0: It has everything of 0.3.0 (below), because 0.3.0 was not published alone. No export is removed or renamed.
+  - New: controls that stand alone, with no row. `BareField` is the frame: a hidden label (`label` is required and names the control), an error circle at the start, `disabled`, `size` and `kind`. It holds `TextInput`, `DateInput`, `Swatches` and three new controls: `SelectInput`, `TextAreaInput` and `CheckInput`. A bare control looks like a Button (a chooser) or a SearchField (a text control). `SelectRow`, `TextArea` and `Tick` now use the new controls inside; their props and row markup do not change.
+  - New: one control size scale in `tokens.css`: md 44 px, sm 36 px, xs 32 px (`--h-*`, `--ctl-r-*`, `--ctl-px-*`, `--ctl-t-*`). Button gets size `"xs"`. BareField takes `"md"`, `"sm"` or `"xs"`.
+  - New: BareField `kind="ghost"` (`BareFieldKind`), the surface of Button ghost. The error border still shows.
+  - Changes that you can see:
+    - Button md is 44 px high (was 48). Button sm is 36 px (was 40).
+    - Button side padding follows the control scale: md 18 px, sm 14 px.
+    - Chip small is 32 px high (was 30).
+    - MoreMenu `bare`: the trigger has the class `ib flat` (was `ib bare`). The prop does not change.
+    - Tick: its hidden checkbox now has an id.
 - 0.3.0: Additive. No export is removed or renamed.
   - New: `Swatches` (a choice of one color, in a FieldRow) and `rovingIndexOf`.
   - New props: TextInput `panelFocus`, `autoFocus`, `autoComplete` (default `"off"`). TextArea `panelFocus`, `autoFocus`.

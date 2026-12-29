@@ -26,6 +26,7 @@ import { Icon, type IconName } from "./icon";
 // a Tab out closes it. It never opens by itself.
 // It works in a disabled row too (the person may ask why the field is off or wrong).
 // The text is NOT drawn here when closed: FieldLabel draws the hidden copy that the control names.
+// (later release, not exported)
 // (design system 0.3.1, Q-DS-1) The reveal opening. The button listens for REVEAL_EVENT (a DOM
 // event, added in an effect on the button element, removed on unmount). On it:
 //   - it opens the Popover with focus "none" (a press opens with focus "box", as before). The

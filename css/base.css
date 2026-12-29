@@ -75,28 +75,6 @@
   box-shadow: 0 0 0 2px var(--bg);
 }
 
-/* (0.3.1) BareField: the frame of ONE control that stands alone (no row). It has the look of
-   Button and SearchField, on the control size scale. The full block is "BareField" at the end of
-   this file. This one rule sits BEFORE .ib on purpose: MoreMenu's icon button has the class
-   "ib bare", and .ib (the same specificity, later) must win each property that it sets. */
-.bare {
-  --r: var(--ctl-r-md);
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  max-width: 100%;
-  height: var(--h-md);
-  padding: 0 var(--ctl-px-md);
-  border-radius: var(--ctl-r-md);
-  border: 1px solid var(--line2);
-  background: transparent;
-  color: var(--ink);
-  font: var(--ctl-t-md) var(--sans);
-  text-align: left;
-  flex: none;
-}
-
 .ib {
   --r: var(--ctl-r-md);
   width: var(--h-md);
@@ -140,7 +118,7 @@
   background: var(--raise2);
 }
 
-.ib.bare {
+.ib.flat {
   border: 0;
 }
 
@@ -1953,10 +1931,28 @@ kbd {
 }
 
 /* ─── (0.3.1) BareField: one control that stands alone ──────────────────────────────────────
-   The frame rule .bare is above .ib. Each control draws the markup of its row; these rules give it
+   Each control draws the markup of its row; these rules give it
    the stand-alone look, and no .fr rule changes, so the row look stays. Tokens only, no new color.
    A chooser (select, date, check, swatches) has the Button surface; a text control (text input,
    text area) has the SearchField surface (var(--raise)). */
+.bare {
+  --r: var(--ctl-r-md);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  height: var(--h-md);
+  padding: 0 var(--ctl-px-md);
+  border-radius: var(--ctl-r-md);
+  border: 1px solid var(--line2);
+  background: transparent;
+  color: var(--ink);
+  font: var(--ctl-t-md) var(--sans);
+  text-align: left;
+  flex: none;
+}
+
 .bare.sm {
   --r: var(--ctl-r-sm);
   height: var(--h-sm);

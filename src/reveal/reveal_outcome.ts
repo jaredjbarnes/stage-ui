@@ -1,3 +1,4 @@
+// (later release, not exported)
 // (design system 0.3.1, Q-DS-1: Jared 2026-12-29 "yes, jump to first problem + open tip") What
 // revealFirstError did.
 //   revealed  `target` got the focus. `tip` is true when the error tip of its row or group opened.

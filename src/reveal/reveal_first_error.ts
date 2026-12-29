@@ -1,5 +1,6 @@
 import type { RevealOutcome } from "./reveal_outcome";
 
+// (later release, not exported)
 // (design system 0.3.1, Q-DS-1) After a REFUSED submit: show the person the first problem. The app
 // calls it (through useRevealErrors); the library never calls it while a person types.
 //

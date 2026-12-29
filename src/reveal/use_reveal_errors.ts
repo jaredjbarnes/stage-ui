@@ -1,5 +1,6 @@
 import type { RefObject } from "react";
 
+// (later release, not exported)
 // (design system 0.3.1, Q-DS-1) The React door of revealFirstError, with no timing.
 //   refusals: a count that the app presenter adds 1 to at each REFUSED submit (never at a keystroke,
 //             never at a fault of the network).

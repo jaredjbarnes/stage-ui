@@ -24,7 +24,8 @@ export function MoreMenu({
   // The trigger's glyph; "…" by default.
   trigger?: IconName;
   items: readonly MenuItem[];
-  // A borderless trigger (beside a button row) instead of the round outline.
+  // A borderless trigger (beside a button row) instead of the round outline. (0.4.0) Its CSS
+  // modifier is `flat` (`.ib.flat`), so it never meets the `.bare` frame of BareField.
   bare?: boolean;
   // Open upwards, for a trigger near the bottom of the screen.
   up?: boolean;
@@ -37,7 +38,7 @@ export function MoreMenu({
       trigger={(open, onToggle) => (
         <button
           type="button"
-          className={`ib${bare ? " bare" : ""}${open ? " on" : ""}`}
+          className={`ib${bare ? " flat" : ""}${open ? " on" : ""}`}
           aria-label={label}
           title={label}
           aria-haspopup="menu"

@@ -105,10 +105,6 @@ export type { PanelFactory } from "./stack/panel_factory";
 export type { PanelOptions } from "./stack/panel_options";
 export type { PanelPresenter } from "./stack/panel_presenter";
 export { PanelStack } from "./stack/panel_stack";
-// (design system 0.3.1, Q-DS-1) Show the first problem after a refused submit.
-export { revealFirstError } from "./reveal/reveal_first_error";
-export { REVEAL_EVENT, type RevealDetail, type RevealOutcome } from "./reveal/reveal_outcome";
-export { useRevealErrors } from "./reveal/use_reveal_errors";
 // (design system 0.3.0, STAGE-FOCUS) The replace focus rule.
 export { type ReplaceFocus, replaceFocusOf, TEXT_FIELD_TYPES } from "./stack/replace_focus_of";
 export type { StackHeader } from "./stack/stack_header";
