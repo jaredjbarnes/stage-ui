@@ -25,6 +25,12 @@ export interface TextAreaInputProps {
   mono?: boolean;
   readOnly?: boolean;
   onChange: (text: string) => void;
+  // (0.4.1, COMMIT, TO BUILD) The person is done with the text: called on blur and on Cmd S (Mac)
+  // or Ctrl S (other systems): key "s" or "S" with metaKey or ctrlKey, no altKey. That key always
+  // gets preventDefault while onCommit is given (no browser save dialog), also while busy. Enter
+  // stays a new line. The input does not compare values. NOT called while the row saves (D25),
+  // while disabled or when readOnly. Escape does nothing here (a long text keeps its words).
+  onCommit?: () => void;
   panelFocus?: boolean;
   autoFocus?: boolean;
 }

@@ -51,6 +51,19 @@ export interface TextInputProps {
   revealable?: boolean;
   onChange: (text: string) => void;
   onEnter?: () => void;
+  // (0.4.1, COMMIT, TO BUILD) The person is done with the text: called on Enter and on blur. The
+  // input does NOT compare values (the app knows the saved value and skips a commit with no
+  // change). Enter calls onCommit first, then onEnter (if given), with one preventDefault.
+  // NOT called while the row saves (row.busy, D25), while disabled, or when `readOnly` is true.
+  // An unmount gives no blur: an app that closes a panel commits from its own model (SaveGroup R2).
+  onCommit?: () => void;
+  // (0.4.1, COMMIT, TO BUILD) Escape: the app puts the saved value back. It answers true when it
+  // changed something: then the input calls preventDefault and stopPropagation, so the same key
+  // does not also close a panel or a popover. false: the key goes on as before (one Escape on an
+  // unchanged field still closes the panel). Not called while busy, disabled or readOnly; then
+  // Escape goes on. Rejected: () => void (the input cannot know if the key did anything, and a
+  // stopped Escape on an unchanged field would trap the panel).
+  onCancel?: () => boolean;
   panelFocus?: boolean;
   autoFocus?: boolean;
   autoComplete?: string;

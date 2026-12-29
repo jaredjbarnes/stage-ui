@@ -89,6 +89,12 @@ type Effort = (typeof EFFORT_OPTIONS)[number]["key"];
 
 const BARE_SIZES: readonly BareFieldSize[] = ["md", "sm", "xs"];
 
+// (0.4.1, COMMIT, TO BUILD) The text rows of part 2 save through the player: the TextInput row
+// and the TextArea row keep a `committed` text beside the draft. onCommit: when the draft differs
+// from committed, committed = draft and player.handlePlay(). onCancel (TextInput): when the draft
+// differs, draft = committed and answer true; else false. So Jared sees Tab out -> saving, and
+// Escape -> the text returns. The draft and committed texts are plain useState values (not a
+// presenter).
 // A FieldRow with a TextInput that keeps its own text.
 function NameRow({ label, save, unsaved }: { label: string; save?: SaveState; unsaved?: boolean }) {
   const [text, setText] = useState("Weekly review");
