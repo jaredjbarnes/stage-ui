@@ -9,6 +9,9 @@ import { Tick } from "../controls/tick";
 import { SavePlayerControls } from "./save_player_controls";
 import { SavePlayerPresenter } from "./save_player_presenter";
 
+// (TO BUILD, D32, BTOG-06) The player also shows a BareField with a CheckInput and a BareField
+// with a SwitchInput, each at md, sm and xs, on the same save state, so Jared can hand-check that
+// the bare toggle overlay has no word and no jump. Gallery code only.
 // (0.4.0 gallery, D27) The save player of the SaveMark sample: Play runs one save again and again;
 // Succeeds / Fails picks the answer; "Save time" sets the wait (0 to 5 s). A FieldRow, a BareField,
 // a Tick and a SaveGroup all show the one save state of the player. Gallery code only.
