@@ -87,7 +87,9 @@ export {
 } from "./controls/save_status_presenter";
 export { SaveGroup, type SaveGroupProps } from "./controls/save_group";
 export { type ContainsNode, type FocusTarget, focusLeftGroup } from "./controls/focus_left_group";
+// (review C-UI040-R1) FocusScopeContext replaces SaveGroupContext; remove the next line with the file.
 export { SaveGroupContext, type SaveGroupScope } from "./controls/save_group_context";
+export { type FocusScope, FocusScopeContext } from "./overlay/focus_scope_context";
 export { ValueRow } from "./controls/value_row";
 export { DisclosurePresenter } from "./controls/disclosure_presenter";
 export { Icon, type IconName } from "./controls/icon";

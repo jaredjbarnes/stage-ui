@@ -9,6 +9,8 @@
 //                                          Popover sets data-sgroup from SaveGroupContext.
 //                                          (Only when groupId is given; SaveGroup always gives it.)
 //   anything else                -> true
+// (review C-UI040-R1) The mark is data-focus-scope={scopeId} (overlay/focus_scope_context.ts), not
+// data-sgroup: the overlay layer must not know the word of a control.
 // Found in the mock (rev 8): without the third rule, opening a member's list committed the group.
 export interface ContainsNode {
   contains(node: unknown): boolean;

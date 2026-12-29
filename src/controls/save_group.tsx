@@ -41,6 +41,14 @@ import type { SaveState } from "./save_state";
 //   saving a spinner and "Saving" | saved a check and "Saved" (--ok) | failed "Not saved" + Retry.
 //   Live words (aria-live polite, in the head): "", "Saving", "Saved", "Not saved",
 //   "Not saved. Fix N fields".
+// (review C-UI040-R2, CHANGE) A leave ALWAYS calls onCommit (when focusLeftGroup is true). The group
+// does NOT read `dirty` or `invalidCount` to decide: a typed DateInput or TimeInput gives its value
+// through onChange in the SAME focusout, and the group handler would see the props of the last
+// render (a first typed change, then Tab out, would never commit). The app model decides: it is
+// up to date at that moment, ignores a commit when it is clean, and refuses it when a member is
+// invalid. `dirty` and `invalidCount` only draw the look.
+// (review C-UI040-R1) The group provides FocusScopeContext (overlay/focus_scope_context.ts), not
+// SaveGroupContext.
 // Markup:
 //   <div class="sgroup[ dirty| bad]" role="group" aria-labelledby={`${id}-title`}>
 //     <div class="scard">

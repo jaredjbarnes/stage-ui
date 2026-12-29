@@ -15,8 +15,10 @@ import { Icon } from "./icon";
 //   <input id={id} class="dval-in" type="text" inputMode="text" value={picker.text}
 //     placeholder={placeholder ?? (cycle 12 ? "h:mm AM" : "HH:MM")} autoComplete="off"
 //     spellCheck={false} aria-describedby={describedBy} aria-invalid and disabled from the row>
-//   <button type="button" class="dcal ring-in" aria-label="Choose a time" aria-haspopup="listbox"
+//   <button type="button" class="dcal ring-in" aria-label="Choose a time" aria-haspopup="dialog"
 //     aria-expanded aria-controls={listId} disabled from the row><Icon name="clock" /></button>
+// (review C-UI040-R3) The Popover is role "dialog", label "Choose a time" (PopoverRole stays as it
+// is), with the listbox inside it, so aria-haspopup is "dialog", as DateInput.
 // The open list: a Popover (placement bottom/end, class "tlist", focus "none"), with
 //   <ul role="listbox" id={listId} aria-label="Times" aria-activedescendant={focused option id}
 //     tabIndex={0}>  (the listbox holds the focus; the focused option is aria-activedescendant)
