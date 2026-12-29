@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { act, type ReactElement } from "react";
+import { act, type ReactElement, useState } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { OverlayContext } from "../../overlay/overlay_context";
 import { OverlayStack } from "../../overlay/overlay_stack";
@@ -146,5 +146,74 @@ describe("RangeInput (stage-ui 0.4.0, D26)", () => {
     expect(input.id).toBe(label.getAttribute("for"));
     expect(input.id).not.toBe("");
     expect(root.lastElementChild?.matches("span.smark")).toBe(true);
+  });
+
+  it("STAGE-RANGE-13: letting go commits the value once", () => {
+    const changes: number[] = [];
+    const commits: number[] = [];
+    const savingChanges: number[] = [];
+    const savingCommits: number[] = [];
+
+    // A row "Volume" whose app draws each change as the new value.
+    function VolumeRow({ save, changed, committed }: { save?: SaveState; changed: number[]; committed: number[] }) {
+      const [value, setValue] = useState(1);
+
+      return (
+        <OverlayContext.Provider value={overlays}>
+          <FieldRow label="Volume" save={save}>
+            {(id, describedBy) => (
+              <RangeInput
+                id={id}
+                describedBy={describedBy}
+                value={value}
+                min={0}
+                max={5}
+                step={0.1}
+                onChange={(next) => {
+                  changed.push(next);
+                  setValue(next);
+                }}
+                onCommit={(next) => committed.push(next)}
+              />
+            )}
+          </FieldRow>
+        </OverlayContext.Provider>
+      );
+    }
+
+    const container = mount(
+      <>
+        <div id="idle">
+          <VolumeRow changed={changes} committed={commits} />
+        </div>
+        <div id="saving">
+          <VolumeRow save={{ kind: "saving" }} changed={savingChanges} committed={savingCommits} />
+        </div>
+      </>
+    );
+    const input = one<HTMLInputElement>(container, '#idle input[type="range"]');
+    const saving = one<HTMLInputElement>(container, '#saving input[type="range"]');
+    const keyUp = (target: Element) =>
+      act(() => {
+        target.dispatchEvent(new KeyboardEvent("keyup", { key: "ArrowRight", bubbles: true, cancelable: true }));
+      });
+    const pointerUp = (target: Element) =>
+      act(() => {
+        target.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, button: 0, pointerType: "mouse" }));
+      });
+
+    keyPrevented(input, "ArrowRight");
+    keyUp(input);
+    const afterKey = { commits: [...commits], value: input.value };
+
+    dragTo(input, "2.3");
+    pointerUp(input);
+    keyUp(saving);
+    pointerUp(saving);
+
+    expect(changes).toEqual([1.1, 2.3]);
+    expect(afterKey).toEqual({ commits: [1.1], value: "1.1" });
+    expect(commits).toEqual([1.1, 2.3]);
+    expect({ changes: savingChanges, commits: savingCommits }).toEqual({ changes: [], commits: [] });
   });
 });

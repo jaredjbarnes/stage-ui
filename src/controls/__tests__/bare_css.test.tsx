@@ -1,11 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { declarationOf, stageCssRules } from "../../testing/css_rules";
-import { markupOf } from "../../testing/markup";
-import { BareField } from "../bare_field";
-import { TextInput } from "../text_input";
 
 // (stage-ui 0.4.0, Revision 5) The BareField rules of css/base.css, read as text (happy-dom computes
-// no layout), and one markup check. Node, no DOM.
+// no layout). Node, no DOM.
+// STAGE-BARE-11 is retired (D30: money draws no "$", so there is no prefix style).
 
 // Each selector of the CSS, one item of each comma list, with its rule body.
 function selectorItems(): { selector: string; body: string }[] {
@@ -40,24 +38,5 @@ describe("The BareField CSS (Revision 5)", () => {
     expect(live.length).toBeGreaterThan(0);
     expect(withoutOff.map(({ selector }) => selector)).toEqual([]);
     expect(offHover).toEqual([]);
-  });
-
-  it("STAGE-BARE-11: the money $ has its style in a bare frame", () => {
-    const markup = markupOf(
-      <BareField label="Budget">
-        {(id, describedBy) => (
-          <TextInput id={id} describedBy={describedBy} kind="money" value="" onChange={() => {}} />
-        )}
-      </BareField>
-    );
-    const frame = /<div[^>]*class="[^"]*\bbare\b[^"]*"[^>]*>([\s\S]*)<\/div>/.exec(markup)?.[1] ?? "";
-    const rule = selectorItems().filter(({ selector }) => selector === "div.bare .pre");
-    const body = rule.at(-1)?.body ?? "";
-
-    expect(frame).toMatch(/<span class="pre">\$<\/span>[\s\S]*<input/);
-    expect(rule).toHaveLength(1);
-    expect(declarationOf(body, "color")).toBe("var(--faint)");
-    expect(declarationOf(body, "font") ?? declarationOf(body, "font-family") ?? "").toContain("var(--mono)");
-    expect(declarationOf(body, "margin-left")).not.toBe("auto");
   });
 });

@@ -238,6 +238,7 @@ describe("Form layout (design system 0.2.0)", () => {
 
 describe("Text inputs (design system 0.2.0)", () => {
   // (DS-G) DS-INPUT-01 is retired: DS-INPUT-05 replaces it.
+  // (0.4.0, D30) money draws no "$": DS-INPUT-05 no longer expects it (STAGE-MONEY-03 checks that).
   it("DS-INPUT-05: each kind gives the right input; date is not a kind", () => {
     const inputOf = (kind: TextInputKind) => {
       const markup = markupOf(
@@ -263,7 +264,6 @@ describe("Text inputs (design system 0.2.0)", () => {
     expect(attrOf(password.input, "type")).toBe("password");
     expect(attrOf(number.input, "inputmode")).toBe("numeric");
     expect(attrOf(money.input, "inputmode")).toBe("decimal");
-    expect(textOf(money.markup)).toContain("$");
     expect(Object.keys(INPUT_OF)).not.toContain(dateKind);
   });
 

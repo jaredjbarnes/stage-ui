@@ -4,6 +4,8 @@ import { type CssItem, cssItems, declarationOf, lastValue, topItems } from "../.
 // (stage-ui 0.4.0, fix batch) The CSS of the review fixes, read as text from css/tokens.css and
 // css/base.css. Node, no DOM (happy-dom does not read the CSS files).
 // STAGE-TIP-02 is retired (review part b, BUG-01: the tip class is btip). STAGE-TIP-06 replaces it.
+// STAGE-BTOG-01 is retired (D31, HALO: a bare toggle has room inside its ring). STAGE-BTOG-04
+// replaces it (bare_toggle_frame_css.test.ts).
 
 // The last value of a declaration over the bodies of these items, in file order.
 function valueIn(items: readonly CssItem[], name: string): string | null {
@@ -94,39 +96,6 @@ describe("The CSS of the fix batch (stage-ui 0.4.0)", () => {
       "20px",
     ]);
     expect(hiddenRing || excluded).toBe(true);
-  });
-
-  it("STAGE-BTOG-01: a bare tick or switch has no box", () => {
-    const top = topItems();
-    const looks = ["tk", "sw"].map((control) => {
-      const frame = `div.bare:has( > .${control})`;
-      const hoverFills = top
-        .filter(({ selector }) => selector.startsWith("div.bare") && selector.includes(":hover"))
-        .filter(({ selector }) => !selector.includes(`.${control}`) || selector.startsWith(frame))
-        .filter(({ selector }) => !selector.startsWith("div.bare") || !/:not\([^)]*\.(tk|sw)/.test(selector))
-        .map(({ selector, body }) => ({ selector, fill: declarationOf(body, "background") }))
-        .filter(({ fill }) => fill != null);
-      const ownHover = hoverFills.filter(({ selector }) => selector.startsWith(frame));
-      const genericHover = hoverFills.filter(({ selector }) => !selector.startsWith(frame) && !selector.includes(":has("));
-      const ring = cssItems().find(({ selector }) => selector.includes(`:has( > .${control})`) && selector.includes("::after"));
-
-      return {
-        height: lastValue(top, frame, "height"),
-        padding: lastValue(top, frame, "padding"),
-        border: lastValue(top, frame, "border-color"),
-        background: lastValue(top, frame, "background"),
-        hover:
-          ownHover.length > 0
-            ? ownHover.every(({ fill }) => fill === "transparent" || fill === "none")
-            : genericHover.length === 0,
-        ring: ring == null ? null : declarationOf(ring.body, "inset"),
-      };
-    });
-
-    expect(looks).toEqual([
-      { height: "auto", padding: "0", border: "transparent", background: "transparent", hover: true, ring: "-4px" },
-      { height: "auto", padding: "0", border: "transparent", background: "transparent", hover: true, ring: "-4px" },
-    ]);
   });
 
   it("STAGE-RING-01: ring selectors draw on focus-visible or the sticky mark", () => {
