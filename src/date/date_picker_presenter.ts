@@ -4,6 +4,8 @@ import type { DayTextOutcome } from "./day_text";
 import { addDays } from "./add_days";
 import { addMonths } from "./add_months";
 import { compareDays } from "./compare_days";
+import { formatDayNumeric } from "./format_day_numeric";
+import { parseTypedDay } from "./parse_typed_day";
 import { weekdayOf } from "./day_number_of";
 import { type IsoDay, type MonthRef, WEEK_START } from "./iso_day";
 import { partsOf } from "./parts_of";
@@ -76,6 +78,8 @@ export interface DatePickerConfig {
 
 export class DatePickerPresenter {
   private readonly _open = new Signal<boolean>(false);
+  // (0.3.0) The text of the typed input.
+  private readonly _text = new Signal<string>("");
   private readonly _month: Signal<MonthRef>;
   private readonly _focused: Signal<IsoDay>;
   private readonly _today: Today;
@@ -152,34 +156,56 @@ export class DatePickerPresenter {
   }
 
   handleYear(year: number): void {
-    void year;
-    throw new Error("not implemented");
+    const focused = this._focused.get();
+
+    this._focus(addMonths(focused, (year - partsOf(focused).year) * 12));
   }
 
   get text(): IBroadcast<string> {
-    throw new Error("not implemented");
+    return this._text.broadcast;
   }
 
   handleValue(value: IsoDay | null): void {
-    void value;
-    throw new Error("not implemented");
+    this._text.set(textOf(value));
   }
 
   handleType(text: string): void {
-    void text;
-    throw new Error("not implemented");
+    this._text.set(text);
   }
 
   handleCommit(value: IsoDay | null, clearable: boolean): DayTextOutcome {
-    void value;
-    void clearable;
-    throw new Error("not implemented");
+    const text = this._text.get();
+    const parsed = parseTypedDay(text);
+
+    switch (parsed.kind) {
+      case "refused":
+        return { kind: "refused", reason: parsed.reason, text };
+      case "empty":
+        if (value != null && clearable) return { kind: "cleared" };
+        this._text.set(textOf(value));
+
+        return { kind: "kept" };
+      case "day": {
+        const reason = refusalOf(parsed.day, this._min, this._max);
+
+        if (reason != null) return { kind: "refused", reason, text };
+        this._text.set(formatDayNumeric(parsed.day));
+
+        return { kind: "day", day: parsed.day };
+      }
+      default: {
+        const never: never = parsed;
+
+        return never;
+      }
+    }
   }
 
   dispose(): void {
     this._open.dispose();
     this._month.dispose();
     this._focused.dispose();
+    this._text.dispose();
   }
 
   // The day that a move key gives, before the limits.
@@ -230,6 +256,11 @@ export class DatePickerPresenter {
 
     return day;
   }
+}
+
+// The typed text of a value: "MM/DD/YYYY", or "" for null.
+function textOf(value: IsoDay | null): string {
+  return value == null ? "" : formatDayNumeric(value);
 }
 
 function monthOf(day: IsoDay): MonthRef {

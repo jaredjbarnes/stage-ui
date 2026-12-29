@@ -7,9 +7,15 @@
 // rtl: ArrowLeft and ArrowRight swap. ArrowUp and ArrowDown do not.
 // count 0 gives null for every key.
 export function rovingIndexOf(count: number, at: number, key: string, rtl = false): number | null {
-  void count;
-  void at;
-  void key;
-  void rtl;
-  throw new Error("not implemented");
+  if (count <= 0) return null;
+  const forward = rtl ? "ArrowLeft" : "ArrowRight";
+  const back = rtl ? "ArrowRight" : "ArrowLeft";
+
+  if (key === forward || key === "ArrowDown") return (at + 1) % count;
+  if (key === back || key === "ArrowUp") return (at - 1 + count) % count;
+  if (key === "Home") return 0;
+  if (key === "End") return count - 1;
+
+  return null;
 }
+

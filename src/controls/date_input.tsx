@@ -5,9 +5,10 @@ import { formatDay } from "../date/format_day";
 import { formatDayLong } from "../date/format_day_long";
 import { formatMonth } from "../date/format_month";
 import { type IsoDay, WEEK_START } from "../date/iso_day";
-import type { DayTextOutcome } from "../date/day_text";
+import { type DayTextOutcome, TYPED_DATE_PLACEHOLDER } from "../date/day_text";
 import { monthGridOf } from "../date/month_grid_of";
-import { WEEKDAY_NAMES } from "../date/day_words";
+import { MONTH_NAMES, WEEKDAY_NAMES } from "../date/day_words";
+import { yearChoicesOf } from "../date/year_choices_of";
 import { Popover } from "../overlay/popover";
 import { localToday } from "../time/local_today";
 import type { Today } from "../time/today";
@@ -115,40 +116,98 @@ export function DateInput({
   id,
   describedBy,
   value,
-  placeholder = DATE_PLACEHOLDER,
+  placeholder,
   min,
   max,
   clearable = false,
   today = localToday,
   onChange,
+  typed = false,
+  onTyped,
+  autoComplete = "off",
 }: DateInputProps): JSX.Element {
   const row = useFieldState();
-  const field = useRef<HTMLButtonElement>(null);
-  const picker = usePicker(field, today, min, max);
+  // The element that the calendar anchors to and gives the focus back to: the field button, or the
+  // calendar button of a typed field.
+  const anchor = useRef<HTMLButtonElement>(null);
+  const picker = usePicker(anchor, today, min, max);
   const open = useSignalValue(picker.open);
+  const text = useSignalValue(picker.text);
   const calendarId = `${id}-cal`;
+
+  // (0.3.0) The text follows the value prop, and drops a text that was not committed.
+  useLayoutEffect(() => {
+    picker.handleValue(value);
+  }, [picker, value]);
+
+  const commit = () => {
+    const outcome = picker.handleCommit(value, clearable);
+
+    onTyped?.(outcome);
+    if (outcome.kind === "day") onChange(outcome.day);
+    else if (outcome.kind === "cleared") onChange(null);
+  };
+  const toggle = () => (open ? picker.handleClose() : picker.handleOpen(value));
 
   return (
     <>
-      <button
-        ref={field}
-        type="button"
-        id={id}
-        // The empty field shows the placeholder in --faint.
-        className={`dval${value == null ? " faint" : ""}`}
-        disabled={row.disabled}
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        aria-controls={calendarId}
-        aria-describedby={describedBy}
-        aria-invalid={row.invalid ? true : undefined}
-        onClick={() => (open ? picker.handleClose() : picker.handleOpen(value))}
-      >
-        {value != null ? formatDay(value) : placeholder}
-        <Icon name="calendar" size={18} />
-      </button>
+      {typed ? (
+        <>
+          <input
+            id={id}
+            className="dval-in"
+            type="text"
+            inputMode="numeric"
+            value={text}
+            placeholder={placeholder ?? TYPED_DATE_PLACEHOLDER}
+            autoComplete={autoComplete}
+            aria-describedby={describedBy}
+            aria-invalid={row.invalid ? true : undefined}
+            disabled={row.disabled}
+            spellCheck={false}
+            onChange={(event) => picker.handleType(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key !== "Enter") return;
+              event.preventDefault();
+              commit();
+            }}
+            onBlur={commit}
+          />
+          <button
+            ref={anchor}
+            type="button"
+            className="dcal ring-in"
+            aria-label="Choose a date"
+            aria-haspopup="dialog"
+            aria-expanded={open}
+            aria-controls={calendarId}
+            disabled={row.disabled}
+            onClick={toggle}
+          >
+            <Icon name="calendar" size={18} />
+          </button>
+        </>
+      ) : (
+        <button
+          ref={anchor}
+          type="button"
+          id={id}
+          // The empty field shows the placeholder in --faint.
+          className={`dval${value == null ? " faint" : ""}`}
+          disabled={row.disabled}
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          aria-controls={calendarId}
+          aria-describedby={describedBy}
+          aria-invalid={row.invalid ? true : undefined}
+          onClick={toggle}
+        >
+          {value != null ? formatDay(value) : (placeholder ?? DATE_PLACEHOLDER)}
+          <Icon name="calendar" size={18} />
+        </button>
+      )}
       <Popover
-        anchor={field}
+        anchor={anchor}
         open={open}
         onClose={() => picker.handleClose()}
         role="dialog"
@@ -162,6 +221,8 @@ export function DateInput({
           picker={picker}
           value={value}
           clearable={clearable}
+          min={min}
+          max={max}
           onPick={(day) => {
             if (picker.handlePick(day).kind === "picked") onChange(day);
           }}
@@ -212,14 +273,17 @@ interface CalendarProps {
   picker: DatePickerPresenter;
   value: IsoDay | null;
   clearable: boolean;
+  min?: IsoDay;
+  max?: IsoDay;
   onPick: (day: IsoDay) => void;
   onClear: () => void;
 }
 
 // The open calendar: the month header, the weekday heads, the 6-week grid and the Clear footer.
-function Calendar({ picker, value, clearable, onPick, onClear }: CalendarProps): JSX.Element {
+function Calendar({ picker, value, clearable, min, max, onPick, onClear }: CalendarProps): JSX.Element {
   const month = useSignalValue(picker.month);
   const focused = useSignalValue(picker.focused);
+  const years = yearChoicesOf({ today: picker.today, min, max, focused });
   const grid = useRef<HTMLTableElement>(null);
   // The focus follows the focused day while the focus is in the grid, and on the first draw.
   const focusIsOurs = useRef(true);
@@ -253,8 +317,24 @@ function Calendar({ picker, value, clearable, onPick, onClear }: CalendarProps):
           }}
         />
         <span className="cal-title" aria-live="polite">
-          {formatMonth(month)}
+          {MONTH_NAMES[month.month - 1]}
         </span>
+        {/* (0.3.0) The year: the focus stays here after a change, as on the month buttons. */}
+        <select
+          className="cal-year"
+          aria-label="Year"
+          value={month.year}
+          onChange={(event) => {
+            focusIsOurs.current = false;
+            picker.handleYear(Number(event.target.value));
+          }}
+        >
+          {years.map((year) => (
+            <option key={year} value={year}>
+              {year}
+            </option>
+          ))}
+        </select>
         <Button
           label="Next month"
           kind="ghost"

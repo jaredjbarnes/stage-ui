@@ -1,3 +1,7 @@
+import { type CSSProperties, type KeyboardEvent, useRef } from "react";
+import { useFieldState } from "./field_context";
+import { rovingIndexOf } from "./roving_index_of";
+
 // (design system 0.3.0) A choice of one color among a few swatches, inside a FieldRow (the avatar
 // color of an agent). It replaces the squad agent_color_row (in the squad ALLOWED list until now).
 //   <FieldRow label="Color">{(id, describedBy) =>
@@ -32,7 +36,65 @@ export interface SwatchesProps<K extends string> {
   onChange: (key: K) => void;
 }
 
-export function Swatches<K extends string>(props: SwatchesProps<K>): JSX.Element {
-  void props;
-  throw new Error("not implemented");
+export function Swatches<K extends string>({
+  id,
+  describedBy,
+  choices,
+  value,
+  onChange,
+}: SwatchesProps<K>): JSX.Element {
+  const row = useFieldState();
+  const buttons = useRef<(HTMLButtonElement | null)[]>([]);
+  const checked = choices.findIndex(({ key }) => key === value);
+  const tabStop = checked < 0 ? 0 : checked;
+
+  const handleKey = (event: KeyboardEvent<HTMLButtonElement>, at: number) => {
+    const choice = choices[at];
+
+    if (choice == null) return;
+    if (event.key === " ") {
+      // Space would also click the button: one onChange, not two.
+      event.preventDefault();
+      onChange(choice.key);
+      return;
+    }
+    const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
+    const next = rovingIndexOf(choices.length, at, event.key, rtl);
+    const target = next == null ? undefined : choices[next];
+
+    if (next == null || target == null) return;
+    event.preventDefault();
+    buttons.current[next]?.focus();
+    onChange(target.key);
+  };
+
+  return (
+    <div
+      role="radiogroup"
+      id={id}
+      className="swatches"
+      aria-labelledby={`${id}-label`}
+      aria-describedby={describedBy}
+      aria-invalid={row.invalid ? true : undefined}
+    >
+      {choices.map((choice, at) => (
+        <button
+          key={choice.key}
+          ref={(element) => {
+            buttons.current[at] = element;
+          }}
+          type="button"
+          role="radio"
+          className="swatch ring-in"
+          aria-label={choice.label}
+          aria-checked={choice.key === value}
+          tabIndex={at === tabStop ? 0 : -1}
+          disabled={row.disabled}
+          style={{ "--swatch": choice.color } as CSSProperties}
+          onClick={() => onChange(choice.key)}
+          onKeyDown={(event) => handleKey(event, at)}
+        />
+      ))}
+    </div>
+  );
 }

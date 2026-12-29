@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useId } from "react";
 
 // (design system 0.2.0) A list of things that open (agents, tools, roles, projects): List is the
 // card (`.list`), ListRow a row button (`.lrow`): leading (an avatar, an icon), a title, a detail on
@@ -20,11 +20,26 @@ export interface ListProps {
   children: ReactNode;
 }
 
-export function List({ label, children }: ListProps): JSX.Element {
+export function List({ label, showLabel = false, children }: ListProps): JSX.Element {
+  const id = useId();
+
+  if (!showLabel) {
+    return (
+      <div className="list" role="list" aria-label={label}>
+        {children}
+      </div>
+    );
+  }
+
   return (
-    <div className="list" role="list" aria-label={label}>
-      {children}
-    </div>
+    <>
+      <h2 id={`${id}-title`} className="h2 list-title">
+        {label}
+      </h2>
+      <div className="list" role="list" aria-labelledby={`${id}-title`}>
+        {children}
+      </div>
+    </>
   );
 }
 

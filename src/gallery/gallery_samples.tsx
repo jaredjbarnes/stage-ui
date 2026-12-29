@@ -12,12 +12,14 @@ import { SearchField } from "../controls/search_field";
 import { Segmented } from "../controls/segmented";
 import { SelectRow } from "../controls/select_row";
 import { SkeletonRows } from "../controls/skeleton_rows";
+import { type SwatchChoice, Swatches } from "../controls/swatches";
 import { TextArea } from "../controls/text_area";
 import { TextField } from "../controls/text_field";
 import { TextInput } from "../controls/text_input";
 import { ExternalLink, TextLink } from "../controls/text_link";
 import { Tick } from "../controls/tick";
 import { ValueRow } from "../controls/value_row";
+import { DAY_TEXT_WORDS } from "../date/day_text";
 import type { IsoDay } from "../date/iso_day";
 import { Popover } from "../overlay/popover";
 import type { GalleryState } from "../testing/gallery_catalog";
@@ -74,6 +76,70 @@ function DateSample({ state }: { state: GalleryState }) {
             clearable={state === "open"}
             today={GALLERY_TODAY}
             onChange={setDay}
+          />
+        )}
+      </FieldRow>
+    </FormGroup>
+  );
+}
+
+// (0.3.0) A typed DateInput (a birth date) that keeps its value and shows the words of a refusal.
+function TypedDateSample({ state }: { state: GalleryState }) {
+  const [day, setDay] = useState<IsoDay | null>(state === "empty" ? null : "1990-04-02");
+  const [error, setError] = useState<string | null>(
+    state === "error" ? DAY_TEXT_WORDS.no_such_day : null
+  );
+
+  return (
+    <FormGroup>
+      <FieldRow label="Birth date" error={error}>
+        {(id, describedBy) => (
+          <DateInput
+            id={id}
+            describedBy={describedBy}
+            value={day}
+            typed
+            autoComplete="bday"
+            clearable
+            today={GALLERY_TODAY}
+            onChange={setDay}
+            onTyped={(outcome) =>
+              setError(outcome.kind === "refused" ? DAY_TEXT_WORDS[outcome.reason] : null)
+            }
+          />
+        )}
+      </FieldRow>
+    </FormGroup>
+  );
+}
+
+type SwatchColor = "rose" | "sky" | "lime" | "amber";
+
+const SWATCH_COLORS: readonly SwatchChoice<SwatchColor>[] = [
+  { key: "rose", label: "Rose", color: "#f43f5e" },
+  { key: "sky", label: "Sky", color: "#0ea5e9" },
+  { key: "lime", label: "Lime", color: "#84cc16" },
+  { key: "amber", label: "Amber", color: "#f59e0b" },
+];
+
+// (0.3.0) Swatches in a FieldRow that keeps the chosen color.
+function SwatchesSample({ state }: { state: GalleryState }) {
+  const [color, setColor] = useState<SwatchColor | null>("sky");
+
+  return (
+    <FormGroup>
+      <FieldRow
+        label="Color"
+        error={state === "error" ? "Choose a color." : null}
+        disabled={state === "disabled"}
+      >
+        {(id, describedBy) => (
+          <Swatches
+            id={id}
+            describedBy={describedBy}
+            choices={SWATCH_COLORS}
+            value={color}
+            onChange={setColor}
           />
         )}
       </FieldRow>
@@ -349,6 +415,28 @@ export const GALLERY_SAMPLES: Readonly<Record<string, GallerySample>> = {
       Portal draws each popover into one fixed div in the body (.sui-portal). The Popover sample uses
       it.
     </p>
+  ),
+  // ─── 0.3.0 ───
+  Swatches: (state) => <SwatchesSample state={state} />,
+  "DateInput typed": (state) => (
+    <>
+      <TypedDateSample state={state} />
+      {state === "open" ? (
+        <OpenNote>Click the calendar button: the calendar has a year select.</OpenNote>
+      ) : null}
+    </>
+  ),
+  "List with title": () => (
+    <List label="Mon 28 Dec" showLabel>
+      <ListRow title="09:00  Stand-up" detail="ada · wakes" onOpen={none} />
+      <ListRow title="14:00–15:00  Deploy window" detail="lin" onOpen={none} />
+    </List>
+  ),
+  "FormGroup error": (state) => (
+    <FormGroup title="Days" error={state === "error" ? "Tick at least one day." : null}>
+      <Tick label="Monday" checked={false} onToggle={none} />
+      <Tick label="Tuesday" checked={false} onToggle={none} />
+    </FormGroup>
   ),
   PanelStack: () => (
     <p className="dg-note">PanelStack draws the whole stage. The demo app of the package shows it.</p>

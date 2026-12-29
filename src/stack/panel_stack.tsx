@@ -4,6 +4,7 @@ import { PanelContext } from "./panel_context";
 import type { PanelEntry } from "./panel_entry";
 import type { StackPresenter } from "./stack_presenter";
 import type { StackTransition } from "./stack_transition";
+import { replaceFocusOf } from "./replace_focus_of";
 
 // The Stage UI motion: push 360ms, pop 300ms, this easing, origin 50% 30%; reduced
 // motion is a 150ms crossfade with no scaling.
@@ -97,6 +98,11 @@ async function runTransition(
   // checks it: when a quick Back showed the panel again before the motion ended,
   // the panel stays shown.
   inc.dataset.shownBy = String(t.id);
+  // (0.3.0) Read before uncover: the focus is still in the outgoing panel.
+  const keep =
+    t.motion === "replace" && out != null
+      ? replaceFocusOf(document.activeElement, out)
+      : "h1";
   uncover(inc);
 
   if (t.motion === "push") {
@@ -148,6 +154,10 @@ async function runTransition(
   }
 
   // A replace or a reset: a crossfade with no scaling.
+  // (0.3.0) A person who types keeps the cursor: the marked field of the new panel, before the fade.
+  const field = keep === "field" ? inc.querySelector<HTMLElement>("[data-panel-focus]") : null;
+
+  field?.focus({ preventScroll: true });
   if (out != null && t.fromKey != null) {
     const from = t.fromKey;
 
@@ -160,7 +170,7 @@ async function runTransition(
   }
 
   await play(inc, { opacity: 0 }, { opacity: 1 }, SWAP_MS);
-  focusPanel(inc, t.motion === "replace");
+  if (field == null) focusPanel(inc, t.motion === "replace");
 }
 
 // The stage: the top panels of the stack (`drawnBroadcast`), the covered one

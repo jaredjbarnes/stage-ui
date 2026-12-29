@@ -15,29 +15,36 @@ export function DesignGallery({ release }: { release?: GalleryRelease }): JSX.El
 
   return (
     <div className="dg">
-      {entries.map((entry) => (
-        <section key={entry.component} className="dg-entry" aria-label={entry.component}>
-          <h2 className="h2">
-            {entry.component} <span className="faint small">{entry.release}</span>
-          </h2>
-          {entry.states.map((state) => (
-            <div key={state} className="dg-state">
-              <div className="cap">{STATE_WORDS[state]}</div>
-              <div className="dg-sample" data-ring={state === "focus" ? "on" : undefined}>
-                {sampleOf(entry.component, state)}
+      {entries.map((entry) => {
+        // (0.3.0) A second entry of one component has its own sample key.
+        const key = entry.sample ?? entry.component;
+
+        return (
+          <section key={key} className="dg-entry" aria-label={key}>
+            <h2 className="h2">
+              {entry.component}{" "}
+              {entry.sample != null ? <span className="small">{entry.sample} </span> : null}
+              <span className="faint small">{entry.release}</span>
+            </h2>
+            {entry.states.map((state) => (
+              <div key={state} className="dg-state">
+                <div className="cap">{STATE_WORDS[state]}</div>
+                <div className="dg-sample" data-ring={state === "focus" ? "on" : undefined}>
+                  {sampleOf(key, state)}
+                </div>
               </div>
-            </div>
-          ))}
-        </section>
-      ))}
+            ))}
+          </section>
+        );
+      })}
     </div>
   );
 }
 
-function sampleOf(component: string, state: GalleryState) {
-  const sample = GALLERY_SAMPLES[component];
+function sampleOf(key: string, state: GalleryState) {
+  const sample = GALLERY_SAMPLES[key];
 
-  return sample == null ? <p className="dg-note">No sample for {component}.</p> : sample(state);
+  return sample == null ? <p className="dg-note">No sample for {key}.</p> : sample(state);
 }
 
 const STATE_WORDS: Readonly<Record<GalleryState, string>> = {

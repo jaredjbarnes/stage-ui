@@ -1,6 +1,7 @@
-import { useId } from "react";
+import { useId, useRef } from "react";
 import { FieldLabel } from "./field_label";
 import { describedByOf } from "./field_note";
+import { useMountFocus } from "./use_mount_focus";
 
 // (design system 0.2.0) Multi-line text in a form. It is a row of a FormGroup with the label ABOVE
 // the text (the one stacked field). Rules:
@@ -59,8 +60,13 @@ export function TextArea({
   disabled,
   readOnly,
   onChange,
+  panelFocus = false,
+  autoFocus = false,
 }: TextAreaProps): JSX.Element {
   const id = useId();
+  const ref = useRef<HTMLTextAreaElement>(null);
+
+  useMountFocus(ref, autoFocus);
   const invalid = error != null && error !== "";
 
   return (
@@ -69,7 +75,9 @@ export function TextArea({
         <FieldLabel rowId={id} label={label} description={description} error={error} />
       </div>
       <textarea
+        ref={ref}
         id={id}
+        data-panel-focus={panelFocus ? "" : undefined}
         className={`tarea${mono ? " mono" : ""}`}
         rows={rowsFor(value.split("\n").length, minRows, maxRows)}
         value={value}

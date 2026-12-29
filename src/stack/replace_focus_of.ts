@@ -28,7 +28,20 @@ export const TEXT_FIELD_TYPES: ReadonlySet<string> = new Set([
 // Pure over the DOM (it reads, it changes nothing). `active` is document.activeElement at the start
 // of the replace; `outgoing` is the element of the outgoing panel.
 export function replaceFocusOf(active: Element | null, outgoing: HTMLElement): ReplaceFocus {
-  void active;
-  void outgoing;
-  throw new Error("not implemented");
+  if (active == null || !outgoing.contains(active)) return "h1";
+  if (active.hasAttribute("data-panel-focus")) return "field";
+
+  return isTextField(active) ? "field" : "h1";
 }
+
+// A textarea, an editable element, or an input of a text type.
+function isTextField(element: Element): boolean {
+  if (element instanceof HTMLTextAreaElement) return true;
+  if (element instanceof HTMLInputElement) return TEXT_FIELD_TYPES.has(element.type);
+  if (element instanceof HTMLElement && element.isContentEditable) return true;
+  // Some DOMs (happy-dom) do not give isContentEditable: the attribute says the same.
+  const editable = element.getAttribute("contenteditable");
+
+  return editable === "" || editable === "true" || editable === "plaintext-only";
+}
+

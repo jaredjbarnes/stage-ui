@@ -43,7 +43,7 @@ export function FieldLabel({ rowId, label, description, error }: FieldLabelProps
   return (
     <>
       {hasError ? <ErrorTip rowId={rowId} label={label} text={error} /> : null}
-      <label className="l" htmlFor={rowId}>
+      <label id={`${rowId}-label`} className="l" htmlFor={rowId}>
         {label}
       </label>
       {hasDescription ? <InfoTip rowId={rowId} label={label} text={description} /> : null}
@@ -52,11 +52,10 @@ export function FieldLabel({ rowId, label, description, error }: FieldLabelProps
           {description}
         </span>
       ) : null}
-      {hasError ? (
-        <span id={`${rowId}-error`} className="sr">
-          {error}
-        </span>
-      ) : null}
+      {/* (0.3.0) Always present, so a screen reader reads a new or changed error. */}
+      <span id={`${rowId}-error`} className="sr" aria-live="polite">
+        {hasError ? error : ""}
+      </span>
     </>
   );
 }

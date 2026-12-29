@@ -1,4 +1,7 @@
 import type { ParsedDayText } from "./day_text";
+import { MONTH_NAMES } from "./day_words";
+import { daysInMonth } from "./days_in_month";
+import { isoDayOf } from "./iso_day_of";
 
 // (design system 0.3.0) Pure. The day in a text that a person typed. Space at the two ends is
 // removed first. Letter case does not matter. The forms (en-US, the order of the field text):
@@ -16,6 +19,42 @@ import type { ParsedDayText } from "./day_text";
 //                                         because a birth date of "26" has two meanings)
 // The year must have 4 digits. No limits are checked here (see DatePickerPresenter.handleCommit).
 export function parseTypedDay(text: string): ParsedDayText {
-  void text;
-  throw new Error("not implemented");
+  const words = text.trim().toLowerCase();
+
+  if (words === "") return { kind: "empty" };
+  const numeric = /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/.exec(words);
+
+  if (numeric != null) return dayOf(Number(numeric[3]), Number(numeric[1]), Number(numeric[2]));
+  const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(words);
+
+  if (iso != null) return dayOf(Number(iso[1]), Number(iso[2]), Number(iso[3]));
+  const named = /^([a-z]+)\s+(\d{1,2}),?\s+(\d{4})$/.exec(words);
+  const month = named == null ? -1 : monthOfName(named[1] ?? "");
+
+  if (named == null || month < 1) return NOT_A_DATE;
+
+  return dayOf(Number(named[3]), month, Number(named[2]));
 }
+
+const NOT_A_DATE: ParsedDayText = { kind: "refused", reason: "not_a_date" };
+
+// A day of a known form: the day, or no_such_day.
+function dayOf(year: number, month: number, day: number): ParsedDayText {
+  if (month < 1 || month > 12 || day < 1 || day > daysInMonth(year, month)) {
+    return { kind: "refused", reason: "no_such_day" };
+  }
+
+  return { kind: "day", day: isoDayOf({ year, month, day }) };
+}
+
+// 1..12 for a month name of 3 letters or the full name (lower case), else -1.
+function monthOfName(name: string): number {
+  const index = MONTH_NAMES.findIndex((full) => {
+    const lower = full.toLowerCase();
+
+    return name === lower || name === lower.slice(0, 3);
+  });
+
+  return index < 0 ? -1 : index + 1;
+}
+

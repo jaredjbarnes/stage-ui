@@ -1,4 +1,5 @@
 import type { IsoDay } from "./iso_day";
+import { partsOf } from "./parts_of";
 
 // (design system 0.3.0) The years of the year select in the calendar header.
 export const YEARS_BACK = 120;
@@ -23,6 +24,12 @@ export interface YearChoicesInput {
 //   = 2020 … 2030.
 // yearChoicesOf({ today: "2026-12-27", focused: "1890-04-02" }) = 1890 … 2046.
 export function yearChoicesOf(input: YearChoicesInput): readonly number[] {
-  void input;
-  throw new Error("not implemented");
+  const yearOf = (day: IsoDay) => partsOf(day).year;
+  const todayYear = yearOf(input.today);
+  const focused = yearOf(input.focused);
+  const from = Math.min(input.min == null ? todayYear - YEARS_BACK : yearOf(input.min), focused);
+  const to = Math.max(input.max == null ? todayYear + YEARS_AHEAD : yearOf(input.max), focused);
+
+  return Array.from({ length: to - from + 1 }, (_, index) => from + index);
 }
+

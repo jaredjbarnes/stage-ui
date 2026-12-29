@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "./button";
 import { useFieldState } from "./field_context";
+import { useMountFocus } from "./use_mount_focus";
 
 // (design system 0.2.0) The input INSIDE a FieldRow. Right-aligned, 14 px mono, --muted at rest and
 // --ink when focused (the stage-ui `.fr input` look). Never used outside a FieldRow.
@@ -56,8 +57,14 @@ export function TextInput({
   revealable = false,
   onChange,
   onEnter,
+  panelFocus = false,
+  autoFocus = false,
+  autoComplete = "off",
 }: TextInputProps): JSX.Element {
   const row = useFieldState();
+  const ref = useRef<HTMLInputElement>(null);
+
+  useMountFocus(ref, autoFocus);
   const [shown, setShown] = useState(false);
   const { type, inputMode } = INPUT_OF[kind];
 
@@ -65,6 +72,7 @@ export function TextInput({
     <>
       {kind === "money" ? <span className="pre">$</span> : null}
       <input
+        ref={ref}
         id={id}
         className="ti"
         type={kind === "password" && shown ? "text" : type}
@@ -75,7 +83,8 @@ export function TextInput({
         readOnly={readOnly}
         aria-invalid={invalid || row.invalid ? true : undefined}
         aria-describedby={describedBy}
-        autoComplete="off"
+        autoComplete={autoComplete}
+        data-panel-focus={panelFocus ? "" : undefined}
         spellCheck={false}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={(e) => {

@@ -1614,7 +1614,8 @@ kbd {
 
 /* (DS-G3) The error disc before the label and the info icon after it: a 22 x 22 box with no
    padding and no background; the icon fills it but for the 3 px where the ring draws. */
-.fr .ftip {
+.fr .ftip,
+.gcap .ftip {
   --r: 11px;
   width: 22px;
   height: 22px;
@@ -1629,7 +1630,8 @@ kbd {
 }
 
 /* The tap target (32 x 44): larger than what shows, and it draws nothing. */
-.fr .ftip::before {
+.fr .ftip::before,
+.gcap .ftip::before {
   content: "";
   position: absolute;
   inset: -11px -5px;
@@ -1659,8 +1661,25 @@ kbd {
   color: var(--muted);
 }
 
-.fr .ftip.ferr {
+.fr .ftip.ferr,
+.gcap .ftip.ferr {
   color: var(--bad);
+}
+
+/* (0.3.0, N-54) A FormGroup error: the disc 4 px left of the caption, and the card edge in --bad. */
+.gcap:has(> .ftip) {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.fgroup.bad > .group {
+  box-shadow: inset 0 0 0 1px var(--bad);
+}
+
+/* (0.3.0, N-52) The visible title of a List (showLabel): 8 px above the card, as a group caption. */
+.list-title {
+  margin: 0 0 8px 18px;
 }
 
 /* In a SelectRow the tips sit above the select, so a click on them does not open it. */
@@ -1726,6 +1745,43 @@ kbd {
 .cal-title {
   font-size: 14px;
   font-weight: 600;
+}
+
+/* (0.3.0) The year select of the calendar header, beside the month name. */
+.cal-year {
+  height: 28px;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--raise);
+  font: 600 14px var(--sans);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+/* (0.3.0) A typed DateInput: the text box (as .fr input), then the calendar button. */
+.fr .dval-in {
+  font: 14px var(--mono);
+}
+
+.fr .dcal {
+  --r: 11px;
+  position: relative;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 11px;
+  background: none;
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: var(--faint);
+  cursor: pointer;
+}
+
+.fr .dcal:disabled {
+  cursor: default;
 }
 
 .pop.cal table {
@@ -1827,3 +1883,32 @@ kbd {
  * DateInput  .fr .dval: the value-side button, as .fr input (14 px mono, --muted, --ink on focus,
  *            right-aligned, flex 1), the calendar icon after the text.
  */
+
+/* (0.3.0) Swatches: 28 px discs, 8 px apart, at the value side of a FieldRow. The checked disc has
+   a 2 px ring of --ink outside it (not the focus ring, which is the usual ring-in). */
+.swatches {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.swatch {
+  --r: 14px;
+  position: relative;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: var(--swatch);
+  cursor: pointer;
+}
+
+.swatch[aria-checked="true"] {
+  box-shadow: 0 0 0 2px var(--bg, #000), 0 0 0 4px var(--ink);
+}
+
+.swatch:disabled {
+  cursor: default;
+  opacity: 0.5;
+}

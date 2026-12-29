@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useId } from "react";
+import { ErrorTip } from "./error_tip";
 
 // (design system 0.2.0) THE form layout. A form is a column of FormGroups; a FormGroup is one card
 // (`.group`, radius 16, raise 0.045) of rows: FieldRow, TextArea, SelectRow, Tick, ValueRow. A thin
@@ -29,12 +30,57 @@ export type FormGroupProps = {
   children: ReactNode;
 } & ({ title?: string; error?: undefined } | { title: string; error: string | null });
 
-export function FormGroup({ title, note, children }: FormGroupProps): JSX.Element {
+export function FormGroup(props: FormGroupProps): JSX.Element {
+  const { title, note, children } = props;
+
+  if (props.error === undefined) {
+    return (
+      <div className="fgroup">
+        {title != null ? <div className="cap gcap">{title}</div> : null}
+        <div className="group">{children}</div>
+        {note != null ? <div className="foot">{note}</div> : null}
+      </div>
+    );
+  }
+
   return (
-    <div className="fgroup">
-      {title != null ? <div className="cap gcap">{title}</div> : null}
+    <ErrorGroup title={props.title} error={props.error} note={note}>
+      {children}
+    </ErrorGroup>
+  );
+}
+
+// The group with an error state (the error prop is given, maybe null).
+function ErrorGroup({
+  title,
+  error,
+  note,
+  children,
+}: {
+  title: string;
+  error: string | null;
+  note?: string;
+  children: ReactNode;
+}): JSX.Element {
+  const id = useId();
+  const hasError = error != null && error !== "";
+
+  return (
+    <div
+      className={`fgroup${hasError ? " bad" : ""}`}
+      role="group"
+      aria-labelledby={`${id}-title`}
+      aria-describedby={hasError ? `${id}-error` : undefined}
+    >
+      <div className="cap gcap">
+        {hasError ? <ErrorTip rowId={id} label={title} text={error} /> : null}
+        <span id={`${id}-title`}>{title}</span>
+      </div>
       <div className="group">{children}</div>
       {note != null ? <div className="foot">{note}</div> : null}
+      <span id={`${id}-error`} className="sr" aria-live="polite">
+        {hasError ? error : ""}
+      </span>
     </div>
   );
 }
