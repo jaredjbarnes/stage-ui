@@ -1,12 +1,12 @@
 import { type ReactNode, type RefObject, useContext, useLayoutEffect, useRef, useState } from "react";
-import { SaveGroupContext } from "../controls/save_group_context";
+import { FocusScopeContext } from "./focus_scope_context";
 import { useOverlayStack } from "./overlay_context";
 import { DEFAULT_PLACEMENT, type Placement } from "./placement";
 import { PopoverBox } from "./popover_box";
 import { Portal } from "./portal";
 
-// (0.4.0, SAVEGROUP rev 8) Two additions. 1. The root gets data-sgroup={groupId} when a
-// SaveGroupContext is above it (controls/save_group_context.ts), so a focus move into a member's
+// (0.4.0, SAVEGROUP rev 8, review R1) Two additions. 1. The root gets data-focus-scope={scopeId}
+// when a FocusScopeContext is above it (focus_scope_context.ts), so a focus move into a member's
 // popover is not a leave of the group. 2. The Escape that closes the popover calls preventDefault,
 // so a SaveGroup around it does not also revert (React bubbles keys out of a portal).
 // (design system 0.2.0, DS-G) A box that floats next to an anchor element. It is the one overlay of
@@ -55,7 +55,7 @@ export interface PopoverProps {
 
 export function Popover(props: PopoverProps): JSX.Element | null {
   const stack = useOverlayStack();
-  const group = useContext(SaveGroupContext);
+  const scope = useContext(FocusScopeContext);
   const latest = useRef({ props, stack });
 
   latest.current = { props, stack };
@@ -83,7 +83,7 @@ export function Popover(props: PopoverProps): JSX.Element | null {
         tabIndex={props.focus === "box" ? -1 : undefined}
         data-side={side}
         data-align={align}
-        data-sgroup={group?.groupId}
+        data-focus-scope={scope?.scopeId}
       >
         {props.children}
       </div>

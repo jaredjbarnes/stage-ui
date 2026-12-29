@@ -172,7 +172,7 @@ export function TimeInput({
         type="button"
         className="dcal ring-in"
         aria-label="Choose a time"
-        aria-haspopup="listbox"
+        aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={listId}
         disabled={row.disabled}

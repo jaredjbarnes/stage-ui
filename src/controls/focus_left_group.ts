@@ -25,7 +25,7 @@ export function focusLeftGroup(group: ContainsNode, next: FocusTarget | null, gr
   if (group.contains(next)) return false;
   if (groupId == null) return true;
 
-  return next.closest(`[data-sgroup="${cssString(groupId)}"]`) == null;
+  return next.closest(`[data-focus-scope="${cssString(groupId)}"]`) == null;
 }
 
 // The id inside a quoted attribute selector. A React useId (":r1:") has colons, which are safe in

@@ -1,7 +1,7 @@
 import { type FocusEvent, type KeyboardEvent, type ReactNode, useId, useMemo } from "react";
+import { FocusScopeContext } from "../overlay/focus_scope_context";
 import { focusLeftGroup } from "./focus_left_group";
 import { Icon } from "./icon";
-import { SaveGroupContext } from "./save_group_context";
 import { saveGroupStateOf, type SaveGroupState } from "./save_group_state";
 import type { SaveState } from "./save_state";
 
@@ -86,13 +86,13 @@ export function SaveGroup({
   const id = useId();
   const state = saveGroupStateOf(dirty, invalidCount, save);
   const look = LOOK_OF[state.kind];
-  // (rev 8, D13) The members' popovers carry this id (data-sgroup), so they are part of the group.
-  const scope = useMemo(() => ({ groupId: id }), [id]);
+  // (R1) The members' popovers carry this id (data-focus-scope), so they are part of the group.
+  const scope = useMemo(() => ({ scopeId: id }), [id]);
 
-  // A leave commits only a valid change. A move between members, or into a member's popover, is
-  // not a leave.
+  // (R2) A leave always reports; the app model decides (it is up to date now, the props may not
+  // be: a typed member gives its value in this same focusout). A move between members, or into a
+  // member's popover, is not a leave.
   const onBlur = (event: FocusEvent<HTMLDivElement>) => {
-    if (!dirty || invalidCount > 0) return;
     const next = event.relatedTarget instanceof Element ? event.relatedTarget : null;
 
     if (focusLeftGroup(event.currentTarget, next, id)) onCommit();
@@ -106,7 +106,7 @@ export function SaveGroup({
   };
 
   return (
-    <SaveGroupContext.Provider value={scope}>
+    <FocusScopeContext.Provider value={scope}>
       <div
         className={`sgroup${look.group}`}
         role="group"
@@ -130,7 +130,7 @@ export function SaveGroup({
         </div>
         <div className="smsg">{look.message}</div>
       </div>
-    </SaveGroupContext.Provider>
+    </FocusScopeContext.Provider>
   );
 }
 
