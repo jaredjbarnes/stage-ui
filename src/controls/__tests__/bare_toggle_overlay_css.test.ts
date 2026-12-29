@@ -5,6 +5,8 @@ import { type CssItem, declarationOf, normalSelector, topItems } from "../../tes
 // the disc place is 7 px in, and there is no room for the word. Read as text from css/base.css. Node,
 // no DOM (happy-dom does not read the CSS files). STAGE-BTOG-06 (the bare toggle save in use) is a
 // browser check.
+// (C-UI040-07) The rules are div.bare:has(> .tk) span.smark and div.bare:has(> .sw) span.smark:
+// weight (0,3,2), more than div.bare.sm .smark and div.bare.xs .smark (0,3,1).
 
 // The specificity of one selector: [ids, classes + attributes + pseudo-classes, types +
 // pseudo-elements]. :is, :not and :has count as their most specific argument; :where counts 0.
@@ -72,8 +74,8 @@ describe("The overlay of a bare toggle (stage-ui 0.4.0, D32)", () => {
     const sizes = ["div.bare.sm .smark", "div.bare.xs .smark"].map(specificityOf);
     const looks = ["tk", "sw"].map((control) => {
       const frame = `div.bare:has(> .${control})`;
-      const marks = itemsOf(top, frame, /\.smark(?![\w-])/).filter(({ body }) => declarationOf(body, "--lx") != null);
-      const words = itemsOf(top, frame, /\.sword(?![\w-])/);
+      const marks = itemsOf(top, frame, /^span\.smark(?![\w.:-])/).filter(({ body }) => declarationOf(body, "--lx") != null);
+      const words = itemsOf(top, frame, /\.sword(?![\w-])/).filter(({ selector }) => /\bspan\.smark\b/.test(selector));
 
       return {
         lx: valueIn(marks, "--lx"),
