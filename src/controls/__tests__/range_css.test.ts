@@ -1,14 +1,34 @@
 import { describe, expect, it } from "vitest";
-import { cssItems, lastValue, topItems } from "../../testing/css_items";
+import { cssItems, lastValue, normalSelector, topItems } from "../../testing/css_items";
 
 // (stage-ui 0.4.0, rev 10, RANGE, D26) The look of RangeInput, read as text from css/base.css. Node,
 // no DOM (happy-dom does not read the CSS files). STAGE-RANGE-09 (the range in use) is a browser check.
+// STAGE-RANGE-07 is retired (rev 10 check: it read too wide, because an exclusion selector such as
+// div.bare.ghost.bad:not(:has(> .rng)) names .rng). STAGE-RANGE-10 replaces it.
 
-const isRange = (selector: string) => /\.(rng|rg)(?![\w-])/.test(selector);
+// The last compound of a selector: the part after the last combinator outside parentheses.
+function lastCompoundOf(selector: string): string {
+  let depth = 0;
+  let start = 0;
+
+  for (let i = 0; i < selector.length; i++) {
+    const char = selector[i] ?? "";
+
+    if (char === "(") depth += 1;
+    if (char === ")") depth -= 1;
+    if (depth === 0 && /[\s>+~]/.test(char)) start = i + 1;
+  }
+
+  return selector.slice(start);
+}
+
+// A range rule: its last compound, outside parentheses, is .rng, .rg (with its pseudo parts) or .rv.
+const isRangeRule = (selector: string) =>
+  /\.(rng|rg|rv)(?![\w-])/.test(lastCompoundOf(selector).replace(/\([^()]*(\([^()]*\)[^()]*)*\)/g, ""));
 
 describe("The range look (stage-ui 0.4.0, D26)", () => {
-  it("STAGE-RANGE-07: the range look is neutral and sized", () => {
-    const items = cssItems().filter(({ selector }) => isRange(selector));
+  it("STAGE-RANGE-10: the range look is neutral and sized, and a ghost range has no red border", () => {
+    const items = cssItems().filter(({ selector }) => isRangeRule(selector));
     const backgrounds = items.map(({ selector, body }) => ({
       selector,
       background: /(?:^|[;\s])background(?:-color)?\s*:\s*([^;]+)/.exec(body)?.[1] ?? "",
@@ -17,12 +37,18 @@ describe("The range look (stage-ui 0.4.0, D26)", () => {
     const track = backgrounds.some(({ background }) => background.includes("var(--line2)"));
     const thumb = backgrounds.some(({ selector, background }) => selector.includes("thumb") && background.includes("var(--p)"));
     const colours = items.filter(({ body }) => /var\(--(ai|ok|bad)\)/.test(body)).map(({ selector }) => selector);
+    const ghostBad = cssItems()
+      .map(({ selector }) => selector)
+      .filter((selector) => selector.startsWith("div.bare.ghost.bad"));
+    const exclusion = normalSelector(":not(:has(> .rng))");
     const top = topItems();
     const bare = "div.bare:has(> .rng)";
     const border = `${lastValue(top, bare, "border") ?? ""} ${lastValue(top, bare, "border-color") ?? ""}`;
 
     expect({ fill, track, thumb }).toEqual({ fill: true, track: true, thumb: true });
     expect(colours).toEqual([]);
+    expect(ghostBad.length).toBeGreaterThan(0);
+    expect(ghostBad.filter((selector) => !selector.includes(exclusion))).toEqual([]);
     expect({ height: lastValue(top, bare, "height"), padding: lastValue(top, bare, "padding") }).toEqual({
       height: "auto",
       padding: "0",
