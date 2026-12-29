@@ -21,6 +21,10 @@ import type { SaveState } from "./save_state";
 // its LAST child and is position relative. The element stays the same across states (no key
 // change), so a class change starts the animation of the new state one time.
 //
+// ON HOLD (2026-12-29, Jared: "I want the overlay, just not the one you buit"): the structure
+// stays (absolute, inset 0, pointer-events none, the classes busy, done, bad, the lifecycle, the
+// error that stays on the disc). The LOOK below (sweep, glow, pop, ring, nudge, the timings) is
+// rejected and waits for Jared's description. Do not build the look; build the structure only.
 // LIFECYCLE (all in css/base.css; the numbers live only there and here, never in a test):
 //   busy  smark-in 160ms ease-out (opacity 0 -> 1, after a 120ms delay, so a fast save shows no
 //         flash) + the bar: a light segment, 30% wide, sweeps left to right, smark-sweep 1100ms
