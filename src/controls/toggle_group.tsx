@@ -24,10 +24,9 @@ export interface ToggleOption<K extends string> {
 }
 
 interface ToggleGroupBase<K extends string> {
-  // (0.4.0, SAVE rev 8) The save state: an overlay with no layout space (save_mark.tsx).
-  // (review C-UI040-R5, CHANGE) REMOVE this prop. A ToggleGroup has no error place (a button may not
-  // sit in a radiogroup or a group), so a failed save could not stay at a label (Q-SAVE-1). A
-  // ToggleGroup that saves sits in a FieldRow or a BareField, and that container takes `save`.
+  // (review C-UI040-R5) No `save` prop. A ToggleGroup has no error place (a button may not sit in a
+  // radiogroup or a group), so a failed save could not stay at a label (Q-SAVE-1). A ToggleGroup
+  // that saves sits in a FieldRow or a BareField, and that container takes `save`.
   label: string;
   options: readonly ToggleOption<K>[];
   size?: "md" | "sm" | "xs";

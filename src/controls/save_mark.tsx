@@ -13,12 +13,12 @@ import type { SaveState } from "./save_state";
 //     <span class="sfill" aria-hidden="true" />     the whole box (a tint, and an inset ring for bad)
 //     <span class="sicon" aria-hidden="true">{check | alert, 14 px}</span>   in the right padding,
 //                                                   right 2px, centered
-//     <span class="sr" aria-live="polite">{"" | "Saving" | "Saved" | `Not saved: ${reason}`}</span>
+//     <span class="sr" aria-live="polite">{"" | "Saving" | "Saved" | "" (failed, R4)}</span>
 //   </span>
 // The icon shows only in a ROW (right 3px, in the 18 px padding). A bare frame is compact and a
 // SaveGroup shows its state in its head, so CSS hides .sicon there (the element stays).
 // Dark is the tuned theme: the success glow peaks at 16% var(--ok); the failure tint is 12% var(--bad).
-// The container (FieldRow, BareField, SelectRow, TextArea, Tick, Switch, ToggleGroup) draws it as
+// The container (FieldRow, BareField, SelectRow, TextArea, Tick, Switch; not ToggleGroup, R5) draws it as
 // its LAST child and is position relative. The element stays the same across states (no key
 // change), so a class change starts the animation of the new state one time.
 //
@@ -30,7 +30,7 @@ import type { SaveState } from "./save_state";
 //                                                               (only for the entry animation)
 //     <span class="sdot" aria-hidden="true"><Icon check 14 /></span>    the green dot, right
 //     <span class="serr" aria-hidden="true"><Icon alert 18 /></span>    the error mark, left
-//     <span class="sr" aria-live="polite">{"" | "Saving" | "Saved" | `Not saved: ${reason}`}</span>
+//     <span class="sr" aria-live="polite">{"" | "Saving" | "Saved" | "" (failed, R4)}</span>
 //   </span>
 // The live words follow the SAVE STATE at once (not the step), so a screen reader hears the truth.
 // (review C-UI040-R4, CHANGE: one voice for each fact) The span.sr live words say PROGRESS only:
@@ -40,7 +40,7 @@ import type { SaveState } from "./save_state";
 // the same span.smark and parts, with no live span. Both share one internal part, so the markup
 // cannot drift.
 // The ErrorTip of a failed save appears with the class from-save (it fades in after the overlay).
-// Each container (FieldRow, BareField, SelectRow, TextArea, Tick, Switch, ToggleGroup) renders
+// Each container (FieldRow, BareField, SelectRow, TextArea, Tick, Switch; not ToggleGroup, R5) renders
 // <SaveMark save={save} /> as its LAST child when `save` is given, and its ErrorTip from
 // shownErrorOf(error, save). A SaveGroup renders ONE SaveMark over its rows (.sbody), not the head.
 // CSS: css/base.css takes the rev 9 block of save-states-mock.html (timeline in architect notes rev 9).
