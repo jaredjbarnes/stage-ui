@@ -29,11 +29,12 @@ interface BirthRowProps {
   disabled?: boolean;
   error?: string;
   autoComplete?: string;
+  min?: IsoDay;
   onChange?: (day: IsoDay | null) => void;
   onTyped?: (outcome: DayTextOutcome) => void;
 }
 
-function BirthRow({ value, typed, disabled, error, autoComplete, onChange, onTyped }: BirthRowProps) {
+function BirthRow({ value, typed, disabled, error, autoComplete, min, onChange, onTyped }: BirthRowProps) {
   return (
     <OverlayContext.Provider value={new OverlayStack()}>
       <FieldRow label="Birth date" disabled={disabled} error={error}>
@@ -44,6 +45,7 @@ function BirthRow({ value, typed, disabled, error, autoComplete, onChange, onTyp
             value={value}
             typed={typed}
             autoComplete={autoComplete}
+            min={min}
             today={TODAY}
             onChange={onChange ?? (() => {})}
             onTyped={onTyped}
@@ -67,6 +69,29 @@ function KeptBirthRow({ changes }: { changes: (IsoDay | null)[] }) {
         setValue(day);
       }}
     />
+  );
+}
+
+// (Rev 1b) A typed row whose onChange draws the new value. One record gets each onTyped kind
+// ("typed:<kind>") and each onChange day ("change:<day>"), in the order they come. A Button after
+// the row takes the focus when the person leaves the field.
+function RecordedBirthRow({ start, min, record }: { start: IsoDay | null; min?: IsoDay; record: string[] }) {
+  const [value, setValue] = useState<IsoDay | null>(start);
+
+  return (
+    <>
+      <BirthRow
+        value={value}
+        typed
+        min={min}
+        onTyped={(outcome) => record.push(`typed:${outcome.kind}`)}
+        onChange={(day) => {
+          record.push(`change:${day}`);
+          setValue(day);
+        }}
+      />
+      <Button label="Save" onClick={() => {}} />
+    </>
   );
 }
 
@@ -156,7 +181,7 @@ describe("DateInput: typed day and year select (design system 0.3.0)", () => {
     expect(one<HTMLButtonElement>(plain, "button.dval").id).toBe(one(plain, "label").getAttribute("for"));
   });
 
-  it("DS-DATE-22: the year select in the open calendar", () => {
+  it("DS-DATE-27: the year select, and a live title that says the year", () => {
     const container = mount(<BirthRow value={null} />);
 
     click(one<HTMLButtonElement>(container, "button.dval"));
@@ -164,19 +189,37 @@ describe("DateInput: typed day and year select (design system 0.3.0)", () => {
 
     if (box == null) throw new Error("the calendar did not open");
     const select = one<HTMLSelectElement>(box, "select.cal-year");
+    const title = one(box, ".cal-title");
+    const visibleOf = (element: Element): string => {
+      const copy = element.cloneNode(true) as Element;
+
+      for (const hidden of copy.querySelectorAll(".sr")) hidden.remove();
+
+      return (copy.textContent ?? "").trim();
+    };
     const before = {
       options: select.options.length,
       selected: select.value,
-      title: one(box, ".cal-title").textContent,
+      title: title.textContent,
+      visible: visibleOf(title),
     };
 
     focusOn(select);
     chooseYear(select, 2001);
+    const afterPick = {
+      grid: one(box, '[role="grid"]').getAttribute("aria-label"),
+      focused: document.activeElement === select,
+    };
+    const next = [...box.querySelectorAll<HTMLButtonElement>("button")].find(
+      (button) => button.getAttribute("aria-label") === "Next month"
+    );
 
-    expect(before).toEqual({ options: 141, selected: "2026", title: "December" });
-    expect(one(box, '[role="grid"]').getAttribute("aria-label")).toBe("December 2001");
-    expect(select.value).toBe("2001");
-    expect(document.activeElement).toBe(select);
+    if (next == null) throw new Error("no Next month button");
+    click(next);
+
+    expect(before).toEqual({ options: 141, selected: "2026", title: "December 2026", visible: "December" });
+    expect(afterPick).toEqual({ grid: "December 2001", focused: true });
+    expect(one(box, ".cal-title").textContent).toBe("January 2002");
   });
 
   it("DS-DATE-23: a calendar pick in a typed field", () => {
@@ -191,5 +234,50 @@ describe("DateInput: typed day and year select (design system 0.3.0)", () => {
     expect(calendar()).toBeNull();
     expect(one<HTMLInputElement>(container, "input").value).toBe("12/15/2026");
     expect(document.activeElement).toBe(calendarButton);
+  });
+
+  it("DS-DATE-25: a calendar pick clears an old refusal in a typed field", () => {
+    const record: string[] = [];
+    const container = mount(<RecordedBirthRow start="2001-06-02" record={record} />);
+    const input = one<HTMLInputElement>(container, "input");
+    const calendarButton = one<HTMLButtonElement>(container, "button.dcal");
+
+    focusOn(input);
+    typeInto(input, "garbage");
+    // The press of the calendar button moves the focus first: that is the blur commit.
+    focusOn(calendarButton);
+    click(calendarButton);
+    click(one<HTMLButtonElement>(calendar() ?? document, '[role="grid"] button[aria-label="Saturday, June 2, 2001"]'));
+
+    expect(record).toEqual(["typed:refused", "typed:day", "change:2001-06-02"]);
+    expect(input.value).toBe("06/02/2001");
+  });
+
+  it("DS-DATE-26: a pass with no edit changes nothing, and Enter then Tab commits one time", () => {
+    const recordA: string[] = [];
+    const caseA = mount(<RecordedBirthRow start="2001-05-01" record={recordA} />);
+    const inputA = one<HTMLInputElement>(caseA, "input");
+    const saveA = one<HTMLButtonElement>(caseA, "button:not(.dcal)");
+
+    focusOn(inputA);
+    focusOn(saveA);
+    const afterPass = [...recordA];
+
+    focusOn(inputA);
+    typeInto(inputA, "06/02/2001");
+    key(inputA, "Enter");
+    focusOn(saveA);
+
+    const recordB: string[] = [];
+    const caseB = mount(<RecordedBirthRow start="1990-05-01" min="2000-01-01" record={recordB} />);
+    const inputB = one<HTMLInputElement>(caseB, "input");
+
+    focusOn(inputB);
+    focusOn(one<HTMLButtonElement>(caseB, "button:not(.dcal)"));
+
+    expect(afterPass).toEqual([]);
+    expect(recordA).toEqual(["typed:day", "change:2001-06-02"]);
+    expect(recordB).toEqual([]);
+    expect(inputB.value).toBe("05/01/1990");
   });
 });

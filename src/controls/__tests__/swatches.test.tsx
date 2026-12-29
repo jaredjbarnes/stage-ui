@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { useState } from "react";
+import { act, useState } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { click, key, mount, one, unmountAll, focusOn } from "../../testing/dom_mount";
 import { drawnFragment } from "../../testing/dom_redraw";
@@ -113,5 +113,23 @@ describe("Swatches (design system 0.3.0)", () => {
     expect(disabledButtons.every((button) => button.disabled)).toBe(true);
     expect(changes).toEqual(["error:lime"]);
     expect(one(withError, '[role="radiogroup"]').getAttribute("aria-invalid")).toBe("true");
+  });
+
+  it("DS-SWATCH-05: Space chooses only through the native click", () => {
+    const changes: Color[] = [];
+    const container = mount(<KeptColorRow start="sky" changes={changes} />);
+    const sky = swatch(container, "sky");
+    const space = new KeyboardEvent("keydown", { key: " ", bubbles: true, cancelable: true });
+
+    focusOn(sky);
+    act(() => {
+      sky.dispatchEvent(space);
+    });
+    const afterKey = { changes: [...changes], prevented: space.defaultPrevented };
+
+    click(swatch(container, "lime"));
+
+    expect(afterKey).toEqual({ changes: [], prevented: false });
+    expect(changes).toEqual(["lime"]);
   });
 });

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { fixedToday } from "../../time/fixed_today";
 import { type DatePickerConfig, DatePickerPresenter } from "../date_picker_presenter";
-import type { DayTextOutcome } from "../day_text";
+import type { DayCommit } from "../day_text";
 import type { IsoDay } from "../iso_day";
 
 // (design system 0.3.0) DatePickerPresenter: the year select and the typed text. A fixed Today, no
@@ -58,7 +58,7 @@ describe("DatePickerPresenter, year and typed text (design system 0.3.0)", () =>
 
   it("DS-DATE-17: a refused text stays and says why", () => {
     const picker = pickerOf("2026-12-27", { min: "2026-01-01", max: "2026-12-31" });
-    const outcomes: DayTextOutcome[] = [];
+    const outcomes: DayCommit[] = [];
     const texts: string[] = [];
 
     picker.handleValue(null);
@@ -93,5 +93,28 @@ describe("DatePickerPresenter, year and typed text (design system 0.3.0)", () =>
     expect(cleared).toEqual({ kind: "cleared" });
     expect({ outcome: kept, text: fixed.text.get() }).toEqual({ outcome: { kind: "kept" }, text: "12/27/2026" });
     expect({ outcome: keptBlank, text: blank.text.get() }).toEqual({ outcome: { kind: "kept" }, text: "" });
+  });
+
+  it("DS-DATE-28: the presenter commits only an edit", () => {
+    const picker = pickerOf("2026-12-27");
+    const commits: DayCommit[] = [];
+
+    picker.handleValue("2026-12-27");
+    commits.push(picker.handleCommit("2026-12-27", false));
+    picker.handleType("x");
+    commits.push(picker.handleCommit("2026-12-27", false));
+    commits.push(picker.handleCommit("2026-12-27", false));
+    picker.handlePick("2026-12-20");
+    const textAfterPick = picker.text.get();
+
+    commits.push(picker.handleCommit("2026-12-20", false));
+
+    expect(commits).toEqual([
+      { kind: "untouched" },
+      { kind: "refused", reason: "not_a_date", text: "x" },
+      { kind: "refused", reason: "not_a_date", text: "x" },
+      { kind: "untouched" },
+    ]);
+    expect(textAfterPick).toBe("12/20/2026");
   });
 });

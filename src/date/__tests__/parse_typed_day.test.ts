@@ -54,4 +54,17 @@ describe("The typed day (design system 0.3.0)", () => {
     expect(shown).toEqual(["01/05/2026", "12/27/2026"]);
     expect(shown.map((text) => parseTypedDay(text))).toEqual([day("2026-01-05"), day("2026-12-27")]);
   });
+
+  it("DS-DAY-08: the parse edges of revision 1b", () => {
+    const texts = ["05/01/0019", "01/01/0999", "01/01/1000", "Dec 27,2026", "12/27-2026", "12-27/2026"];
+
+    expect(texts.map((text) => parseTypedDay(text))).toEqual([
+      noSuchDay,
+      noSuchDay,
+      day("1000-01-01"),
+      day("2026-12-27"),
+      notADate,
+      notADate,
+    ]);
+  });
 });
