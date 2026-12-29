@@ -85,7 +85,7 @@ describe("The save overlay (stage-ui 0.4.0, rev 9)", () => {
       <OverlayContext.Provider value={new OverlayStack()}>
         <SaveGroup
           title="Hours"
-          dirty={false}
+          changedCount={0}
           invalidCount={0}
           save={{ kind: "saving" }}
           onCommit={none}

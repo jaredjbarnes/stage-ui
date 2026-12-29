@@ -108,7 +108,7 @@ describe("The save lock (stage-ui 0.4.0, D25)", () => {
   it("STAGE-SAVE-34: every member is locked while the group saves", () => {
     const group = (save: SaveState) =>
       inOverlay(
-        <SaveGroup title="When" dirty={false} invalidCount={0} save={save} onCommit={none} onRevert={none}>
+        <SaveGroup title="When" changedCount={0} invalidCount={0} save={save} onCommit={none} onRevert={none}>
           <FieldRow label="Time">
             {(id, describedBy) => <TextInput id={id} describedBy={describedBy} value="9:00" onChange={none} />}
           </FieldRow>

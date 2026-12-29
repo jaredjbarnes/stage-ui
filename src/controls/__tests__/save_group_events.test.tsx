@@ -15,20 +15,21 @@ import { typeInto } from "../../testing/dom_redraw";
 
 // (stage-ui 0.4.0, rev 7, SAVEGROUP) SaveGroup and focusLeftGroup, in happy-dom. focusout events go
 // in with their relatedTarget; each onCommit and onRevert records into an array. The group holds no
-// values: the test gives dirty, invalidCount, save, and each member's error and unsaved, as the app
+// values: the test gives changedCount, invalidCount, save, and each member's error and unsaved, as the app
 // model does after a failed commit. Nothing waits on time.
 
 // STAGE-SGROUP-03, -07 and -08 are retired (build review, C-UI040-R1 and -R2): a leave always calls
 // onCommit (the app model ignores a clean group and refuses an invalid one), and a member popover is
 // marked data-focus-scope, not data-sgroup. STAGE-SGROUP-09..12 replace them.
+// STAGE-SGROUP-05 is retired (rev 11, D28: unsaved has no colour, the head counts the changes and
+// gives Revert). STAGE-SGROUP-13 replaces it (save_group_unsaved_events.test.tsx).
 
 afterEach(unmountAll);
 
 const none = () => {};
-const LINK_PATH = "M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1";
 
 interface GroupStage {
-  dirty?: boolean;
+  changedCount?: number;
   invalidCount?: number;
   save?: SaveState;
   hostError?: string | null;
@@ -45,7 +46,7 @@ function serverGroup(stage: GroupStage = {}) {
       <div id="parent" onKeyDown={(event) => seen.push(`parent ${event.key}`)}>
         <SaveGroup
           title="Server"
-          dirty={stage.dirty ?? true}
+          changedCount={stage.changedCount ?? 1}
           invalidCount={stage.invalidCount ?? 0}
           save={stage.save ?? { kind: "idle" }}
           onCommit={() => seen.push("commit")}
@@ -117,54 +118,6 @@ describe("SaveGroup (stage-ui 0.4.0)", () => {
     expect(seen).toEqual(["revert"]);
   });
 
-  it("STAGE-SGROUP-05: the look of each state", () => {
-    const failed: SaveState = { kind: "failed", reason: "Offline", onRetry: none };
-    const stages: Record<string, GroupStage> = {
-      clean: { dirty: false },
-      dirty: { dirty: true },
-      saving: { dirty: false, save: { kind: "saving" } },
-      saved: { dirty: false, save: { kind: "saved" } },
-      failed: { dirty: true, save: failed, hostError: "Write a host.", portUnsaved: true },
-    };
-    const looks = Object.fromEntries(
-      Object.entries(stages).map(([name, stage]) => {
-        const container = mount(serverGroup(stage));
-        const root = one(container, ".sgroup");
-        const head = one(root, ".shead");
-        const state = head.querySelector(".state");
-
-        return [
-          name,
-          {
-            role: root.getAttribute("role"),
-            dirty: root.classList.contains("dirty"),
-            bad: root.classList.contains("bad"),
-            link: head.querySelector("svg path")?.getAttribute("d") === LINK_PATH,
-            title: head.querySelector(".t")?.textContent ?? null,
-            hint: head.querySelector(".hint")?.textContent ?? null,
-            state: (state?.textContent ?? "").replace("Retry", "").trim(),
-            retry: state?.querySelector("button")?.textContent?.includes("Retry") === true,
-          },
-        ];
-      })
-    );
-    const base = { role: "group", link: true, title: "Server", hint: "Saves together" };
-    const failedBox = mount(serverGroup(stages.failed));
-    const [hostRow, portRow] = [...failedBox.querySelectorAll(".scard div.fr")];
-
-    expect(looks.clean).toMatchObject({ ...base, dirty: false, bad: false, state: "" });
-    expect(looks.dirty).toMatchObject({ ...base, dirty: true, bad: false, state: "Unsaved" });
-    expect(looks.saving).toMatchObject({ ...base, state: "Saving" });
-    expect(looks.saved).toMatchObject({ ...base, state: "Saved" });
-    expect(looks.failed).toMatchObject({ ...base, bad: true, state: "Not saved", retry: true });
-    expect(hostRow?.classList.contains("bad")).toBe(true);
-    expect(hostRow?.querySelector("button.ferr")).not.toBeNull();
-    expect(portRow?.querySelector("span.smark.unsaved")).not.toBeNull();
-    expect(one(failedBox, ".smsg").textContent).toBe(
-      "The server did not save the group. Your values are still here."
-    );
-  });
-
   it("STAGE-SGROUP-09: a member popover is part of the group (focus scope)", () => {
     const group = document.createElement("div");
     const a = document.createElement("input");
@@ -191,7 +144,7 @@ describe("SaveGroup (stage-ui 0.4.0)", () => {
       <OverlayContext.Provider value={new OverlayStack()}>
         <SaveGroup
           title="Shift"
-          dirty
+          changedCount={1}
           invalidCount={0}
           save={{ kind: "idle" }}
           onCommit={() => seen.push("commit")}
@@ -233,8 +186,8 @@ describe("SaveGroup (stage-ui 0.4.0)", () => {
 
   it("STAGE-SGROUP-11: a leave always reports; the app decides", () => {
     const seen: string[] = [];
-    const clean = mount(serverGroup({ dirty: false, invalidCount: 0, seen }));
-    const invalid = mount(serverGroup({ dirty: true, invalidCount: 1, hostError: "Write a host.", seen }));
+    const clean = mount(serverGroup({ changedCount: 0, invalidCount: 0, seen }));
+    const invalid = mount(serverGroup({ changedCount: 1, invalidCount: 1, hostError: "Write a host.", seen }));
 
     focusOut(inputsOf(clean)[0] ?? one(clean, "input"), null);
     focusOut(inputsOf(invalid)[0] ?? one(invalid, "input"), null);
@@ -251,7 +204,7 @@ describe("SaveGroup (stage-ui 0.4.0)", () => {
       <OverlayContext.Provider value={new OverlayStack()}>
         <SaveGroup
           title="Shift"
-          dirty={false}
+          changedCount={0}
           invalidCount={0}
           save={{ kind: "idle" }}
           onCommit={() => model.commits.push({ ...model.draft })}
