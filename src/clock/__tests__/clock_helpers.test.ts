@@ -76,4 +76,12 @@ describe("The clock helpers (stage-ui 0.4.0)", () => {
     ]);
     expect(() => timeChoicesOf({ step: 7 })).toThrow(/7/);
   });
+
+  it("STAGE-TIME-17: more forms of AM and PM", () => {
+    expect(["9:30 a.m.", "9 p.m.", "9 : 30"].map((text) => shortOf(parseTypedTime(text, 12)))).toEqual([
+      "09:30",
+      "21:00",
+      "09:30",
+    ]);
+  });
 });

@@ -100,4 +100,18 @@ describe("TimePickerPresenter (stage-ui 0.4.0)", () => {
     ]);
     expect(texts).toEqual(["9:00 AM", "10:20 AM"]);
   });
+
+  it("STAGE-TIME-16: type-ahead starts again when it cannot go on", () => {
+    const list = picker({ step: 15 });
+
+    list.handleOpen("09:00");
+    const p = list.handleTypeAhead("p");
+    const afterP = list.focused.get();
+
+    list.handleTypeAhead("3");
+
+    expect(p).toEqual({ kind: "none" });
+    expect(afterP).toBe("09:00");
+    expect(list.focused.get()).toBe("15:00");
+  });
 });
