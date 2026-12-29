@@ -47,9 +47,11 @@ import type { SaveState } from "./save_state";
 //   sits on the control box. The frame (36 or 54 px wide) has no room for a word, so in it
 //   .sword is display none: the saving step is the veil and the lock; the voice (QuietSaveMark)
 //   still says "Saving", "Saved" and "Not saved". css/base.css:
-//     div.bare:has(> .tk) .smark, div.bare:has(> .sw) .smark { --lx: 7px; --dx: 7px }
-//     div.bare:has(> .tk) .smark .sword, div.bare:has(> .sw) .smark .sword { display: none }
-//   (These selectors have more weight than div.bare.sm .smark and div.bare.xs .smark.)
+//     div.bare:has(> .tk) span.smark, div.bare:has(> .sw) span.smark { --lx: 7px; --dx: 7px }
+//     div.bare:has(> .tk) span.smark .sword, div.bare:has(> .sw) span.smark .sword { display: none }
+//   (C-UI040-07) The type selector "span" is necessary: :has(> .tk) weighs as one class, so
+//   div.bare:has(> .tk) .smark is (0,3,1), the same as div.bare.sm .smark. span.smark makes it
+//   (0,3,2), so it wins by weight, not by its place in the file.
 export interface SaveOverlayProps {
   save: SaveState;
   voice?: ReactNode;
