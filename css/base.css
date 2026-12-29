@@ -2083,7 +2083,7 @@ div.bare.ghost:not(.off):not(:has(> .tk)):not(:has(> .sw)):not(:has(> .rng)):foc
 }
 
 /* (D23, BUG-C04) A bare toggle (.tk or .sw) has no ghost surface: no hover, focus or error fill. */
-div.bare.ghost.bad:not(:has(> .tk)):not(:has(> .sw)) {
+div.bare.ghost.bad:not(:has(> .tk)):not(:has(> .sw)):not(:has(> .rng)) {
   border-color: var(--bad);
 }
 
