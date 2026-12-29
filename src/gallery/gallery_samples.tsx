@@ -417,12 +417,12 @@ function SaveGroupSample({ state }: { state: GalleryState }) {
     state === "busy" ? { kind: "saving" } : state === "on" ? { kind: "saved" } : SAVE_IDLE
   );
   const hostError = draft.host.trim() === "" ? "Write a host." : null;
-  const dirty = draft.host !== saved.host || draft.port !== saved.port;
+  const changedCount = Number(draft.host !== saved.host) + Number(draft.port !== saved.port);
 
   return (
     <SaveGroup
       title="Server"
-      dirty={dirty}
+      changedCount={changedCount}
       invalidCount={hostError == null ? 0 : 1}
       save={save}
       onCommit={() => {

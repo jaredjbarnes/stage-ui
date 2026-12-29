@@ -1,5 +1,7 @@
-import { type FocusEvent, type KeyboardEvent, type ReactNode, useId, useMemo } from "react";
+import { type FocusEvent, type KeyboardEvent, type ReactNode, useId, useMemo, useRef } from "react";
 import { FocusScopeContext } from "../overlay/focus_scope_context";
+import { Button } from "./button";
+import { firstMemberControlOf } from "./first_member_control";
 import { focusLeftGroup } from "./focus_left_group";
 import { Icon } from "./icon";
 import { QuietSaveMark } from "./quiet_save_mark";
@@ -89,10 +91,9 @@ import type { SaveState } from "./save_state";
 export interface SaveGroupProps {
   title: string;
   // (rev 11) REMOVE `dirty`: changedCount replaces it (dirty = changedCount > 0).
-  dirty: boolean;
   // (rev 11) The number of members whose draft differs from the saved value. It becomes required
   // when `dirty` is removed.
-  changedCount?: number;
+  changedCount: number;
   invalidCount: number;
   save: SaveState;
   onCommit: () => void;
@@ -102,7 +103,7 @@ export interface SaveGroupProps {
 
 export function SaveGroup({
   title,
-  dirty,
+  changedCount,
   invalidCount,
   save,
   onCommit,
@@ -110,7 +111,8 @@ export function SaveGroup({
   children,
 }: SaveGroupProps): JSX.Element {
   const id = useId();
-  const state = saveGroupStateOf(dirty, invalidCount, save);
+  const state = saveGroupStateOf(changedCount, invalidCount, save);
+  const body = useRef<HTMLDivElement>(null);
   const look = LOOK_OF[state.kind];
   // (R1) The members' popovers carry this id (data-focus-scope), so they are part of the group.
   const scope = useMemo(() => ({ scopeId: id }), [id]);
@@ -146,14 +148,28 @@ export function SaveGroup({
             <span className="t" id={`${id}-title`}>
               {title}
             </span>
-            <span className="hint">Saves together</span>
             <HeadState state={state} />
+            {state.kind === "dirty" ? (
+              // (D28) Revert, then the focus goes to the first member control: the button goes
+              // away with the dirty state, and the focus must not drop to the body.
+              <span className="srevert">
+                <Button
+                  label="Revert"
+                  kind="ghost"
+                  size="sm"
+                  onClick={() => {
+                    onRevert();
+                    firstMemberControlOf(body.current)?.focus();
+                  }}
+                />
+              </span>
+            ) : null}
             <span className="sr" aria-live="polite">
               {wordsOf(state)}
             </span>
           </div>
           {/* (rev 9, R4) ONE quiet save overlay over the rows: the head words already speak. */}
-          <div className="sbody">
+          <div className="sbody" ref={body}>
             {/* (D25) Every member is locked while the group saves. */}
             <SaveGroupBusyContext.Provider value={save.kind === "saving"}>{children}</SaveGroupBusyContext.Provider>
             <QuietSaveMark save={save} />
@@ -174,6 +190,10 @@ const LOOK_OF: Record<SaveGroupState["kind"], { group: string; message: string }
   saved: { group: "", message: "" },
   clean: { group: "", message: "" },
 };
+
+function changesText(count: number): string {
+  return count === 1 ? "1 change" : `${count} changes`;
+}
 
 function fieldsText(count: number): string {
   return count === 1 ? "1 field" : `${count} fields`;
@@ -202,7 +222,7 @@ function HeadState({ state }: { state: SaveGroupState }): JSX.Element {
     case "clean":
       return <span className="state" />;
     case "dirty":
-      return <span className="state unsaved">Unsaved</span>;
+      return <span className="state unsaved">Unsaved · {changesText(state.count)}</span>;
     case "invalid":
       return (
         <span className="state bad">

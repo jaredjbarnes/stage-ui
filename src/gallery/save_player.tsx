@@ -65,7 +65,7 @@ export function SavePlayer() {
       </BareField>
       <SaveGroup
         title="Server"
-        dirty={false}
+        changedCount={0}
         invalidCount={0}
         save={save}
         onCommit={none}

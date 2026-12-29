@@ -15,15 +15,15 @@ export type SaveGroupState =
   | { kind: "invalid"; count: number }
   | { kind: "failed"; onRetry: () => void }
   | { kind: "saving" }
-  | { kind: "dirty" }
+  | { kind: "dirty"; count: number }
   | { kind: "saved" }
   | { kind: "clean" };
 
-export function saveGroupStateOf(dirty: boolean, invalidCount: number, save: SaveState): SaveGroupState {
+export function saveGroupStateOf(changedCount: number, invalidCount: number, save: SaveState): SaveGroupState {
   if (invalidCount > 0) return { kind: "invalid", count: invalidCount };
   if (save.kind === "failed") return { kind: "failed", onRetry: save.onRetry };
   if (save.kind === "saving") return { kind: "saving" };
-  if (dirty) return { kind: "dirty" };
+  if (changedCount > 0) return { kind: "dirty", count: changedCount };
   if (save.kind === "saved") return { kind: "saved" };
 
   return { kind: "clean" };

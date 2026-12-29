@@ -2614,8 +2614,8 @@ button.fr.nav:disabled {
 }
 
 /* ─── (0.4.0, S11) SaveGroup: inputs that save together ─────────────────────────────────────
-   A card with a head strip inside it. The border says the state: --ai while a value is not
-   saved, --bad when a field is invalid or the write failed. The look is the mock
+   A card with a head strip inside it. (rev 11, D28) Unsaved has no colour: the border stays
+   --line2; it is --bad only when a field is invalid or the write failed. The look is the mock
    (.claude/plans/save-states-mock.html). */
 .sgroup .scard {
   border-radius: 16px;
@@ -2644,10 +2644,6 @@ button.fr.nav:disabled {
   font-weight: 600;
 }
 
-.sgroup .shead .hint {
-  color: var(--faint);
-}
-
 .sgroup .shead .state {
   margin-left: auto;
   display: inline-flex;
@@ -2656,17 +2652,24 @@ button.fr.nav:disabled {
   color: var(--muted);
 }
 
+/* (D28) "Unsaved · N changes" in --muted, after a hollow circle. */
 .sgroup .shead .state.unsaved {
-  color: var(--ai);
-  font-weight: 600;
+  color: var(--muted);
+  font-weight: 500;
 }
 
 .sgroup .shead .state.unsaved::before {
   content: "";
   width: 8px;
   height: 8px;
+  box-sizing: border-box;
   border-radius: 50%;
-  background: var(--ai);
+  border: 1.5px solid currentColor;
+  background: none;
+}
+
+.sgroup .shead .srevert {
+  margin-left: 8px;
 }
 
 .sgroup .shead .state.done {
@@ -2689,7 +2692,7 @@ button.fr.nav:disabled {
 }
 
 .sgroup.dirty .scard {
-  border-color: var(--ai);
+  border-color: var(--line2);
 }
 
 .sgroup.bad .scard {
@@ -3198,8 +3201,9 @@ div.bare > .ftip.from-save {
   position: relative;
 }
 
-/* ─── (0.4.0, SAVEGROUP rev 8c) A member with a changed value: a subtle 3 px bar on the left edge.
-   An overlay: no layout space and no pointer events. */
+/* ─── (0.4.0, SAVEGROUP rev 11, D28) A member with a changed value: a neutral 6 px dot in the
+   gutter left of the label. No colour. An overlay: no layout space and no pointer events, so the
+   label does not move. */
 .smark.unsaved {
   z-index: 1;
 }
@@ -3207,13 +3211,18 @@ div.bare > .ftip.from-save {
 .smark.unsaved::before {
   content: "";
   position: absolute;
-  left: 0;
-  top: 10px;
-  bottom: 10px;
-  width: 3px;
-  border-radius: 0 2px 2px 0;
-  background: var(--ai);
-  opacity: 0.55;
+  left: 7px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-radius: 50%;
+  background: var(--ink);
+  opacity: 0.7;
+}
+
+div.bare .smark.unsaved::before {
+  left: 3px;
 }
 
 /* ─── (0.4.0, S12) TimeInput: the list of times ──────────────────────────────────────────────
