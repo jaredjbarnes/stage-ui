@@ -47,4 +47,34 @@ describe("SavePlayerPresenter (stage-ui 0.4.0, D27)", () => {
     expect(newStep?.ms).toBe(2500);
     expect([clampedHigh, player.delayMsBroadcast.get()]).toEqual([5000, 0]);
   });
+
+  it("STAGE-PLAYER-03: the player Retry plays a fresh save with the choice of now", async () => {
+    const manual = new ManualSchedule();
+    const player = new SavePlayerPresenter({ schedule: manual.schedule });
+    const kinds: string[] = [player.saveBroadcast.get().kind];
+    const subscription = player.saveBroadcast.subscribe((save) => {
+      kinds.push(save.kind);
+    });
+
+    onTestFinished(() => {
+      subscription.unsubscribe();
+      player.dispose();
+    });
+    player.handleOutcome("fails");
+    player.handlePlay();
+    manual.runAll();
+    const failed = await player.saveBroadcast.waitFor(({ kind }) => kind === "failed");
+
+    player.handleOutcome("succeeds");
+    player.handleDelay(300);
+    if (failed.kind === "failed") failed.onRetry();
+    const newStep = manual.steps.at(-1);
+
+    manual.runAll();
+    // The retry ends either way (a fresh answer saves; an old answer fails again), so the wait ends.
+    await player.saveBroadcast.waitFor(({ kind }) => kind !== "saving");
+
+    expect(kinds).toEqual(["idle", "saving", "failed", "saving", "saved"]);
+    expect(newStep?.ms).toBe(300);
+  });
 });

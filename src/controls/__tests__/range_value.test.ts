@@ -30,4 +30,10 @@ describe("The range rules (stage-ui 0.4.0, D26)", () => {
       defaultRangeFormat(0.7, { min: 0, max: 1, step: 0.05 }),
     ]).toEqual(["1.0", "70", "0.70"]);
   });
+
+  it("STAGE-RANGE-11: the readout uses the min decimals too", () => {
+    const spec: RangeSpec = { min: 0.05, max: 1, step: 0.1 };
+
+    expect([defaultRangeFormat(0.05, spec), defaultRangeFormat(0.15, spec)]).toEqual(["0.05", "0.15"]);
+  });
 });

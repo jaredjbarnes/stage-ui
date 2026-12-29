@@ -164,4 +164,50 @@ describe("Unsaved with no colour (stage-ui 0.4.0, D28)", () => {
     expect(hiddenInputs.map((input) => input.value)).toEqual(["h", "1"]);
     expect(firstMemberControlOf(body)).toBe(name);
   });
+
+  it("STAGE-SGROUP-19: the head Retry keeps the focus in the group", () => {
+    const seen: string[] = [];
+
+    // The test model: it sets saving on retry.
+    function Model() {
+      const [save, setSave] = useState<SaveState>({
+        kind: "failed",
+        reason: "Offline",
+        onRetry: () => {
+          seen.push("retry");
+          setSave({ kind: "saving" });
+        },
+      });
+
+      return (
+        <OverlayContext.Provider value={overlays}>
+          <SaveGroup
+            title="When"
+            changedCount={1}
+            invalidCount={0}
+            save={save}
+            onCommit={() => seen.push("commit")}
+            onRevert={none}
+          >
+            <FieldRow label="Date">
+              {(id, describedBy) => <TextInput id={id} describedBy={describedBy} value="a" onChange={none} />}
+            </FieldRow>
+          </SaveGroup>
+        </OverlayContext.Provider>
+      );
+    }
+
+    const container = mount(<Model />);
+    const input = one<HTMLInputElement>(container, ".sbody input");
+    const retry = [...one(container, ".shead").querySelectorAll<HTMLButtonElement>("button")].find(
+      (button) => words(button) === "Retry"
+    );
+
+    expect(retry).toBeDefined();
+    focusOn(retry as HTMLButtonElement);
+    click(retry as HTMLButtonElement);
+
+    expect(seen).toEqual(["retry"]);
+    expect(document.activeElement).toBe(input);
+  });
 });
