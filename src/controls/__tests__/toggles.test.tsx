@@ -75,7 +75,6 @@ describe("ToggleButton (stage-ui 0.4.0)", () => {
   });
 
   it("STAGE-TOGBTN-02: an icon-only ToggleButton", () => {
-    // C-UI040-01: IconName has no "pin"; the test uses "bold" until the architect rules.
     const markup = markupOf(
       <ToggleButton label="Pin" icon="bold" iconOnly size="sm" pressed={false} onToggle={none} />
     );
