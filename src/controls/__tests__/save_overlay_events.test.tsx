@@ -108,6 +108,18 @@ describe("The save overlay (stage-ui 0.4.0, rev 9)", () => {
     expect(voices).toEqual([{ text: "Saving", inHead: true }]);
   });
 
+  it("STAGE-SAVE-30: the overlay error mark is the disc icon", () => {
+    const failed: SaveState = { kind: "failed", reason: "Offline", onRetry: none };
+    const mark = mount(<SaveMark save={failed} />);
+    const row = mount(nameRow(failed));
+    const markIcon = mark.querySelector("span.smark > span.serr svg");
+    const discIcon = row.querySelector("button.ferr svg");
+
+    expect(markIcon?.getAttribute("width")).toBe("16");
+    expect(discIcon).not.toBeNull();
+    expect(markIcon?.getAttribute("width")).toBe(discIcon?.getAttribute("width"));
+  });
+
   it("STAGE-SAVE-16: rows render the overlay and the failed disc", () => {
     const failed: SaveState = { kind: "failed", reason: "Offline", onRetry: none };
     const container = mount(
