@@ -50,8 +50,20 @@ export interface TextClick {
 }
 
 export function textClickAction(click: TextClick): TextClickAction {
-  const pastText = click.textWidth != null && click.clickX > click.textWidth + PAST_TEXT_SLACK_PX;
   const firstPlainClick = !click.wasFocused && click.collapsed && !click.shift && click.primary;
 
-  return firstPlainClick && click.valueLength > 0 && pastText ? "select_all" : "native";
+  return firstPlainClick && click.valueLength > 0 && isPastText(click) ? "select_all" : "native";
+}
+
+// Whether the click is in the empty part of the input, by more than the slack.
+function isPastText({ clickX, textWidth, align = "left", contentWidth }: TextClick): boolean {
+  if (textWidth == null) return false;
+  if (align === "left") return clickX > textWidth + PAST_TEXT_SLACK_PX;
+  // A side other than left needs the content width. A value as wide as the input fills it.
+  if (contentWidth == null || textWidth >= contentWidth) return false;
+  if (align === "right") return clickX < contentWidth - textWidth - PAST_TEXT_SLACK_PX;
+
+  const start = (contentWidth - textWidth) / 2;
+
+  return clickX < start - PAST_TEXT_SLACK_PX || clickX > start + textWidth + PAST_TEXT_SLACK_PX;
 }

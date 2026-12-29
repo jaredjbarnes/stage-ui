@@ -1,10 +1,11 @@
-import { UnsavedMark } from "./unsaved_mark";
 import { useId } from "react";
 import { FieldLabel } from "./field_label";
 import { describedByOf } from "./field_note";
 import { FieldContext } from "./field_context";
 import { SelectInput } from "./select_input";
+import { RowMarks } from "./row_marks";
 import type { SaveState } from "./save_state";
+import { shownErrorOf } from "./shown_error";
 
 // (design system 0.2.0) A choice from a list, in a form: a row with the label left and the chosen
 // value right; the native select covers the whole row, so a click anywhere opens it (the stage-ui
@@ -51,23 +52,25 @@ export function SelectRow<K extends string>({
   disabled,
   onChange,
   unsaved = false,
+  save,
 }: SelectRowProps<K>): JSX.Element {
   const id = useId();
   const invalid = error != null && error !== "";
+  const shown = shownErrorOf(error, save);
 
   return (
-    <div className={`fr pick ring-in-within${invalid ? " bad" : ""}${disabled ? " off" : ""}`}>
-      <FieldLabel rowId={id} label={label} description={description} error={error} />
+    <div className={`fr pick ring-in-within${shown != null ? " bad" : ""}${disabled ? " off" : ""}`}>
+      <FieldLabel rowId={id} label={label} description={description} error={shown?.text} retry={shown?.retry} />
       <FieldContext.Provider value={{ invalid, disabled: disabled === true }}>
         <SelectInput
           id={id}
-          describedBy={describedByOf(id, description, error)}
+          describedBy={describedByOf(id, description, shown?.text)}
           value={value}
           options={options}
           onChange={onChange}
         />
       </FieldContext.Provider>
-      {unsaved ? <UnsavedMark /> : null}
+      <RowMarks save={save} unsaved={unsaved} />
     </div>
   );
 }

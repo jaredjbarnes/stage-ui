@@ -1,4 +1,12 @@
-import { type FocusEvent, type KeyboardEvent, type PointerEvent, type ReactNode, useId } from "react";
+import {
+  type FocusEvent,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+  useId,
+  useLayoutEffect,
+  useRef,
+} from "react";
 import { Icon, type IconName } from "./icon";
 
 // (design system 0.2.0) The one button. Each press control of an app is a Button, a Chip, a
@@ -100,9 +108,17 @@ export function Button({
   // A disabled button gets no tip: it takes no hover and no focus, so the tip could never close.
   const tip = tooltip != null && tooltip !== "" && !disabled ? tooltip : null;
   const tipId = `${id}-tip`;
+  const element = useRef<HTMLButtonElement>(null);
+
+  // (BUG-08) A press mark from a key must not stay on a button that became disabled or busy: no
+  // keyup or blur may come to remove it.
+  useLayoutEffect(() => {
+    if (disabled || busy) element.current?.removeAttribute("data-pressed");
+  }, [disabled, busy]);
 
   return (
     <button
+      ref={element}
       type={type}
       className={`btn ${kind} ${size} ring-in${iconOnly ? " icon" : ""}${tip != null ? " has-tip" : ""}`}
       aria-busy={busy ? true : undefined}
@@ -126,7 +142,8 @@ export function Button({
       {iconOnly ? null : label}
       {trailing}
       {tip != null ? (
-        <span className="tip" role="tooltip" id={tipId}>
+        // (BUG-05) aria-hidden: the tip is not part of the name; aria-describedby still reads it.
+        <span className="btip" role="tooltip" id={tipId} aria-hidden="true">
           {tip}
         </span>
       ) : null}

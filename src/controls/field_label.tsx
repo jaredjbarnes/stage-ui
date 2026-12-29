@@ -1,4 +1,5 @@
 import { ErrorTip } from "./error_tip";
+import type { TipAction } from "./tip_button";
 import { InfoTip } from "./info_tip";
 
 // (design system 0.2.0, DS-G, DS-G3) The left side of every form row: the error circle, the label,
@@ -34,15 +35,20 @@ export interface FieldLabelProps {
   label: string;
   description?: string;
   error?: string | null;
+  // (0.4.0, SAVE rev 8) The Retry of a failed save (shownErrorOf): the ErrorTip shows it in its
+  // popover. Absent for a value error.
+  retry?: () => void;
 }
 
-export function FieldLabel({ rowId, label, description, error }: FieldLabelProps): JSX.Element {
+export function FieldLabel({ rowId, label, description, error, retry }: FieldLabelProps): JSX.Element {
   const hasDescription = description != null && description !== "";
   const hasError = error != null && error !== "";
 
   return (
     <>
-      {hasError ? <ErrorTip rowId={rowId} label={label} text={error} /> : null}
+      {hasError ? (
+        <ErrorTip rowId={rowId} label={label} text={error} action={retryAction(retry)} />
+      ) : null}
       <label id={`${rowId}-label`} className="l" htmlFor={rowId}>
         {label}
       </label>
@@ -58,4 +64,9 @@ export function FieldLabel({ rowId, label, description, error }: FieldLabelProps
       </span>
     </>
   );
+}
+
+// The popover button of a failed save, or none.
+export function retryAction(retry: (() => void) | undefined): TipAction | undefined {
+  return retry == null ? undefined : { label: "Retry", onClick: retry };
 }

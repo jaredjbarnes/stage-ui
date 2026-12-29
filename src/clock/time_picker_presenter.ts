@@ -134,11 +134,13 @@ export class TimePickerPresenter {
 
       return NONE;
     }
-    this._buffer += char.toLowerCase();
+    const typed = char.toLowerCase();
+    const refined = parseTypedTime(this._buffer + typed, this._cycle);
+    // (BUG-07) When buffer + char is not a time, the search starts again from char alone, so the
+    // type-ahead is never dead ("p" then "3" goes to 3:00 PM).
+    const parsed = refined.kind === "time" ? refined : parseTypedTime(typed, this._cycle);
 
-    const parsed = parseTypedTime(this._buffer, this._cycle);
-
-    // A buffer that is not a time yet ("93") waits for the next key.
+    this._buffer = refined.kind === "time" ? this._buffer + typed : typed;
     if (parsed.kind !== "time") return NONE;
 
     const target = minutesOf(parsed.time);

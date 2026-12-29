@@ -15,7 +15,12 @@ import type { ParsedTimeText } from "./time_text";
 // (review part b, S-04, CHANGE) Also: dots in am/pm ("9:30 a.m.", "9 p.m.") and spaces around the
 // colon ("9 : 30") are taken.
 export function parseTypedTime(text: string, cycle: HourCycle): ParsedTimeText {
-  const typed = text.trim().toLowerCase();
+  // (S-04) "9:30 a.m." and "9 p.m." lose their dots; "9 : 30" loses the spaces at the colon.
+  const typed = text
+    .trim()
+    .toLowerCase()
+    .replace(/\s*:\s*/g, ":")
+    .replace(/([ap])\.?(m?)\.?$/, "$1$2");
 
   if (typed === "") return { kind: "empty" };
 

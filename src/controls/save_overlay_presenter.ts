@@ -1,4 +1,4 @@
-import type { IBroadcast } from "@j13b/state/core";
+import { type IBroadcast, Signal } from "@j13b/state/core";
 import type { SaveState } from "./save_state";
 
 // (0.4.0, SAVE rev 9; Jared's storyboard) The step that the overlay shows. It waits on the
@@ -14,20 +14,54 @@ import type { SaveState } from "./save_state";
 export type SaveOverlayStep = "idle" | "busy" | "done" | "bad";
 
 export class SaveOverlayPresenter {
+  private readonly _step = new Signal<SaveOverlayStep>("idle");
+  // True when the entry of "Saving" has ended (or there was no entry to wait for).
+  private _entered = true;
+  // An outcome that came before the entry ended. It shows at handleEnterEnd.
+  private _pending: SaveOverlayStep | null = null;
+
   get stepBroadcast(): IBroadcast<SaveOverlayStep> {
-    throw new Error("not implemented");
+    return this._step.broadcast;
   }
 
   handleSave(save: SaveState): void {
-    void save;
-    throw new Error("not implemented");
+    switch (save.kind) {
+      case "idle":
+        this._pending = null;
+        this._entered = true;
+        this._step.set("idle");
+        return;
+      case "saving":
+        // A new save starts a new entry and drops an outcome that waited for the old one.
+        this._pending = null;
+        this._entered = false;
+        this._step.set("busy");
+        return;
+      case "saved":
+        this._showOutcome("done");
+        return;
+      case "failed":
+        this._showOutcome("bad");
+        return;
+    }
   }
 
   handleEnterEnd(): void {
-    throw new Error("not implemented");
+    this._entered = true;
+    const pending = this._pending;
+
+    this._pending = null;
+    if (pending != null) this._step.set(pending);
   }
 
   dispose(): void {
-    throw new Error("not implemented");
+    this._pending = null;
+    this._step.dispose();
+  }
+
+  // An outcome shows now when the entry ended; else it waits for the end of the entry.
+  private _showOutcome(step: SaveOverlayStep): void {
+    if (this._entered) this._step.set(step);
+    else this._pending = step;
   }
 }

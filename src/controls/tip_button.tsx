@@ -48,6 +48,9 @@ export interface TipButtonProps {
   // (0.4.0, SAVE rev 8) A button under the text in the popover (a failed save: "Retry"). A press
   // calls onClick and closes the popover. Markup: <button class="btn secondary sm ring-in">.
   action?: TipAction;
+  // More classes for the button ("from-save": ErrorTip of a failed save, which fades in after the
+  // save overlay).
+  className?: string;
 }
 
 export interface TipAction {
@@ -63,7 +66,7 @@ const TONE_ICON_SIZE: Readonly<Record<TipTone, number>> = { info: 14, bad: 16 };
 
 const TIP_PLACEMENT = { side: "bottom", align: "start" } as const;
 
-export function TipButton({ id, icon, label, text, tone, action }: TipButtonProps): JSX.Element {
+export function TipButton({ id, icon, label, text, tone, action, className }: TipButtonProps): JSX.Element {
   const [tip] = useState(() => new DisclosurePresenter());
   const open = useSignalValue(tip.open);
   const anchor = useRef<HTMLButtonElement>(null);
@@ -77,7 +80,7 @@ export function TipButton({ id, icon, label, text, tone, action }: TipButtonProp
         ref={anchor}
         type="button"
         id={id}
-        className={`ftip ring-in ${tone} ${TONE_CLASS[tone]}`}
+        className={`ftip ring-in ${tone} ${TONE_CLASS[tone]}${className == null ? "" : ` ${className}`}`}
         aria-label={label}
         aria-expanded={open}
         aria-controls={popId}

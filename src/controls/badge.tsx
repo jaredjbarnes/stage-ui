@@ -22,7 +22,7 @@ export function Badge({ count, label, tone = "default" }: BadgeProps): JSX.Eleme
   if (shown == null) return null;
 
   return (
-    <span className={tone === "attention" ? "badge attn" : "badge"} aria-label={`${count} ${label}`}>
+    <span className={tone === "attention" ? "badge attn" : "badge"} role="img" aria-label={`${count} ${label}`}>
       {shown}
     </span>
   );

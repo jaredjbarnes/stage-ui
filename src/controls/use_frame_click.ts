@@ -16,7 +16,8 @@ export function useFrameClick(disabled: boolean): (event: PointerEvent<HTMLEleme
         "input.ti, textarea.tarea"
       );
       const action = frameClickAction({
-        target: targetOf(frame, target),
+        // (S-01) A touch press may start a scroll: the browser decides.
+        target: event.pointerType === "touch" ? "outside" : targetOf(frame, target),
         holds: holdsOf(control),
         disabled,
         primary: event.button === 0,
@@ -33,9 +34,11 @@ export function useFrameClick(disabled: boolean): (event: PointerEvent<HTMLEleme
   );
 }
 
-// What the press hit, inside the frame.
+// What the press hit. (BUG-03) A target that is not a DOM child of the frame (a press in a portaled
+// popover of the field, which bubbles through React) is "outside".
 function targetOf(frame: HTMLElement, target: Element | null): FrameTarget {
   if (target == null) return "frame";
+  if (!frame.contains(target)) return "outside";
   if (target.closest("input, textarea, select") != null) return "control";
 
   const button = target.closest("button, a");

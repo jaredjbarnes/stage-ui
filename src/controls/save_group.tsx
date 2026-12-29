@@ -2,6 +2,7 @@ import { type FocusEvent, type KeyboardEvent, type ReactNode, useId, useMemo } f
 import { FocusScopeContext } from "../overlay/focus_scope_context";
 import { focusLeftGroup } from "./focus_left_group";
 import { Icon } from "./icon";
+import { SaveMark } from "./save_mark";
 import { saveGroupStateOf, type SaveGroupState } from "./save_group_state";
 import type { SaveState } from "./save_state";
 
@@ -126,7 +127,11 @@ export function SaveGroup({
               {wordsOf(state)}
             </span>
           </div>
-          {children}
+          {/* (rev 9) ONE save overlay over the rows, not the head: the head keeps its own words. */}
+          <div className="sbody">
+            {children}
+            <SaveMark save={save} />
+          </div>
         </div>
         <div className="smsg">{look.message}</div>
       </div>

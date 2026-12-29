@@ -3,7 +3,9 @@ import { FieldContext } from "./field_context";
 import { FieldLabel } from "./field_label";
 import { describedByOf } from "./field_note";
 import { TextAreaInput } from "./text_area_input";
+import { RowMarks } from "./row_marks";
 import type { SaveState } from "./save_state";
+import { shownErrorOf } from "./shown_error";
 import { useFrameClick } from "./use_frame_click";
 
 // (design system 0.2.0) Multi-line text in a form. It is a row of a FormGroup with the label ABOVE
@@ -74,23 +76,25 @@ export function TextArea({
   onChange,
   panelFocus = false,
   autoFocus = false,
+  save,
 }: TextAreaProps): JSX.Element {
   const id = useId();
   const invalid = error != null && error !== "";
+  const shown = shownErrorOf(error, save);
   const onFramePress = useFrameClick(disabled === true);
 
   return (
     <div
-      className={`fr stack ring-in-within${invalid ? " bad" : ""}${disabled ? " off" : ""}`}
+      className={`fr stack ring-in-within${shown != null ? " bad" : ""}${disabled ? " off" : ""}`}
       onPointerDown={onFramePress}
     >
       <div className="fhead">
-        <FieldLabel rowId={id} label={label} description={description} error={error} />
+        <FieldLabel rowId={id} label={label} description={description} error={shown?.text} retry={shown?.retry} />
       </div>
       <FieldContext.Provider value={{ invalid, disabled: disabled === true }}>
         <TextAreaInput
           id={id}
-          describedBy={describedByOf(id, description, error)}
+          describedBy={describedByOf(id, description, shown?.text)}
           value={value}
           placeholder={placeholder}
           minRows={minRows}
@@ -103,6 +107,7 @@ export function TextArea({
           autoFocus={autoFocus}
         />
       </FieldContext.Provider>
+      <RowMarks save={save} />
     </div>
   );
 }

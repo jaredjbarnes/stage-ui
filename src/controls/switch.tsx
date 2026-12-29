@@ -1,7 +1,10 @@
-import { UnsavedMark } from "./unsaved_mark";
 import { useId } from "react";
 import { FieldContext } from "./field_context";
+import { ErrorTip } from "./error_tip";
+import { retryAction } from "./field_label";
+import { RowMarks } from "./row_marks";
 import type { SaveState } from "./save_state";
+import { shownErrorOf } from "./shown_error";
 import { SwitchInput } from "./switch_input";
 
 // (0.4.0, TOGGLE, Jared 2026-12-29: "We also need a toggle buttons") THE on/off SETTING that works
@@ -27,11 +30,17 @@ export interface SwitchProps {
   onToggle: () => void;
 }
 
-export function Switch({ label, detail, on, disabled, onToggle, unsaved = false }: SwitchProps): JSX.Element {
+export function Switch({ label, detail, on, disabled, onToggle, unsaved = false, save }: SwitchProps): JSX.Element {
   const id = useId();
+  // A Switch has no value error: its error place shows only a failed save.
+  const shown = shownErrorOf(undefined, save);
 
   return (
-    <label className={`fr switch ring-in-within${disabled ? " off" : ""}`}>
+    // htmlFor: the label names the switch, also when a Retry disc (a button) comes first.
+    <label htmlFor={id} className={`fr switch ring-in-within${shown != null ? " bad" : ""}${disabled ? " off" : ""}`}>
+      {shown != null ? (
+        <ErrorTip rowId={id} label={label} text={shown.text} action={retryAction(shown.retry)} />
+      ) : null}
       <span className="tx">
         <span className="l">{label}</span>
         {detail != null ? <span className="d">{detail}</span> : null}
@@ -39,7 +48,7 @@ export function Switch({ label, detail, on, disabled, onToggle, unsaved = false 
       <FieldContext.Provider value={{ invalid: false, disabled: disabled === true }}>
         <SwitchInput id={id} on={on} onToggle={onToggle} />
       </FieldContext.Provider>
-      {unsaved ? <UnsavedMark /> : null}
+      <RowMarks save={save} unsaved={unsaved} />
     </label>
   );
 }

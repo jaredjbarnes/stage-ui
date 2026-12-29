@@ -2,7 +2,10 @@ import { type ReactNode, useId } from "react";
 import { ErrorTip } from "./error_tip";
 import { FieldContext } from "./field_context";
 import { describedByOf } from "./field_note";
+import { retryAction } from "./field_label";
+import { RowMarks } from "./row_marks";
 import type { SaveState } from "./save_state";
+import { shownErrorOf } from "./shown_error";
 import { useFrameClick } from "./use_frame_click";
 
 // (0.3.1, Jared 2026-12-29: "we need to make inputs that can be placed alone, well not within a
@@ -105,33 +108,39 @@ export function BareField({
   disabled = false,
   size = "md",
   kind = "default",
+  save,
   children,
 }: BareFieldProps): JSX.Element {
   const id = useId();
   const invalid = error != null && error !== "";
+  // The error place: a value error, or a failed save with its Retry.
+  const shown = shownErrorOf(error, save);
   const classes = [
     "bare",
     size === "md" ? null : size,
     kind === "ghost" ? "ghost" : null,
     "ring-in-within",
-    invalid ? "bad" : null,
+    shown != null ? "bad" : null,
     disabled ? "off" : null,
   ].filter((name): name is string => name != null);
   const onFramePress = useFrameClick(disabled);
 
   return (
     <div className={classes.join(" ")} onPointerDown={onFramePress}>
-      {invalid ? <ErrorTip rowId={id} label={label} text={error} /> : null}
+      {shown != null ? (
+        <ErrorTip rowId={id} label={label} text={shown.text} action={retryAction(shown.retry)} />
+      ) : null}
       <label id={`${id}-label`} htmlFor={id} className="sr">
         {label}
       </label>
       {/* Always present, so a screen reader reads a new or changed error. */}
       <span id={`${id}-error`} className="sr" aria-live="polite">
-        {invalid ? error : ""}
+        {shown?.text ?? ""}
       </span>
       <FieldContext.Provider value={{ invalid, disabled }}>
-        {children(id, describedByOf(id, undefined, error))}
+        {children(id, describedByOf(id, undefined, shown?.text))}
       </FieldContext.Provider>
+      <RowMarks save={save} />
     </div>
   );
 }

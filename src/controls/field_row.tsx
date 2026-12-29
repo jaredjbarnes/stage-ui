@@ -3,7 +3,8 @@ import { FieldContext } from "./field_context";
 import { FieldLabel } from "./field_label";
 import { describedByOf } from "./field_note";
 import type { SaveState } from "./save_state";
-import { UnsavedMark } from "./unsaved_mark";
+import { RowMarks } from "./row_marks";
+import { shownErrorOf } from "./shown_error";
 import { useFrameClick } from "./use_frame_click";
 
 // (design system 0.2.0) One field of a form: the label on the LEFT, the control on the RIGHT, in a
@@ -43,22 +44,25 @@ export function FieldRow({
   error,
   disabled = false,
   unsaved = false,
+  save,
   children,
 }: FieldRowProps): JSX.Element {
   const id = useId();
   const invalid = error != null && error !== "";
+  // The error place: a value error, or a failed save with its Retry.
+  const shown = shownErrorOf(error, save);
   const onFramePress = useFrameClick(disabled);
 
   return (
     <div
-      className={`fr ring-in-within${invalid ? " bad" : ""}${disabled ? " off" : ""}`}
+      className={`fr ring-in-within${shown != null ? " bad" : ""}${disabled ? " off" : ""}`}
       onPointerDown={onFramePress}
     >
-      <FieldLabel rowId={id} label={label} description={description} error={error} />
+      <FieldLabel rowId={id} label={label} description={description} error={shown?.text} retry={shown?.retry} />
       <FieldContext.Provider value={{ invalid, disabled }}>
-        {children(id, describedByOf(id, description, error))}
+        {children(id, describedByOf(id, description, shown?.text))}
       </FieldContext.Provider>
-      {unsaved ? <UnsavedMark /> : null}
+      <RowMarks save={save} unsaved={unsaved} />
     </div>
   );
 }

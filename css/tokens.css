@@ -200,7 +200,8 @@ p {
 }
 
 :is(a, button, [tabindex], summary):not(:where(.dval)):focus-visible::after,
-.fx:focus-within::after,
+.fx:has(:focus-visible)::after,
+.fx[data-focus-ring]::after,
 .fx.attn::after,
 .ring::after {
   content: "";
@@ -223,7 +224,8 @@ p {
 }
 
 /* Field rows inside a group: an inner ring, so the group's corners don't clip it. */
-.fr:focus-within:not(:has(:where(.ftip:focus)))::after {
+.fr:has(:focus-visible):not(:has(:where(.ftip:focus)))::after,
+.fr[data-focus-ring]:not(:has(:where(.ftip:focus)))::after {
   content: "";
   position: absolute;
   inset: 3px;
@@ -260,10 +262,10 @@ p {
 }
 
 .ring-in:focus-visible::after,
-.ring-in-within:focus-within:not(:has(:where(.ftip:focus)))::after,
+.ring-in[data-focus-ring]::after,
+.ring-in-within:has(:focus-visible):not(:has(:where(.ftip:focus)))::after,
+.ring-in-within[data-focus-ring]:not(:has(:where(.ftip:focus)))::after,
 .ring-in-within.attn::after,
-.ring-in[data-ring="on"]::after,
-.ring-in-within[data-ring="on"]::after,
 [data-ring="on"] :is(.ring-in, .ring-in-within)::after {
   content: "";
   position: absolute;
@@ -286,7 +288,7 @@ p {
 
 /* A list row keeps its own inner ring: inset 4px, radius 16. */
 .lrow.ring-in:focus-visible::after,
-.lrow.ring-in[data-ring="on"]::after,
+.lrow.ring-in[data-focus-ring]::after,
 [data-ring="on"] .lrow.ring-in::after {
   inset: 4px;
   border-radius: 16px;
@@ -300,15 +302,17 @@ p {
 
 @media (prefers-reduced-motion: reduce) {
   :is(a, button, [tabindex], summary):not(:where(.dval)):focus-visible::after,
-  .fx:focus-within::after,
+  .fx:has(:focus-visible)::after,
+  .fx[data-focus-ring]::after,
   .fx.attn::after,
   .ring::after,
-  .fr:focus-within:not(:has(:where(.ftip:focus)))::after,
+  .fr:has(:focus-visible):not(:has(:where(.ftip:focus)))::after,
+  .fr[data-focus-ring]:not(:has(:where(.ftip:focus)))::after,
   .ring-in:focus-visible::after,
-  .ring-in-within:focus-within:not(:has(:where(.ftip:focus)))::after,
+  .ring-in[data-focus-ring]::after,
+  .ring-in-within:has(:focus-visible):not(:has(:where(.ftip:focus)))::after,
+  .ring-in-within[data-focus-ring]:not(:has(:where(.ftip:focus)))::after,
   .ring-in-within.attn::after,
-  .ring-in[data-ring="on"]::after,
-  .ring-in-within[data-ring="on"]::after,
   [data-ring="on"] :is(.ring-in, .ring-in-within)::after {
     animation: none;
     background: var(--light);

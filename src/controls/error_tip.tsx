@@ -18,7 +18,17 @@ export interface ErrorTipProps {
 }
 
 export function ErrorTip({ rowId, label, text, action }: ErrorTipProps): JSX.Element {
+  // The only action of an ErrorTip is the Retry of a failed save, so it has the class from-save
+  // (it fades in after the save overlay).
   return (
-    <TipButton id={`${rowId}-err`} icon="alert" label={`Error: ${label}`} text={text} tone="bad" action={action} />
+    <TipButton
+      id={`${rowId}-err`}
+      icon="alert"
+      label={`Error: ${label}`}
+      text={text}
+      tone="bad"
+      action={action}
+      className={action == null ? undefined : "from-save"}
+    />
   );
 }

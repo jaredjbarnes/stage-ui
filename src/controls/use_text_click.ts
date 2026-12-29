@@ -1,5 +1,7 @@
 import { type PointerEvent, useMemo, useRef } from "react";
 import { type MeasureTextWidth, measureTextWidth } from "./measure_text_width";
+import { readTextBox } from "./read_text_box";
+import type { ReadTextBox } from "./text_box";
 import { textClickAction } from "./text_click";
 
 // (0.4.0, SELALL) The two pointer handlers of TextInput's input. onPointerDown notes wasFocused
@@ -10,12 +12,22 @@ import { textClickAction } from "./text_click";
 // (review part b, BUG-02) The hook gives align = textAlignOf(getComputedStyle(input).textAlign,
 // getComputedStyle(input).direction) and contentWidth = input.clientWidth - padding-left -
 // padding-right, read at the pointerdown.
+// (C-UI040-04, CHANGE) All layout reads go through `readBox` (default readTextBox): side,
+// contentLeft, contentWidth, scrollLeft and font. The hook calls readBox once at the pointerup and
+// passes align = side and contentWidth to textClickAction; clickX = event.clientX - contentLeft +
+// scrollLeft; textWidth = measure(shown, font). A null box gives "native". The hook itself calls no
+// getComputedStyle, getBoundingClientRect or clientWidth. STAGE-SELALL-13 proves the wiring with
+// fakes for both seams. TextInput keeps useTextClick() with no argument: no context and no prop
+// (no product consumer needs one).
 export interface TextClickHandlers {
   onPointerDown: (event: PointerEvent<HTMLInputElement>) => void;
   onPointerUp: (event: PointerEvent<HTMLInputElement>) => void;
 }
 
-export function useTextClick(measure: MeasureTextWidth = measureTextWidth): TextClickHandlers {
+export function useTextClick(
+  measure: MeasureTextWidth = measureTextWidth,
+  readBox: ReadTextBox = readTextBox
+): TextClickHandlers {
   // What the pointerdown saw, for the pointerup of the same press. A ref: no render.
   const down = useRef<PressStart | null>(null);
 
@@ -37,23 +49,25 @@ export function useTextClick(measure: MeasureTextWidth = measureTextWidth): Text
         down.current = null;
         if (start == null) return;
 
-        const style = input.ownerDocument.defaultView?.getComputedStyle(input);
+        const box = readBox(input);
+
+        if (box == null) return;
+
         const shown = input.type === "password" ? "\u2022".repeat(input.value.length) : input.value;
-        const paddingLeft = Number.parseFloat(style?.paddingLeft ?? "0") || 0;
-        const clickX =
-          event.clientX - input.getBoundingClientRect().left - paddingLeft + input.scrollLeft;
         const action = textClickAction({
           ...start,
           collapsed: input.selectionStart === input.selectionEnd,
           valueLength: input.value.length,
-          clickX,
-          textWidth: style == null ? null : measure(shown, fontOf(style)),
+          clickX: event.clientX - box.contentLeft + box.scrollLeft,
+          textWidth: measure(shown, box.font),
+          align: box.side,
+          contentWidth: box.contentWidth,
         });
 
         if (action === "select_all") input.select();
       },
     }),
-    [measure]
+    [measure, readBox]
   );
 }
 
@@ -61,12 +75,4 @@ interface PressStart {
   wasFocused: boolean;
   shift: boolean;
   primary: boolean;
-}
-
-// The CSS font of the input. Some engines give an empty `font` shorthand, so it is built from the
-// longhands then.
-function fontOf(style: CSSStyleDeclaration): string {
-  return style.font !== ""
-    ? style.font
-    : `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
 }

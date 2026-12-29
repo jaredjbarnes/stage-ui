@@ -322,6 +322,17 @@
     transform 0.16s var(--ease),
     background-color 0.16s var(--ease),
     box-shadow 0.16s var(--ease);
+  /* (0.4.0, D1) The label must not jump while the button scales: draw it on its own layer, with
+     the same anti-aliasing before and during the press. */
+  backface-visibility: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* (D1) The layer exists BEFORE the press, so the GPU scales a bitmap and the text is not laid out
+   again at each sub-pixel size. Only where a press can come next. */
+.btn:hover:not(:disabled),
+.btn:focus-visible {
+  will-change: transform;
 }
 
 .btn:hover {
@@ -1307,6 +1318,8 @@ kbd {
   background: var(--raise2);
   transform: scale(0.98);
   transition-duration: 0.06s;
+  /* (D1) Kept on the layer while pressed. In the guarded press rule: see concern C-UI040-06. */
+  will-change: transform;
 }
 
 /* The primary (and the legacy .btn.p): darker than rest and hover, it sinks, with a shadow inside. */
@@ -1377,7 +1390,7 @@ kbd {
 
 /* (DS-G) The link ring at the edge of its padded box: the inner edge is 3 px from the text. */
 .tlink.ring-in:focus-visible::after,
-.tlink.ring-in[data-ring="on"]::after,
+.tlink.ring-in[data-focus-ring]::after,
 [data-ring="on"] .tlink.ring-in::after {
   inset: 0;
 }
@@ -1696,7 +1709,7 @@ kbd {
 
 /* The ring of a tip at the edge of its box. */
 .ftip.ring-in:focus-visible::after,
-.ftip.ring-in[data-ring="on"]::after,
+.ftip.ring-in[data-focus-ring]::after,
 [data-ring="on"] .ftip.ring-in::after {
   inset: 0;
 }
@@ -1960,8 +1973,9 @@ kbd {
  *            right-aligned, flex 1), the calendar icon after the text.
  */
 
-/* (0.3.0) Swatches: 28 px discs, 8 px apart, at the value side of a FieldRow. The checked disc has
-   a 2 px ring of --ink outside it (not the focus ring, which is the usual ring-in). */
+/* (0.3.0) Swatches: 28 px discs, 8 px apart, at the value side of a FieldRow. (0.4.0, SWATCH) The
+   checked disc has a 2 px ring of --ink INSIDE it, so it never crosses a frame or a neighbour (the
+   focus ring is the usual ring-in, also inside the disc). */
 .swatches {
   display: flex;
   gap: 8px;
@@ -1981,7 +1995,7 @@ kbd {
 }
 
 .swatch[aria-checked="true"] {
-  box-shadow: 0 0 0 2px var(--bg, #000), 0 0 0 4px var(--ink);
+  box-shadow: inset 0 0 0 2px var(--ink);
 }
 
 .swatch:disabled {
@@ -2030,7 +2044,7 @@ div.bare.xs {
 }
 
 /* The Button surface of a chooser: var(--raise) on hover. A disabled frame does not change. */
-div.bare:not(.off):hover {
+div.bare:not(.off):not(:has(> .tk)):not(:has(> .sw)):hover {
   background: var(--raise);
 }
 
@@ -2056,7 +2070,7 @@ div.bare.ghost {
   color: var(--muted);
 }
 
-div.bare.ghost:not(.off):hover,
+div.bare.ghost:not(.off):not(:has(> .tk)):not(:has(> .sw)):hover,
 div.bare.ghost:not(.off):focus-within {
   background: var(--raise);
   color: var(--ink);
@@ -2273,6 +2287,27 @@ div.bare > .swatches {
   margin-left: 0;
 }
 
+/* (0.4.0, SWATCH) The disc follows the control scale: 28 px (md), 24 px (sm), 20 px (xs). */
+div.bare.sm .swatch {
+  --r: 12px;
+  width: 24px;
+  height: 24px;
+  border-radius: 12px;
+}
+
+div.bare.xs .swatch {
+  --r: 10px;
+  width: 20px;
+  height: 20px;
+  border-radius: 10px;
+}
+
+/* (0.4.0, SWATCH) No frame ring around swatches: the focused disc draws its own ring, inside it,
+   so one ring shows. */
+div.bare:has(> .swatches)::after {
+  display: none;
+}
+
 /* ─── (0.4.0) Switch: a setting that works at once ───────────────────────────────────────────
    The row is the Tick row; the switch sits at the right. The checkbox is hidden (.sr) and stays the
    real control. Tokens only. */
@@ -2475,12 +2510,16 @@ button.fr.nav:disabled {
 }
 
 /* The caption of a DisclosureSection: the FormGroup caption, as a button. */
+/* (ACC-RING) The ring sits in the padding, 5 px clear of the text; the negative margin keeps the
+   caption where it was. */
 .dsec-btn {
-  --r: 6px;
+  --r: 10px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 0;
+  padding: 8px 12px;
+  margin: -8px -12px;
+  border-radius: 10px;
   border: 0;
   background: none;
   color: inherit;
@@ -2521,10 +2560,10 @@ button.fr.nav:disabled {
   color: var(--bg);
 }
 
-/* ─── (0.4.0, S9) The Button tooltip ─────────────────────────────────────────────────────────
+/* ─── (0.4.0, S9) The Button tooltip (btip: .pop.tip is the box of InfoTip and ErrorTip) ─────────────────────────────────────────────────────────
    Below the button, centered. It shows after 0.4 s on hover or keyboard focus and hides at once.
    It takes no pointer, so it never covers what is under it. Escape hides it (data-tip-hidden). */
-.tip {
+.btip {
   position: absolute;
   top: calc(100% + 6px);
   left: 50%;
@@ -2544,24 +2583,24 @@ button.fr.nav:disabled {
   transition-delay: 0s;
 }
 
-.has-tip:hover .tip {
+.has-tip:hover .btip {
   opacity: 1;
   transition-delay: 0.4s;
 }
 
-.has-tip:focus-visible .tip {
+.has-tip:focus-visible .btip {
   opacity: 1;
   transition-delay: 0.4s;
 }
 
-.has-tip[data-tip-hidden] .tip {
+.has-tip[data-tip-hidden] .btip {
   opacity: 0;
   transition-delay: 0s;
 }
 
 /* The wait is not motion, so it stays; the fade goes. */
 @media (prefers-reduced-motion: reduce) {
-  .tip {
+  .btip {
     transition-duration: 0s;
   }
 }
@@ -2685,12 +2724,456 @@ button.fr.nav:disabled {
   }
 }
 
-/* ─── (0.4.0, SAVEGROUP) The unsaved mark of a member row: STRUCTURE ONLY ─────────────────────
-   An overlay: no layout space and no pointer events. Its look is on hold (save_mark.tsx). */
-.smark.unsaved {
+/* ─── (0.4.0, SAVE rev 9) The save overlay: Jared's storyboard (save-states-mock.html rev 9) ────
+   No layout space and no pointer events. The overlay root NEVER animates its own opacity: an
+   ancestor with an opacity animation becomes the backdrop root, and the blur then sees nothing.
+   Each part fades itself. Timeline: saving = veil 140 ms + the word from the left edge to the
+   label 320 ms, then a 1400 ms shimmer; saved = 1100 ms; failed = 1000 ms, then the disc. */
+.smark {
+  --lx: 18px; /* where the word stops: the label column */
+  --dx: 14px; /* the dot: from the right border */
   position: absolute;
   inset: 0;
+  z-index: 2;
   pointer-events: none;
+  border-radius: inherit;
+  overflow: hidden;
+}
+
+.smark > .sveil,
+.smark > .sword {
+  opacity: 0;
+}
+
+div.bare .smark {
+  --lx: var(--ctl-px-md);
+  --dx: 10px;
+}
+
+div.bare.sm .smark {
+  --lx: var(--ctl-px-sm);
+}
+
+div.bare.xs .smark {
+  --lx: var(--ctl-px-xs);
+}
+
+.smark .sveil {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--bg) 35%, transparent);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+/* No backdrop blur: a near-solid veil, so the value still hides. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .smark .sveil {
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+  }
+}
+
+.smark .sword {
+  position: absolute;
+  top: 50%;
+  left: var(--lx);
+  transform: translateY(-50%);
+  font: 600 13px var(--sans);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.smark .sdot,
+.smark .serr {
+  position: absolute;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  margin-top: -11px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+}
+
+.smark .sdot {
+  right: var(--dx);
+  background: var(--ok);
+  color: var(--onp);
+  transform: scale(0);
+  z-index: 1;
+}
+
+.smark .serr {
+  left: 0;
+  color: var(--bad);
+}
+
+/* 1. SAVING: the veil fades in; the word comes from the left edge to the label, then shimmers. */
+.smark.busy .sveil {
+  animation: sm-in 140ms ease-out forwards;
+}
+
+.smark.busy .sword {
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  background-image: linear-gradient(
+    90deg,
+    var(--muted) 0%,
+    var(--muted) 40%,
+    var(--ink) 50%,
+    var(--muted) 60%,
+    var(--muted) 100%
+  );
+  background-size: 250% 100%;
+  opacity: 1;
+  animation:
+    sw-enter 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both,
+    sw-shimmer 1400ms linear 320ms infinite;
+}
+
+/* 2. SAVED: the dot appears at the right; the word slides into it while it grows; the check
+   draws; the dot goes back to its size; all fades. */
+.smark.done .sveil {
+  opacity: 1;
+  animation: sm-out 240ms ease-in 860ms forwards;
+}
+
+.smark.done .sword {
+  opacity: 1;
+  animation: sw-into 380ms cubic-bezier(0.55, 0, 0.75, 0) 180ms forwards;
+}
+
+.smark.done .sdot {
+  opacity: 1;
+  animation:
+    dot-life 860ms linear forwards,
+    sm-out 240ms ease-in 860ms forwards;
+}
+
+.smark.done .sdot svg {
+  opacity: 0;
+  animation: chk-in 860ms linear forwards;
+}
+
+.smark.done .sdot svg path {
+  stroke-dasharray: 20;
+  stroke-dashoffset: 20;
+  animation: chk-draw 860ms linear forwards;
+}
+
+/* 3. FAILED: the error mark comes in at the left and hits the word; the word gives and turns
+   red; all fades. Then the disc shows at the label (the from-save ErrorTip). */
+.smark.bad .sveil {
+  opacity: 1;
+  animation: sm-out 260ms ease-in 740ms forwards;
+}
+
+.smark.bad .sword {
+  opacity: 1;
+  animation:
+    sw-hit 600ms linear forwards,
+    sm-out 260ms ease-in 740ms forwards;
+}
+
+.smark.bad .serr {
+  animation:
+    err-hit 600ms linear forwards,
+    sm-out 260ms ease-in 740ms forwards;
+}
+
+.fr > .ftip.from-save,
+div.bare > .ftip.from-save {
+  animation: tip-in 220ms ease-out 980ms both;
+}
+
+/* The icons show only in a row: a bare frame is compact, a SaveGroup says it in its head. */
+div.bare .smark .sdot svg,
+.sgroup .sbody > .smark .sdot svg {
+  display: none;
+}
+
+@keyframes sm-in {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sm-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes sw-enter {
+  from {
+    left: 0;
+    opacity: 0;
+  }
+  to {
+    left: var(--lx);
+    opacity: 1;
+  }
+}
+
+@keyframes sw-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+@keyframes sw-into {
+  0% {
+    left: var(--lx);
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    left: calc(100% - var(--dx) - 26px);
+    opacity: 0;
+  }
+}
+
+@keyframes dot-life {
+  0% {
+    transform: scale(0);
+  }
+  21% {
+    transform: scale(0.36);
+  }
+  44% {
+    transform: scale(0.36);
+  }
+  65% {
+    transform: scale(1.12);
+  }
+  72% {
+    transform: scale(1);
+  }
+  86% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(0.36);
+  }
+}
+
+@keyframes chk-in {
+  0%,
+  62% {
+    opacity: 0;
+  }
+  66%,
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes chk-draw {
+  0%,
+  64% {
+    stroke-dashoffset: 20;
+  }
+  80%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes sw-hit {
+  0%,
+  68% {
+    transform: translateY(-50%);
+  }
+  73% {
+    transform: translateY(-50%) translateX(6px) scaleX(0.9);
+    color: var(--bad);
+  }
+  84% {
+    transform: translateY(-50%) translateX(-2px);
+    color: var(--bad);
+  }
+  100% {
+    transform: translateY(-50%);
+    color: var(--bad);
+  }
+}
+
+@keyframes err-hit {
+  0% {
+    left: 0;
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  30% {
+    left: 2px;
+    opacity: 1;
+    transform: scale(1);
+  }
+  70% {
+    left: calc(var(--lx) - 20px);
+  }
+  80% {
+    left: calc(var(--lx) - 25px);
+  }
+  100% {
+    left: calc(var(--lx) - 22px);
+    opacity: 1;
+  }
+}
+
+@keyframes tip-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* REDUCED MOTION: the same story by fades only. No slide, no grow, no hit, no shimmer. The
+   keyframes below change opacity only; the still place and size are in the rule bodies. */
+@keyframes rm-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes rm-word-out {
+  0%,
+  30% {
+    opacity: 1;
+  }
+  60%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes rm-dot {
+  0%,
+  30% {
+    opacity: 0;
+  }
+  50%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes rm-chk {
+  0%,
+  40% {
+    opacity: 0;
+  }
+  55%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes rm-err {
+  0% {
+    opacity: 0;
+  }
+  30%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .smark.busy .sword {
+    animation: rm-fade-in 200ms ease-out both;
+    color: var(--muted);
+    background: none;
+  }
+
+  .smark.done .sword {
+    animation: rm-word-out 860ms linear forwards;
+  }
+
+  .smark.done .sdot {
+    transform: none;
+    animation: rm-dot 1100ms linear forwards;
+  }
+
+  .smark.done .sdot svg,
+  .smark.done .sdot svg path {
+    stroke-dashoffset: 0;
+    animation: rm-chk 860ms linear forwards;
+  }
+
+  .smark.bad .sword {
+    color: var(--bad);
+    animation: sm-out 260ms ease-in 740ms forwards;
+  }
+
+  .smark.bad .serr {
+    left: calc(var(--lx) - 22px);
+    transform: none;
+    animation:
+      rm-err 600ms linear forwards,
+      sm-out 260ms ease-in 740ms forwards;
+  }
+
+  .fr > .ftip.from-save,
+  div.bare > .ftip.from-save {
+    animation: rm-fade-in 220ms ease-out 980ms both;
+  }
+}
+
+/* A SaveGroup: ONE overlay over the rows (not the head). */
+.sgroup .sbody {
+  position: relative;
+}
+
+/* A ToggleGroup holds its overlay. */
+.tgroup {
+  position: relative;
+}
+
+/* ─── (0.4.0, SAVEGROUP rev 8c) A member with a changed value: a subtle 3 px bar on the left edge.
+   An overlay: no layout space and no pointer events. */
+.smark.unsaved {
+  z-index: 1;
+}
+
+.smark.unsaved::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: 0 2px 2px 0;
+  background: var(--ai);
+  opacity: 0.55;
 }
 
 /* ─── (0.4.0, S12) TimeInput: the list of times ──────────────────────────────────────────────
@@ -2729,4 +3212,26 @@ button.fr.nav:disabled {
 .tlist [role="option"][aria-selected="true"] {
   background: var(--p);
   color: var(--onp);
+}
+
+/* ─── (0.4.0, BARE-TOGGLE) A bare CheckInput or SwitchInput has no box ───────────────────────
+   The control keeps its own size at every size step. No border, no fill, no hover fill, no red
+   border (the error disc stays). The focus ring draws OUTSIDE the control (inset -4px), because
+   an inset ring would cover it in a box-less frame. */
+div.bare:has(> .tk),
+div.bare:has(> .sw) {
+  height: auto;
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+}
+
+div.bare:has(> .tk)::after {
+  inset: -4px;
+  border-radius: 15px;
+}
+
+div.bare:has(> .sw)::after {
+  inset: -4px;
+  border-radius: 16px;
 }

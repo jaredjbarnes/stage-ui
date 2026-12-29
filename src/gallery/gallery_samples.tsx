@@ -769,6 +769,33 @@ export const GALLERY_SAMPLES: Readonly<Record<string, GallerySample>> = {
       <EmptyState text="No conversation matches this search." />
     ),
   SaveGroup: (state) => <SaveGroupSample state={state} />,
+  // (rev 9) The save overlay over a row and a bare frame. The state picks the save state; a new
+  // state plays its step once.
+  SaveMark: (state) => {
+    const save: SaveState =
+      state === "busy"
+        ? { kind: "saving" }
+        : state === "on"
+          ? { kind: "saved" }
+          : state === "error"
+            ? { kind: "failed", reason: "Offline", onRetry: none }
+            : SAVE_IDLE;
+
+    return (
+      <>
+        <FormGroup>
+          <FieldRow label="Title" save={save}>
+            {(id, describedBy) => <TextInput id={id} describedBy={describedBy} value="Weekly review" onChange={none} />}
+          </FieldRow>
+        </FormGroup>
+        <BareField label="Agent" size="sm" save={save}>
+          {(id, describedBy) => (
+            <SelectInput id={id} describedBy={describedBy} value="" options={AGENT_OPTIONS} onChange={none} />
+          )}
+        </BareField>
+      </>
+    );
+  },
   TimeInput: (state) => (
     <>
       <TimeSample state={state} />
