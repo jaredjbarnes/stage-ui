@@ -93,6 +93,8 @@ export function TimeInput({
   const listId = `${id}-times`;
   const optionId = (time: IsoTime) => `${listId}-${time.replace(":", "")}`;
 
+  // (D33, TO BUILD) StrictMode kills this presenter: make it with useOwnedPresenter
+  // (use_owned_presenter.ts) and remove this effect and the useState or useMemo.
   useEffect(() => () => picker.dispose(), [picker]);
   // The text follows the value prop, and drops a text that was not committed.
   useLayoutEffect(() => {

@@ -39,6 +39,8 @@ export function PopoverMenu({
   const anchor = useRef<HTMLSpanElement>(null);
 
   // Only a menu that the view made is the view's to dispose.
+  // (D33, TO BUILD) StrictMode kills this presenter: make it with useOwnedPresenter
+  // (use_owned_presenter.ts) and remove this effect and the useState or useMemo.
   useEffect(() => () => own?.dispose(), [own]);
 
   return (

@@ -72,6 +72,8 @@ export function TipButton({ id, icon, label, text, tone, action, className }: Ti
   const anchor = useRef<HTMLButtonElement>(null);
   const popId = `${id}-pop`;
 
+  // (D33, TO BUILD) StrictMode kills this presenter: make it with useOwnedPresenter
+  // (use_owned_presenter.ts) and remove this effect and the useState or useMemo.
   useEffect(() => () => tip.dispose(), [tip]);
 
   return (
