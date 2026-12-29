@@ -1,5 +1,8 @@
 import { useRef } from "react";
 import { useFieldState } from "./field_context";
+import { blurLeftFrame } from "./blur_left_frame";
+import { isCommitChord } from "./is_commit_chord";
+import { isImeKey } from "./is_ime_key";
 import { rowsFor, TEXT_AREA_MAX_ROWS, TEXT_AREA_MIN_ROWS } from "./text_area";
 import { useMountFocus } from "./use_mount_focus";
 
@@ -25,6 +28,14 @@ export interface TextAreaInputProps {
   mono?: boolean;
   readOnly?: boolean;
   onChange: (text: string) => void;
+  // (0.4.1, COMMIT, TO BUILD) The person is done with the text: called on blur and on Cmd S (Mac)
+  // or Ctrl S (other systems): key "s" or "S" with metaKey or ctrlKey, no altKey. That key always
+  // gets preventDefault while onCommit is given (no browser save dialog), also while busy. Enter
+  // stays a new line. The input does not compare values. NOT called while the row saves (D25),
+  // while disabled or when readOnly. Escape does nothing here (a long text keeps its words).
+  // (0.4.1 rev b, TO BUILD) As TextInput rules 1 and 2: a composing key (isImeKey) is ignored
+  // whole, also the chord; no onCommit on a blur whose next focus is inside the frame.
+  onCommit?: () => void;
   panelFocus?: boolean;
   autoFocus?: boolean;
 }
@@ -40,6 +51,7 @@ export function TextAreaInput({
   mono = false,
   readOnly,
   onChange,
+  onCommit,
   panelFocus = false,
   autoFocus = false,
 }: TextAreaInputProps): JSX.Element {
@@ -47,6 +59,8 @@ export function TextAreaInput({
   const ref = useRef<HTMLTextAreaElement>(null);
 
   useMountFocus(ref, autoFocus);
+  // (0.4.1, COMMIT) No onCommit while the row saves, while disabled, or when readOnly.
+  const closed = field.busy === true || field.disabled === true || readOnly === true;
 
   return (
     <>
@@ -66,6 +80,18 @@ export function TextAreaInput({
         aria-describedby={describedBy}
         spellCheck={!mono}
         onChange={(e) => onChange(e.target.value)}
+        onKeyDown={(e) => {
+          // The chord always gets preventDefault while onCommit is given: no browser save dialog.
+          if (onCommit == null || !isCommitChord(e)) return;
+          // The IME owns a key that it composes, also the chord.
+          if (isImeKey({ isComposing: e.nativeEvent.isComposing, keyCode: e.keyCode })) return;
+
+          e.preventDefault();
+          if (!closed) onCommit();
+        }}
+        onBlur={(e) => {
+          if (!closed && blurLeftFrame(e)) onCommit?.();
+        }}
       />
       {max != null ? (
         <span className="count">

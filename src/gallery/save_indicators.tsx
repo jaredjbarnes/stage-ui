@@ -89,6 +89,12 @@ type Effort = (typeof EFFORT_OPTIONS)[number]["key"];
 
 const BARE_SIZES: readonly BareFieldSize[] = ["md", "sm", "xs"];
 
+// (0.4.1, COMMIT, TO BUILD) The text rows of part 2 save through the player: the TextInput row
+// and the TextArea row keep a `committed` text beside the draft. onCommit: when the draft differs
+// from committed, committed = draft and player.handlePlay(). onCancel (TextInput): when the draft
+// differs, draft = committed and answer true; else false. So Jared sees Tab out -> saving, and
+// Escape -> the text returns. The draft and committed texts are plain useState values (not a
+// presenter).
 // A FieldRow with a TextInput that keeps its own text.
 function NameRow({ label, save, unsaved }: { label: string; save?: SaveState; unsaved?: boolean }) {
   const [text, setText] = useState("Weekly review");
@@ -100,19 +106,70 @@ function NameRow({ label, save, unsaved }: { label: string; save?: SaveState; un
   );
 }
 
+// (0.4.1, COMMIT) The TextInput row of part 2: a draft and a committed text.
+function CommitNameRow({ label, save, onCommit }: { label: string; save: SaveState; onCommit: () => void }) {
+  const [draft, setDraft] = useState("Weekly review");
+  const [committed, setCommitted] = useState(draft);
+
+  return (
+    <FieldRow label={label} save={save}>
+      {(id, describedBy) => (
+        <TextInput
+          id={id}
+          describedBy={describedBy}
+          value={draft}
+          onChange={setDraft}
+          onCommit={() => {
+            if (draft === committed) return;
+
+            setCommitted(draft);
+            onCommit();
+          }}
+          onCancel={() => {
+            if (draft === committed) return false;
+
+            setDraft(committed);
+            return true;
+          }}
+        />
+      )}
+    </FieldRow>
+  );
+}
+
+// (0.4.1, COMMIT) The TextArea row of part 2: a draft and a committed text.
+function CommitNotesRow({ label, save, onCommit }: { label: string; save: SaveState; onCommit: () => void }) {
+  const [draft, setDraft] = useState("Line one\nLine two");
+  const [committed, setCommitted] = useState(draft);
+
+  return (
+    <TextArea
+      label={label}
+      value={draft}
+      onChange={setDraft}
+      onCommit={() => {
+        if (draft === committed) return;
+
+        setCommitted(draft);
+        onCommit();
+      }}
+      save={save}
+    />
+  );
+}
+
 // Part 2: every save surface on the one save of the player.
 function EverySurface({ save, onCommit }: { save: SaveState; onCommit: () => void }) {
   const [effort, setEffort] = useState<Effort>("low");
-  const [notes, setNotes] = useState("Line one\nLine two");
   const [mute, setMute] = useState(false);
   const [volume, setVolume] = useState(70);
 
   return (
     <div className="col" style={{ gap: 12 }}>
       <FormGroup>
-        <NameRow label="Title" save={save} />
+        <CommitNameRow label="Title" save={save} onCommit={onCommit} />
         <SelectRow label="Effort" value={effort} options={EFFORT_OPTIONS} onChange={setEffort} save={save} />
-        <TextArea label="Notes" value={notes} onChange={setNotes} save={save} />
+        <CommitNotesRow label="Notes" save={save} onCommit={onCommit} />
         <Tick label="Mute" checked={mute} onToggle={() => setMute(!mute)} save={save} />
       </FormGroup>
       <SaveGroup title="Limits" changedCount={0} invalidCount={0} save={save} onCommit={none} onRevert={none}>

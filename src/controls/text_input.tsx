@@ -1,5 +1,8 @@
 import { useRef, useState } from "react";
 import { Button } from "./button";
+import { blurLeftFrame } from "./blur_left_frame";
+import { isCommitChord } from "./is_commit_chord";
+import { isImeKey } from "./is_ime_key";
 import { useFieldState } from "./field_context";
 import { useMountFocus } from "./use_mount_focus";
 import { useTextClick } from "./use_text_click";
@@ -51,6 +54,35 @@ export interface TextInputProps {
   revealable?: boolean;
   onChange: (text: string) => void;
   onEnter?: () => void;
+  // (0.4.1, COMMIT, TO BUILD) The person is done with the text: called on Enter and on blur. The
+  // input does NOT compare values (the app knows the saved value and skips a commit with no
+  // change). Enter calls onCommit first, then onEnter (if given), with one preventDefault.
+  // NOT called while the row saves (row.busy, D25), while disabled, or when `readOnly` is true.
+  // (C-UI041-01, Jared: "yes, skip onEnter while saving too") onEnter has the same gate: NOT called
+  // while the row saves, while disabled, or when `readOnly` is true. Enter then does nothing.
+  // An unmount gives no blur: an app that closes a panel commits from its own model (SaveGroup R2).
+  // (0.4.1 rev b, TO BUILD; review-ui041 + job 3) Four more rules:
+  //   1. IME (BUG-01): a keydown with nativeEvent.isComposing true, or keyCode 229, is ignored
+  //      whole: no onCommit, no onEnter, no onCancel, no preventDefault (the IME owns the key).
+  //      Pure helper isImeKey({ isComposing, keyCode }) in is_ime_key.ts.
+  //   2. Blur inside the frame (BUG-02): no onCommit when the next focus (relatedTarget) is inside
+  //      the frame of this input (currentTarget.closest(".fr, div.bare")): the eye button, the
+  //      error disc. Use focusLeftGroup(frame, relatedTarget) (no group id). relatedTarget null
+  //      still commits (the window lost the focus, or a click on a part that takes no focus).
+  //   3. Cmd or Ctrl S (BUG-03): the same chord as TextAreaInput (isCommitChord). While onCommit is
+  //      given: preventDefault always (also when closed), onCommit when not closed.
+  //   4. Enter and preventDefault (the form suspicion + job 3): preventDefault on Enter EXACTLY when
+  //      onEnter is given, open or closed. onEnter owns the submit; while closed it is not called,
+  //      but the key is still stopped, so a <form> does not submit natively while the row saves.
+  //      onCommit alone does not stop Enter: a form around the input still submits as in 0.4.0.
+  onCommit?: () => void;
+  // (0.4.1, COMMIT, TO BUILD) Escape: the app puts the saved value back. It answers true when it
+  // changed something: then the input calls preventDefault and stopPropagation, so the same key
+  // does not also close a panel or a popover. false: the key goes on as before (one Escape on an
+  // unchanged field still closes the panel). Not called while busy, disabled or readOnly; then
+  // Escape goes on. Rejected: () => void (the input cannot know if the key did anything, and a
+  // stopped Escape on an unchanged field would trap the panel).
+  onCancel?: () => boolean;
   panelFocus?: boolean;
   autoFocus?: boolean;
   autoComplete?: string;
@@ -70,6 +102,8 @@ export function TextInput({
   revealable = false,
   onChange,
   onEnter,
+  onCommit,
+  onCancel,
   panelFocus = false,
   autoFocus = false,
   autoComplete = "off",
@@ -81,6 +115,9 @@ export function TextInput({
   const textClick = useTextClick();
   const [shown, setShown] = useState(false);
   const { type, inputMode } = INPUT_OF[kind];
+  // (0.4.1, COMMIT; C-UI041-01) No onCommit, onEnter or onCancel while the row saves, while
+  // disabled, or when readOnly.
+  const closed = row.busy === true || row.disabled === true || readOnly === true;
 
   return (
     <>
@@ -105,10 +142,28 @@ export function TextInput({
         onPointerUp={textClick.onPointerUp}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={(e) => {
-          if (e.key === "Enter" && onEnter != null) {
+          // Rule 1: the IME owns a key that it composes.
+          if (isImeKey({ isComposing: e.nativeEvent.isComposing, keyCode: e.keyCode })) return;
+
+          if (e.key === "Enter") {
+            // Rule 4: onEnter owns the submit, so Enter is stopped also while closed.
+            if (onEnter != null) e.preventDefault();
+            if (closed) return;
+
+            onCommit?.();
+            onEnter?.();
+          } else if (isCommitChord(e)) {
+            if (onCommit == null) return;
+
             e.preventDefault();
-            onEnter();
+            if (!closed) onCommit();
+          } else if (e.key === "Escape" && !closed && onCancel != null && onCancel()) {
+            e.preventDefault();
+            e.stopPropagation();
           }
+        }}
+        onBlur={(e) => {
+          if (!closed && blurLeftFrame(e)) onCommit?.();
         }}
       />
       {kind === "password" && revealable ? (

@@ -47,6 +47,8 @@ export interface TextAreaProps {
   disabled?: boolean;
   readOnly?: boolean;
   onChange: (text: string) => void;
+  // (0.4.1, COMMIT, TO BUILD) Passed to its TextAreaInput unchanged.
+  onCommit?: () => void;
   panelFocus?: boolean;
   autoFocus?: boolean;
 }
@@ -75,6 +77,7 @@ export function TextArea({
   disabled,
   readOnly,
   onChange,
+  onCommit,
   panelFocus = false,
   autoFocus = false,
   save,
@@ -105,6 +108,7 @@ export function TextArea({
           mono={mono}
           readOnly={readOnly}
           onChange={onChange}
+          onCommit={onCommit}
           panelFocus={panelFocus}
           autoFocus={autoFocus}
         />
