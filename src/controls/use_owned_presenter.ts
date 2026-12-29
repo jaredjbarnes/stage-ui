@@ -9,10 +9,17 @@ import type { DependencyList } from "react";
 // The rule (behaviour, not a method):
 //   - The first render makes the presenter (make()), so the first paint has it.
 //   - Each render with the same deps (Object.is, item by item) gives the SAME instance.
-//   - The effect setup CLAIMS the instance. If an earlier cleanup disposed it (StrictMode, or a
-//     tree that React hides and shows again), the setup makes a new one with make() and renders
-//     again with it. So after a mount the instance in use is never disposed.
-//   - The effect cleanup disposes the instance and notes that it is disposed.
+//   - (Jared: "useLayoutEffect for both the initialize and dispose") ONE useLayoutEffect, with the
+//     instance in its deps, owns the lifetime. Its SETUP claims the instance. If an earlier cleanup
+//     disposed it (StrictMode, or a tree that React hides and shows again), the setup makes a new
+//     one with make(), puts it in state, and returns a cleanup that does nothing; the layout
+//     re-render comes before the paint, and its setup claims the new one. So after a mount the
+//     instance in use is never disposed.
+//   - Its CLEANUP disposes the instance that ITS setup claimed, and marks it disposed. A
+//     per-instance mark makes a second dispose of one instance impossible.
+//   StrictMode, step by step: render (A) -> setup claims A -> cleanup disposes A -> setup sees A
+//   disposed, makes B, returns a no-op cleanup -> render (B) -> the no-op cleanup -> setup claims
+//   B. At unmount the cleanup disposes B. A and B each get exactly 1 dispose.
 //   - A change of deps makes a new instance in that render; the old one is disposed by the
 //     cleanup of the committed effect.
 //   - Each instance that make() gave is disposed exactly once, at the latest at unmount.
@@ -29,7 +36,7 @@ import type { DependencyList } from "react";
 //   SavePlayerPresenter, DatePickerPresenter (reads today(), a read only), TimePickerPresenter.
 // So a dropped copy is garbage, and only a claimed instance needs a dispose. A new presenter that
 // needs outside work at its start does it in a command, never in its constructor.
-// (C-UI040-09) The claim is a useLayoutEffect, and the hook is called before the view's own
+// (C-UI040-09) The claim and the dispose are one useLayoutEffect, and the hook is called before the view's own
 // effects, so the claim runs before any effect of the view that gives the presenter a command
 // (save_overlay.tsx handleSave is a layout effect). On the StrictMode re-run, an effect of that
 // same pass can still give a command to the copy that the cleanup disposed; the render that
