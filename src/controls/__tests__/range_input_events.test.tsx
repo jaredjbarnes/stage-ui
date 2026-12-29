@@ -11,6 +11,8 @@ import type { SaveState } from "../save_state";
 
 // (stage-ui 0.4.0, rev 10, RANGE, D26) RangeInput in a FieldRow and in a BareField. In happy-dom. Each
 // event goes in inside act. Nothing waits on time.
+// STAGE-RANGE-13 is retired (D32, BUG-E01: a commit needs a move that started on the range and
+// changed the value). STAGE-RANGE-15 replaces it.
 
 afterEach(unmountAll);
 
@@ -148,15 +150,12 @@ describe("RangeInput (stage-ui 0.4.0, D26)", () => {
     expect(root.lastElementChild?.matches("span.smark")).toBe(true);
   });
 
-  it("STAGE-RANGE-13: letting go commits the value once", () => {
-    const changes: number[] = [];
+  it("STAGE-RANGE-15: a commit comes once, at the end of a move that changed the value", () => {
     const commits: number[] = [];
-    const savingChanges: number[] = [];
-    const savingCommits: number[] = [];
 
-    // A row "Volume" whose app draws each change as the new value.
-    function VolumeRow({ save, changed, committed }: { save?: SaveState; changed: number[]; committed: number[] }) {
-      const [value, setValue] = useState(1);
+    // A host that keeps the value: onChange sets it; each onCommit records into one array.
+    function VolumeRow({ start, save }: { start: number; save?: SaveState }) {
+      const [value, setValue] = useState(start);
 
       return (
         <OverlayContext.Provider value={overlays}>
@@ -169,11 +168,8 @@ describe("RangeInput (stage-ui 0.4.0, D26)", () => {
                 min={0}
                 max={5}
                 step={0.1}
-                onChange={(next) => {
-                  changed.push(next);
-                  setValue(next);
-                }}
-                onCommit={(next) => committed.push(next)}
+                onChange={setValue}
+                onCommit={(next) => commits.push(next)}
               />
             )}
           </FieldRow>
@@ -183,37 +179,65 @@ describe("RangeInput (stage-ui 0.4.0, D26)", () => {
 
     const container = mount(
       <>
-        <div id="idle">
-          <VolumeRow changed={changes} committed={commits} />
+        <div id="one">
+          <VolumeRow start={1} />
+        </div>
+        <div id="max">
+          <VolumeRow start={5} />
         </div>
         <div id="saving">
-          <VolumeRow save={{ kind: "saving" }} changed={savingChanges} committed={savingCommits} />
+          <VolumeRow start={1} save={{ kind: "saving" }} />
         </div>
       </>
     );
-    const input = one<HTMLInputElement>(container, '#idle input[type="range"]');
-    const saving = one<HTMLInputElement>(container, '#saving input[type="range"]');
+    const rangeIn = (holder: string) => one<HTMLInputElement>(container, `#${holder} input[type="range"]`);
+    const input = rangeIn("one");
+    const fire = (target: Element, event: Event) =>
+      act(() => {
+        target.dispatchEvent(event);
+      });
+    const keyDown = (target: Element) =>
+      fire(target, new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true }));
     const keyUp = (target: Element) =>
-      act(() => {
-        target.dispatchEvent(new KeyboardEvent("keyup", { key: "ArrowRight", bubbles: true, cancelable: true }));
-      });
-    const pointerUp = (target: Element) =>
-      act(() => {
-        target.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, button: 0, pointerType: "mouse" }));
-      });
+      fire(target, new KeyboardEvent("keyup", { key: "ArrowRight", bubbles: true, cancelable: true }));
+    const pointer = (target: Element, type: string, button = 0) =>
+      fire(target, new PointerEvent(type, { bubbles: true, cancelable: true, button, pointerId: 1, pointerType: "mouse" }));
 
-    keyPrevented(input, "ArrowRight");
+    // 1: two key steps and one let-go.
+    keyDown(input);
+    keyDown(input);
     keyUp(input);
-    const afterKey = { commits: [...commits], value: input.value };
-
+    // 2: a drag and a pointerup.
+    pointer(input, "pointerdown");
     dragTo(input, "2.3");
-    pointerUp(input);
-    keyUp(saving);
-    pointerUp(saving);
+    pointer(input, "pointerup");
+    // 3: a drag that the browser cancels.
+    pointer(input, "pointerdown");
+    dragTo(input, "2.8");
+    pointer(input, "pointercancel");
+    // 4: a drag that ends with a blur.
+    act(() => input.focus());
+    pointer(input, "pointerdown");
+    dragTo(input, "3.1");
+    act(() => input.blur());
+    const afterMoves = [...commits];
 
-    expect(changes).toEqual([1.1, 2.3]);
-    expect(afterKey).toEqual({ commits: [1.1], value: "1.1" });
-    expect(commits).toEqual([1.1, 2.3]);
-    expect({ changes: savingChanges, commits: savingCommits }).toEqual({ changes: [], commits: [] });
+    // 5: a stray pointerup. 6: a right-click. 7: a press with no change.
+    pointer(input, "pointerup");
+    pointer(input, "pointerdown", 2);
+    pointer(input, "pointerup", 2);
+    pointer(input, "pointerdown");
+    pointer(input, "pointerup");
+    // 8: ArrowRight at the max.
+    keyDown(rangeIn("max"));
+    keyUp(rangeIn("max"));
+    // 9: the row saves.
+    keyDown(rangeIn("saving"));
+    keyUp(rangeIn("saving"));
+    pointer(rangeIn("saving"), "pointerdown");
+    pointer(rangeIn("saving"), "pointerup");
+
+    expect(afterMoves).toEqual([1.2, 2.3, 2.8, 3.1]);
+    expect(commits).toEqual([1.2, 2.3, 2.8, 3.1]);
   });
 });
