@@ -33,6 +33,9 @@ import { defaultRangeFormat, type RangeSpec, rangeKeyValue, rangePercentOf, snap
 //          scale(1.12) on :active (no transition under reduced motion);
 //   .rv: 13px var(--mono), tabular figures, var(--muted), min-width var(--rv-ch), text-align right.
 //   .fr:has(> .rng) { cursor: default }
+//   (rev 10 check) A bare range is in the ghost exclusions too: div.bare.ghost.bad,
+//     div.bare.ghost hover and focus-within, and the bare hover all add :not(:has(> .rng)), as for
+//     the bare toggles. A bare range with an error shows the disc and no red border.
 //   div.bare:has(> .rng): no box (height auto, padding 0, transparent border and background), as a
 //     bare toggle; the ring outside at inset -4px.
 //   div.bare.sm > .rng { --rg-thumb: 16px }; div.bare.xs > .rng { --rg-h: 3px; --rg-thumb: 12px;
