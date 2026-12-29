@@ -8,8 +8,9 @@ import { badgeTextOf } from "./badge_text";
 // (fix batch, BADGE-WHITE, Jared: "keep our badges white instead of an accent color ... Color makes
 // sense for saving and error ... but not a badge by default") CHANGE: "default" is NEUTRAL WHITE:
 // .badge { background: var(--p); color: var(--onp) } (the fill of a primary button). Colour is
-// opt in: tone "attention" keeps the --ai fill. The stage-ui colour rule: colour only for the save
-// state, an error, and what must pull the eye; everything else is ink, white or grey.
+// opt in: tone "attention" keeps the --ai fill. The stage-ui colour rule (Jared, Q-COLOR-1): colour
+// is for the save state, an error, a success and a status; everything else is ink, white or grey,
+// and colour is opt in.
 // `label` says what is counted ("unread"), so a screen reader says "3 unread", not "3".
 // (review part b, BUG-06, CHANGE) <span class="badge" role="img" aria-label=…>: a plain span may
 // not carry a name. The squad tile badge does the same.

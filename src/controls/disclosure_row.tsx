@@ -60,11 +60,11 @@ export function DisclosureRow({
 
   return (
     <>
-      <div className={`fr disc${invalid ? " bad" : ""}${open ? " open" : ""}`}>
+      <div className={`fr disc ring-in-within${invalid ? " bad" : ""}${open ? " open" : ""}`}>
         {invalid ? <ErrorTip rowId={id} label={label} text={error} /> : null}
         <button
           type="button"
-          className="disc-btn ring-in"
+          className="disc-btn"
           id={`${id}-head`}
           aria-expanded={open}
           aria-controls={`${id}-rows`}

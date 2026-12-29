@@ -36,6 +36,13 @@ export class SaveOverlayPresenter {
         this._step.set("idle");
         return;
       case "saving":
+        // (R6) A saving while busy plays no new entry: no new animationend would come. It still
+        // drops an outcome that waited for the entry, because that outcome is now old.
+        if (this._step.get() === "busy") {
+          this._pending = null;
+
+          return;
+        }
         // A new save starts a new entry and drops an outcome that waited for the old one.
         this._pending = null;
         this._entered = false;

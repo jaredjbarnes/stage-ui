@@ -1408,15 +1408,21 @@ kbd {
   text-align: right;
 }
 
+/* (0.4.0, MONEY, D20) In a row the "$" hugs the value: the input is only as wide as its text, so
+   "$" and the value sit together at the value side, 4 px apart. The empty part of the row is frame
+   (a press there selects all, by the frame rule). */
 .fr .pre {
   color: var(--faint);
   font: 14px var(--mono);
   flex: none;
   margin-left: auto;
+  margin-right: 4px;
 }
 
-.fr .pre + input {
+.fr .pre + input.ti {
   flex: 0 1 auto;
+  field-sizing: content;
+  min-width: 2ch;
 }
 
 /* SelectRow: the chevron lets clicks through to the select. (DS-G) It sits on the value side, at
@@ -2546,8 +2552,9 @@ button.fr.nav:disabled {
   padding: 0 7px;
   box-sizing: border-box;
   border-radius: 10px;
-  background: var(--raise2);
-  color: var(--ink);
+  /* (D22) White by default, as a primary button. Colour is opt in (tone "attention"). */
+  background: var(--p);
+  color: var(--onp);
   font-size: 12px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -3150,11 +3157,6 @@ div.bare .smark .sdot svg,
 
 /* A SaveGroup: ONE overlay over the rows (not the head). */
 .sgroup .sbody {
-  position: relative;
-}
-
-/* A ToggleGroup holds its overlay. */
-.tgroup {
   position: relative;
 }
 

@@ -1,8 +1,6 @@
 import { type KeyboardEvent, useRef } from "react";
 import type { IconName } from "./icon";
 import { rovingIndexOf } from "./roving_index_of";
-import { RowMarks } from "./row_marks";
-import type { SaveState } from "./save_state";
 import { ToggleButton } from "./toggle_button";
 import { ToggleItem } from "./toggle_item";
 import { toggledValues } from "./toggled_values";
@@ -30,7 +28,6 @@ interface ToggleGroupBase<K extends string> {
   // (review C-UI040-R5, CHANGE) REMOVE this prop. A ToggleGroup has no error place (a button may not
   // sit in a radiogroup or a group), so a failed save could not stay at a label (Q-SAVE-1). A
   // ToggleGroup that saves sits in a FieldRow or a BareField, and that container takes `save`.
-  save?: SaveState;
   label: string;
   options: readonly ToggleOption<K>[];
   size?: "md" | "sm" | "xs";
@@ -69,7 +66,6 @@ function SingleGroup<K extends string>({
   disabled = false,
   value,
   onChange,
-  save,
 }: SingleToggleGroupProps<K>): JSX.Element {
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const chosen = options.findIndex(({ key }) => key === value);
@@ -110,7 +106,6 @@ function SingleGroup<K extends string>({
           }}
         />
       ))}
-      <RowMarks save={save} />
     </div>
   );
 }
@@ -123,7 +118,6 @@ function MultipleGroup<K extends string>({
   disabled = false,
   values,
   onChange,
-  save,
 }: MultipleToggleGroupProps<K>): JSX.Element {
   const keys = options.map(({ key }) => key);
 
@@ -140,7 +134,6 @@ function MultipleGroup<K extends string>({
           onToggle={() => onChange(toggledValues(values, option.key, keys))}
         />
       ))}
-      <RowMarks save={save} />
     </div>
   );
 }
