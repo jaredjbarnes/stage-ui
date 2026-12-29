@@ -2,7 +2,9 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { markupOf } from "../../testing/markup";
 import { drawnFragment, mountRedrawable, unmountRedrawable } from "../../testing/dom_redraw";
-import { one } from "../../testing/dom_mount";
+import { focusOn, one } from "../../testing/dom_mount";
+import { TextInput } from "../text_input";
+import { FieldRow } from "../field_row";
 import { FormGroup } from "../form_group";
 import { Tick } from "../tick";
 import { ValueRow } from "../value_row";
@@ -27,6 +29,23 @@ function daysGroup(error: string | null) {
 // The element that an id reference names, in a scope.
 function named(scope: ParentNode, id: string | null): Element | null {
   return id == null || id === "" ? null : scope.querySelector(`[id="${id}"]`);
+}
+
+// A Days group with a name field in it. `error` absent: the app gives no error prop at all.
+function daysGroupWithField(error?: string) {
+  const field = (
+    <FieldRow label="Name">
+      {(id, describedBy) => <TextInput id={id} describedBy={describedBy} value="ada" onChange={none} />}
+    </FieldRow>
+  );
+
+  return error === undefined ? (
+    <FormGroup title="Days">{field}</FormGroup>
+  ) : (
+    <FormGroup title="Days" error={error}>
+      {field}
+    </FormGroup>
+  );
 }
 
 describe("FormGroup: error state (design system 0.3.0)", () => {
@@ -69,6 +88,27 @@ describe("FormGroup: error state (design system 0.3.0)", () => {
     expect(named(container, `${groupId}-error`)).toBe(kept);
     expect(kept?.textContent).toBe("Tick at least one day.");
     expect(container.querySelector("button.ferr")).not.toBeNull();
+  });
+
+  it("DS-FORM-26: a change of the error prop keeps the rows and the focus", () => {
+    const { container, redraw } = mountRedrawable(daysGroupWithField());
+    const input = one<HTMLInputElement>(container, "input");
+
+    focusOn(input);
+    const seen: { same: boolean; focused: boolean }[] = [];
+
+    for (const error of ["Tick at least one day.", undefined]) {
+      redraw(daysGroupWithField(error));
+      seen.push({
+        same: input.isConnected && container.querySelector("input") === input,
+        focused: document.activeElement === input,
+      });
+    }
+
+    expect(seen).toEqual([
+      { same: true, focused: true },
+      { same: true, focused: true },
+    ]);
   });
 
   it("DS-FORM-25: no error prop keeps the 0.2.0 markup", () => {
