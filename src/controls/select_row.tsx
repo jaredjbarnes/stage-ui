@@ -33,7 +33,7 @@ export interface SelectRowProps<K extends string> {
   // Absent: no overlay.
   save?: SaveState;
   // (0.4.0, SAVEGROUP) In a SaveGroup: the draft differs from the saved value. Draws a 3 px
-  // --ai bar on the left edge (an overlay), with the screen-reader word "Unsaved".
+  // neutral dot left of the label (rev 11, D28; no --ai), with the screen-reader word "Unsaved".
   unsaved?: boolean;
   label: string;
   value: K;

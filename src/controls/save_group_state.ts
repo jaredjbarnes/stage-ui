@@ -9,6 +9,8 @@ import type { SaveState } from "./save_state";
 //            save is not saved).
 //   saved    the last write saved.
 //   clean    nothing to say.
+// (rev 11) saveGroupStateOf(changedCount: number, invalidCount, save): dirty when changedCount > 0,
+// and the kind is { kind: "dirty"; count: changedCount }, for "Unsaved · N changes".
 export type SaveGroupState =
   | { kind: "invalid"; count: number }
   | { kind: "failed"; onRetry: () => void }

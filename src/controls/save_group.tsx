@@ -33,9 +33,28 @@ import type { SaveState } from "./save_state";
 //   a value; its Retry is a real button there. Members draw no save overlay of their own; a member
 //   with `unsaved` draws the left-edge bar overlay (save_mark.tsx).
 //
+// (rev 11, Jared: "I don't like it as a way of notifying unsaved ... we are using an accent color,
+// I don't want that"; "yes, keep the Revert button") UNSAVED HAS NO COLOUR. Replaces the dirty
+// colours of D14 (decision D28):
+//   - a changed member: a neutral dot in the gutter left of its label (UnsavedMark, unsaved_mark.tsx).
+//   - head state "dirty": <span class="state unsaved">Unsaved · {N} change|changes</span> in
+//     var(--muted), weight 500, with a HOLLOW 8 px circle before it (::before: border 1.5px solid
+//     currentColor, no fill); then <Button kind="ghost" size="sm" label="Revert" onClick=…/> (class
+//     srevert, margin-left 8px). Revert shows only in the dirty state.
+//   - Revert: calls onRevert(), then moves the focus to the first focusable member control in
+//     .sbody (the button unmounts with the dirty state; the focus must not drop to body). It is
+//     inside the group, so it is not a leave. Escape still reverts.
+//   - .sgroup.dirty .scard keeps var(--line2): no dirty border colour. invalid and failed keep
+//     their --bad mix (an error is a colour case).
+//   - No rule for .sgroup, .shead, .state.unsaved or .smark.unsaved uses --ai.
+//   - N comes from `changedCount` (the app model knows which fields differ). It REPLACES `dirty`:
+//     dirty = changedCount > 0, so the two can never disagree. saveGroupStateOf takes changedCount,
+//     and its "dirty" kind carries { count }. The live words of dirty stay "" (said on each key).
+//   - (Jared: "drop it") NO hint: REMOVE <span class="hint">Saves together</span> and its CSS. No
+//     hint prop, no default. The head is the link icon, the title, the state and (dirty) Revert.
 // LOOK (not a FormGroup; a FormGroup is only layout and each of its rows saves alone):
 //   a card with a 1 px var(--line2) border, radius 16; a head strip INSIDE the card, 40 px, a
-//   var(--line) line under it: the link icon (15), the title (600), the hint "Saves together"
+//   var(--line) line under it: the link icon (15), the title (600), (rev 11: no hint)
 //   (--faint), and the state at the right. (rev 8c, Jared: "soften the borders … it was a subtle border") The border stays SUBTLE in
 //   every state: dirty color-mix(in srgb, var(--ai) 35%, var(--line2)); invalid or failed
 //   color-mix(in srgb, var(--bad) 40%, var(--line2)). Never the full state color. The head words
@@ -56,7 +75,7 @@ import type { SaveState } from "./save_state";
 //   <div class="sgroup[ dirty| bad]" role="group" aria-labelledby={`${id}-title`}>
 //     <div class="scard">
 //       <div class="shead"><Icon name="link" size={15} /><span class="t" id={`${id}-title`}>{title}</span>
-//         <span class="hint">Saves together</span><span class="state[ unsaved| done| bad]">…</span>
+//         <span class="state[ unsaved| done| bad]">…</span>[<Button … label="Revert" class srevert/>]
 //         <span class="sr" aria-live="polite">{words}</span></div>
 //       {children}
 //     </div>
@@ -69,7 +88,11 @@ import type { SaveState } from "./save_state";
 // the panel's hide or dispose (when valid) or keeps the panel open with its leave bar (when invalid).
 export interface SaveGroupProps {
   title: string;
+  // (rev 11) REMOVE `dirty`: changedCount replaces it (dirty = changedCount > 0).
   dirty: boolean;
+  // (rev 11) The number of members whose draft differs from the saved value. It becomes required
+  // when `dirty` is removed.
+  changedCount?: number;
   invalidCount: number;
   save: SaveState;
   onCommit: () => void;
