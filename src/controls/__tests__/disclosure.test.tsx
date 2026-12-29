@@ -159,13 +159,15 @@ describe("DisclosureRow, DisclosureSection, OneOpenPresenter (stage-ui 0.4.0)", 
     const caption = tagWith(markup, "h2", "cap", "gcap");
     const button = tagWith(markup, "button", "dsec-btn");
     const body = tagById(markup, "div", attrOf(button, "aria-controls"));
-    const captionEnd = markup.indexOf("</h2>", markup.indexOf(caption));
+    // (C-UI040-02) tagsOf gives the attribute text only, so the caption starts at its "<h2".
+    const captionStart = markup.lastIndexOf("<h2", markup.indexOf(caption));
+    const captionEnd = markup.indexOf("</h2>", captionStart);
 
     expect(section).not.toBe("");
     expect(caption).not.toBe("");
-    expect(markup.indexOf(button)).toBeGreaterThan(markup.indexOf(caption));
+    expect(markup.indexOf(button)).toBeGreaterThan(captionStart);
     expect(markup.indexOf(button)).toBeLessThan(captionEnd);
-    expect(textOf(markup.slice(markup.indexOf(caption), captionEnd))).toBe("Older runs");
+    expect(textOf(markup.slice(captionStart, captionEnd))).toBe("Older runs");
     expect(attrOf(button, "aria-expanded")).toBe("false");
     expect(body).not.toBe("");
     expect(attrOf(body, "role")).toBe("region");
