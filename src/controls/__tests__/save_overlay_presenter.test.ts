@@ -53,4 +53,28 @@ describe("SaveOverlayPresenter (stage-ui 0.4.0, rev 9)", () => {
     // "done" comes with no second "enter-end".
     expect(seen).toEqual(["idle", "busy", "enter-end", "done"]);
   });
+
+  it("STAGE-SAVE-26: each entry has its own number", () => {
+    const overlay = new SaveOverlayPresenter();
+    const seen: number[] = [overlay.entryBroadcast.get()];
+    const subscription = overlay.entryBroadcast.subscribe((entry) => {
+      seen.push(entry);
+    });
+    const failed = { kind: "failed", reason: "Offline", onRetry: () => {} } as const;
+
+    onTestFinished(() => {
+      subscription.unsubscribe();
+      overlay.dispose();
+    });
+    overlay.handleSave({ kind: "saving" });
+    overlay.handleEnterEnd();
+    overlay.handleSave({ kind: "saved" });
+    overlay.handleSave({ kind: "saving" });
+    overlay.handleSave({ kind: "saving" });
+    overlay.handleEnterEnd();
+    overlay.handleSave(failed);
+    overlay.handleSave({ kind: "saving" });
+
+    expect(seen).toEqual([0, 1, 2, 3]);
+  });
 });

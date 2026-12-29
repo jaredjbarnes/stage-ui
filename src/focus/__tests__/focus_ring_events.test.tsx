@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { Switch } from "../../controls/switch";
 import { Tick } from "../../controls/tick";
 import { mount, one, unmountAll } from "../../testing/dom_mount";
+import { mountRedrawable, unmountRedrawable } from "../../testing/dom_redraw";
 import { trackFocusRing } from "../focus_ring_tracker";
 
 // (stage-ui 0.4.0, fix batch, RING, D17) The sticky focus ring, in happy-dom. The test drives
@@ -15,6 +16,7 @@ const stops: (() => void)[] = [];
 afterEach(() => {
   for (const stop of stops.splice(0)) stop();
   unmountAll();
+  unmountRedrawable();
 });
 
 function keyDown(name: string): void {
@@ -94,6 +96,28 @@ describe("The sticky focus ring (stage-ui 0.4.0, fix batch)", () => {
     focusOn(tickInput);
 
     expect(before).toBe(true);
+    expect(document.querySelectorAll("[data-focus-ring]").length).toBe(0);
+  });
+
+  it("STAGE-RING-05: a removed host loses its mark", () => {
+    stops.push(trackFocusRing(document));
+    const { container, redraw } = mountRedrawable(
+      <div>
+        <Switch label="Show retired" on={false} onToggle={() => {}} />
+      </div>
+    );
+    const host = one(container, "label.fr.switch");
+
+    keyDown("Tab");
+    focusOn(one<HTMLInputElement>(host, 'input[role="switch"]'));
+    const before = marked(host);
+
+    redraw(<div />);
+    const removed = !host.isConnected;
+    keyDown("Tab");
+
+    expect({ before, removed }).toEqual({ before: true, removed: true });
+    expect(marked(host)).toBe(false);
     expect(document.querySelectorAll("[data-focus-ring]").length).toBe(0);
   });
 });
