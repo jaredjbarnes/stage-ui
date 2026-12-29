@@ -1,14 +1,18 @@
 // @vitest-environment happy-dom
 import { StrictMode } from "react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, onTestFinished } from "vitest";
 import { click, one } from "../../testing/dom_mount";
 import { mountRedrawable, unmountRedrawable } from "../../testing/dom_redraw";
+import { ManualSchedule } from "../../testing/manual_schedule";
 import { DesignGallery } from "../design_gallery";
+import { GalleryPresenter } from "../gallery_presenter";
 
 // (stage-ui 0.4.0 gallery, D33) The gallery starts with the Save Indicators section. In happy-dom, in
 // StrictMode. A part is the content between its cap line and the next cap line, in document order.
 // Press Play is a click; the test reads the step class of each span.smark at once after it (the
 // player sets "saving" in the click). Nothing waits on time. STAGE-GAL-02 is a browser check.
+// (D34) The gallery gets its root presenter from the host: a GalleryPresenter over a ManualSchedule
+// (it records each call and runs nothing).
 
 afterEach(unmountRedrawable);
 
@@ -37,9 +41,12 @@ const stepOf = (mark: Element) => STEPS.find((step) => mark.classList.contains(s
 
 describe("The Save Indicators section (stage-ui 0.4.0, D33)", () => {
   it("STAGE-GAL-01: the gallery starts with the Save Indicators section", () => {
+    const gallery = new GalleryPresenter({ schedule: new ManualSchedule().schedule });
+
+    onTestFinished(() => gallery.dispose());
     const { container } = mountRedrawable(
       <StrictMode>
-        <DesignGallery />
+        <DesignGallery gallery={gallery} />
       </StrictMode>
     );
     const section = one(container, "section");
