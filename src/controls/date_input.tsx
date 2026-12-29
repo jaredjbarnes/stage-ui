@@ -51,6 +51,15 @@ import { Icon } from "./icon";
 // The presenter: DateInput makes its own DatePickerPresenter from today, min and max, and disposes
 // it on unmount.
 //
+// (0.4.0, YEAR, Jared 2026-12-29: "the chevron on the year picker within the month is too jammed")
+// Cause: select.cal-year keeps the NATIVE chevron with padding 0 6px, so the OS arrow sits on the
+// year text and on the edge. CHANGE: the select stays (same class, same events), wrapped:
+//   <span class="cal-yearbox"><select class="cal-year" aria-label="Year">…</select>
+//     <Icon name="down" size={14} /></span>
+// CSS on the control scale, as the BareField xs select: appearance none; height var(--h-xs);
+// radius var(--ctl-r-xs); padding 0 calc(20px + var(--ctl-px-xs)) 0 var(--ctl-px-xs) (the gap 6,
+// the chevron 14, then the side padding); the svg is absolute at right var(--ctl-px-xs), centered,
+// --faint, pointer-events none. Font, border and fill do not change.
 // (design system 0.3.0) Two additions. A 0.2.0 call draws as before, plus the year select.
 //
 // 1. The year select (always). The calendar header becomes:

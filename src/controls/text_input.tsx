@@ -50,6 +50,9 @@ export interface TextInputProps {
   autoComplete?: string;
 }
 
+// (0.4.0, SELALL) The input gets the handlers of useTextClick(): the first click past the text
+// selects all; a click on the text, a second click and a drag stay native. Tab focus: the browser
+// selects all already; no code.
 export function TextInput({
   id,
   describedBy,

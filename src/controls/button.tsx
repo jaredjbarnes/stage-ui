@@ -15,6 +15,25 @@ import { Icon, type IconName } from "./icon";
 // aria-busy), disabled (opacity 0.4, no hover, not in the Tab order).
 // Markup: <button type={type} class="btn {kind} {size} ring-in">. type defaults to "button", so a
 // button in a form never submits by chance.
+// (0.4.0, PRESS, Jared 2026-12-29: "the button click of the primary to feel more impactful") The
+// pressed state. One CSS block "Button press" in base.css replaces the two :active rules.
+//   Press selector of a Button: `:active` OR `[data-pressed]`, never with :disabled or
+//   [aria-busy="true"]. The legacy hand-written primary `.btn.p` gets the primary press too.
+//   primary (.btn.primary, .btn.p):  background var(--p-press); transform scale(0.96);
+//                                    box-shadow inset 0 2px 6px rgba(0, 0, 0, 0.28).
+//   secondary, ghost, danger:        background var(--raise2); transform scale(0.98). No shadow.
+//   Motion: `.btn` has transition: transform 0.16s var(--ease), background-color 0.16s var(--ease),
+//   box-shadow 0.16s var(--ease). A press rule sets transition-duration 0.06s, so the press goes in
+//   at once and the release springs back.
+//   prefers-reduced-motion: reduce: `.btn` has transition none, and a press has transform none. The
+//   fill and the shadow stay: the press still shows, with no movement.
+//   Keyboard: Space gives :active in the browsers; Enter does not. So the button sets
+//   data-pressed="" on keydown of Enter or Space (not when disabled or busy, not on a repeat key
+//   that is already pressed), and removes it on keyup of that key and on blur. It writes the
+//   attribute on event.currentTarget (no React state, no render).
+//   No ripple and no flash: a ripple needs a timer and the pointer place, and the press above
+//   already gives a clear, immediate answer.
+// (0.4.0) Sizes and kinds below do not change.
 export type ButtonKind = "primary" | "secondary" | "ghost" | "danger";
 // (0.3.1, SIZE) The sizes come from the ONE control scale (css/tokens.css): md 44 px (was 48), sm
 // 36 px (was 40), xs 32 px (new: the "back seat" size for dense rows). Class `btn {kind} {size}`;

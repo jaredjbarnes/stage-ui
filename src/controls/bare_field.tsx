@@ -80,6 +80,7 @@ export interface BareFieldProps {
   children: (id: string, describedBy: string | undefined) => ReactNode;
 }
 
+// (0.4.0, SELALL) The root div gets onPointerDown={useFrameClick(disabled)}, as FieldRow.
 export function BareField({
   label,
   error,

@@ -54,6 +54,13 @@ export const GALLERY_CATALOG: readonly GalleryEntry[] = [
   // (DS-G) The calendar popover. A fixed Today (2026-12-27) and value, so the gallery never moves.
   { component: "DateInput", release: "0.2.0", states: ["empty", "rest", "focus", "open", "error", "disabled"] },
   { component: "Tick", release: "0.2.0", states: ["on", "off", "focus", "disabled"] },
+  { component: "Switch", release: "0.4.0", states: ["on", "off", "focus", "disabled"] },
+  { component: "SwitchInput", release: "0.4.0", states: ["on", "off", "focus", "disabled"] },
+  { component: "ToggleButton", release: "0.4.0", states: ["on", "off", "focus", "disabled"] },
+  { component: "ToggleGroup", release: "0.4.0", states: ["rest", "on", "focus", "disabled"] },
+  { component: "NavRow", release: "0.4.0", states: ["rest", "focus", "disabled", "long_text"] },
+  { component: "DisclosureRow", release: "0.4.0", states: ["rest", "open", "focus", "error"] },
+  { component: "DisclosureSection", release: "0.4.0", states: ["rest", "open", "focus", "error"] },
   { component: "Chip", release: "0.2.0", states: ["on", "off", "focus", "disabled"] },
   { component: "Segmented", release: "0.2.0", states: ["rest", "focus"] },
   { component: "List", release: "0.2.0", states: ["rest"] },

@@ -17,6 +17,8 @@ import { describedByOf } from "./field_note";
 //   disabled (DS-G, new): the row gets the class `off` (opacity 0.4 on the whole row: the label,
 //                the icons and the control), and FieldContext gives disabled to the control.
 // Focus: the ring INSIDE the row (inset 3 px, radius 12): the whole row lights, as `.fr` does now.
+// (0.4.0, SELALL) The root div gets onPointerDown={useFrameClick(disabled)}: a press on the row
+// outside the control selects all of a TextInput, or focuses a TextArea at the end (frame_click.ts).
 export interface FieldRowProps {
   label: string;
   description?: string;

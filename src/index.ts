@@ -30,6 +30,24 @@ export { TextField } from "./controls/text_field";
 export { TextInput, type TextInputKind, type TextInputProps } from "./controls/text_input";
 export { ExternalLink, TextLink } from "./controls/text_link";
 export { Tick } from "./controls/tick";
+// (0.4.0) The toggles: a setting that works at once, a button that stays pressed, and a group.
+export { Switch, type SwitchProps } from "./controls/switch";
+export { SwitchInput, type SwitchInputProps } from "./controls/switch_input";
+export { ToggleButton, type ToggleButtonProps } from "./controls/toggle_button";
+export {
+  type MultipleToggleGroupProps,
+  type SingleToggleGroupProps,
+  ToggleGroup,
+  type ToggleGroupProps,
+  type ToggleOption,
+} from "./controls/toggle_group";
+export { toggledValues } from "./controls/toggled_values";
+// (0.4.0) The navigation row and the accordion, inside and outside a FormGroup.
+export { NavRow, type NavRowProps } from "./controls/nav_row";
+export { DisclosureRow, type DisclosureRowProps } from "./controls/disclosure_row";
+export { DisclosureSection, type DisclosureSectionProps } from "./controls/disclosure_section";
+export type { DisclosureSource, OneOpenSlot } from "./controls/disclosure_source";
+export { OneOpenPresenter } from "./controls/one_open_presenter";
 export { ValueRow } from "./controls/value_row";
 export { DisclosurePresenter } from "./controls/disclosure_presenter";
 export { Icon, type IconName } from "./controls/icon";

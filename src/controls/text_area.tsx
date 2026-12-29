@@ -51,6 +51,8 @@ export function rowsFor(lineCount: number, minRows: number, maxRows: number): nu
   return Math.min(Math.max(Math.max(lineCount, 1), minRows), maxRows);
 }
 
+// (0.4.0, SELALL) No select-all in a text area. A press on the row outside it focuses it with the
+// caret at the end (FieldRow, frame_click.ts "focus_end").
 export function TextArea({
   label,
   value,
