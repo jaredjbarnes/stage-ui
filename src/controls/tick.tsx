@@ -22,10 +22,10 @@ export function Tick({
   checked: boolean;
   disabled?: boolean;
   onToggle: () => void;
-  // (0.4.0, SAVE) The save state: the SaveMark at the right edge of the row (save_mark.tsx).
+  // (0.4.0, SAVE rev 8) The save state: an overlay with no layout space (save_mark.tsx).
   save?: SaveState;
-  // (0.4.0, SAVEGROUP) In a SaveGroup: the draft differs from the saved value. Draws an 8 px
-  // --ai dot in the save slot, with the screen-reader word "Unsaved".
+  // (0.4.0, SAVEGROUP) In a SaveGroup: the draft differs from the saved value. Draws a 3 px
+  // --ai bar on the left edge (an overlay), with the screen-reader word "Unsaved".
   unsaved?: boolean;
 }): JSX.Element {
   const id = useId();

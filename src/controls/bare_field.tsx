@@ -73,8 +73,9 @@ export type BareFieldSize = "md" | "sm" | "xs";
 export type BareFieldKind = "default" | "ghost";
 
 export interface BareFieldProps {
-  // (0.4.0, SAVE) The save state of this input: the SaveMark at the right edge (save_mark.tsx).
-  // Absent: no slot, the 0.3.x markup.
+  // (0.4.0, SAVE rev 8) The save state: an overlay with no layout space (save_mark.tsx); failed shows
+  // in the error place (shown_error.ts).
+  // Absent: no overlay.
   save?: SaveState;
   // The accessible name. Required, because nothing else names the control.
   label: string;

@@ -1,4 +1,4 @@
-import type { FocusEvent, KeyboardEvent, ReactNode } from "react";
+import { type FocusEvent, type KeyboardEvent, type PointerEvent, type ReactNode, useId } from "react";
 import { Icon, type IconName } from "./icon";
 
 // (design system 0.2.0) The one button. Each press control of an app is a Button, a Chip, a
@@ -79,22 +79,30 @@ export function Button({
   type = "button",
   onClick,
   trailing,
+  tooltip,
 }: ButtonProps): JSX.Element {
+  const id = useId();
   const named = iconOnly ? label : undefined;
+  // A disabled button gets no tip: it takes no hover and no focus, so the tip could never close.
+  const tip = tooltip != null && tooltip !== "" && !disabled ? tooltip : null;
+  const tipId = `${id}-tip`;
 
   return (
     <button
       type={type}
-      className={`btn ${kind} ${size} ring-in${iconOnly ? " icon" : ""}`}
+      className={`btn ${kind} ${size} ring-in${iconOnly ? " icon" : ""}${tip != null ? " has-tip" : ""}`}
       aria-busy={busy ? true : undefined}
       aria-label={named}
-      title={named}
+      // Two tips would show: the title only when there is no tooltip.
+      title={tip != null ? undefined : named}
+      aria-describedby={tip != null ? tipId : undefined}
       disabled={disabled}
       // A busy button keeps its focus and its label, but a press does nothing.
       onClick={busy ? undefined : onClick}
-      onKeyDown={disabled || busy ? undefined : pressOnKey}
+      onKeyDown={KEY_DOWN[disabled || busy ? "still" : "press"][tip != null ? "tip" : "plain"]}
       onKeyUp={releaseOnKey}
-      onBlur={release}
+      onBlur={tip != null ? releaseAndShowTip : release}
+      onPointerLeave={tip != null ? showTipAgain : undefined}
     >
       {busy ? (
         <span className="spin" aria-hidden="true" />
@@ -103,6 +111,11 @@ export function Button({
       ) : null}
       {iconOnly ? null : label}
       {trailing}
+      {tip != null ? (
+        <span className="tip" role="tooltip" id={tipId}>
+          {tip}
+        </span>
+      ) : null}
     </button>
   );
 }
@@ -124,4 +137,31 @@ function releaseOnKey(event: KeyboardEvent<HTMLButtonElement>): void {
 
 function release(event: FocusEvent<HTMLButtonElement>): void {
   event.currentTarget.removeAttribute("data-pressed");
+}
+
+// (0.4.0, S9 Tooltip) WCAG 1.4.13: Escape hides the tip with no move of the pointer or the focus.
+// The attribute stays until the pointer leaves or the focus goes; then the tip can show again.
+// The keydown handler of each kind of button, chosen by a lookup: no branch inside a handler.
+// A disabled or busy button never shows the press; a busy button with a tip still hides it.
+const KEY_DOWN = {
+  press: { plain: pressOnKey, tip: pressOrHideTip },
+  still: { plain: undefined, tip: hideTipOnEscape },
+} as const;
+
+function hideTipOnEscape(event: KeyboardEvent<HTMLButtonElement>): void {
+  if (event.key === "Escape") event.currentTarget.setAttribute("data-tip-hidden", "");
+}
+
+function pressOrHideTip(event: KeyboardEvent<HTMLButtonElement>): void {
+  hideTipOnEscape(event);
+  pressOnKey(event);
+}
+
+function showTipAgain(event: PointerEvent<HTMLButtonElement>): void {
+  event.currentTarget.removeAttribute("data-tip-hidden");
+}
+
+function releaseAndShowTip(event: FocusEvent<HTMLButtonElement>): void {
+  release(event);
+  event.currentTarget.removeAttribute("data-tip-hidden");
 }

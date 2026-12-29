@@ -1,25 +1,53 @@
 import type { SaveState } from "./save_state";
 
-// (0.4.0, SAVE) The mark of a SaveState. Each container that takes `save` draws it in one place:
-//   a row (FieldRow, SelectRow, Tick, Switch, TextArea head): the LAST child of the row, after the
-//     control, in a slot at the right edge, min-width 20 px (the row keeps its height; the slot is
-//     always there while `save` is given). idle, saving and saved fit in 20 px, so nothing moves;
-//     failed grows to hold "Retry" (a SelectRow then gives its select more right padding).
-//   a bare frame (BareField): the last child of the frame, after the control (after the chevron of
-//     a select), in the same 20 px slot.
-//   a group (ToggleGroup): after the last item.
-//   a ToggleButton, a Button: none; put <SaveMark> beside it (an exported part).
-// Markup (always the slot, so the place is stable):
-//   <span class="smark[ busy| done| bad| unsaved]">   ("saved" is NOT used: base.css has an old .saved rule.)
-//     saving: <span class="spin xs" aria-hidden="true" />
-//     saved:  <Icon name="check" size={14} />          (--ok; opacity and scale 0.9 -> 1 in 0.2s)
-//     failed: <button type="button" class="smark-retry ring-in" aria-label={`Not saved: ${reason}. Retry`}
-//               onClick={onRetry}><Icon name="alert" size={14} /> Retry</button>   (--bad)
+// (0.4.0, SAVE rev 8) Jared 2026-12-29: "I don't think we should make feedback in the layout, but
+// maybe as an over lay … none of these overlays will have pointer events" and "fade in the overlay
+// of saving and then have a cool little animation when it is successful or errors and fades a way,
+// then the error still goes permanantly on the error of the left of the label … until its cleared".
+//
+// The mark is an OVERLAY. It takes NO layout space and NO pointer events:
+//   <span class="smark[ busy| done| bad]">   position absolute; inset 0; pointer-events none;
+//                                            border-radius inherit; overflow hidden; z-index 1
+//     <span class="sbar" aria-hidden="true" />      the bottom edge (2 px)
+//     <span class="sfill" aria-hidden="true" />     the whole box (a tint, and an inset ring for bad)
+//     <span class="sicon" aria-hidden="true">{check | alert, 14 px}</span>   in the right padding,
+//                                                   right 2px, centered
 //     <span class="sr" aria-live="polite">{"" | "Saving" | "Saved" | `Not saved: ${reason}`}</span>
 //   </span>
-// prefers-reduced-motion: reduce: the spinner does not turn (a static ring) and the check has no
-// transition. idle: the slot is empty and the live text is "". unsaved (a SaveGroup member, from
-// the row prop `unsaved`, not a SaveState): an 8 px --ai dot and the sr word "Unsaved".
+// The icon shows only in a ROW (right 3px, in the 18 px padding). A bare frame is compact and a
+// SaveGroup shows its state in its head, so CSS hides .sicon there (the element stays).
+// Dark is the tuned theme: the success glow peaks at 16% var(--ok); the failure tint is 12% var(--bad).
+// The container (FieldRow, BareField, SelectRow, TextArea, Tick, Switch, ToggleGroup) draws it as
+// its LAST child and is position relative. The element stays the same across states (no key
+// change), so a class change starts the animation of the new state one time.
+//
+// LIFECYCLE (all in css/base.css; the numbers live only there and here, never in a test):
+//   busy  smark-in 160ms ease-out (opacity 0 -> 1, after a 120ms delay, so a fast save shows no
+//         flash) + the bar: a light segment, 30% wide, sweeps left to right, smark-sweep 1100ms
+//         linear infinite, var(--muted) at 0.7.
+//   done  650ms, forwards, ends at opacity 0 (it fades away by itself):
+//         sfill  smark-glow: var(--ok) tint 0 -> 16% at 120ms -> 0 at 650ms.
+//         sicon  check, smark-pop: scale 0.6 opacity 0 -> scale 1.12 at 180ms -> 1 at 260ms,
+//                stays, opacity 0 at 650ms. Color var(--ok).
+//         sbar   fills to 100% in var(--ok) in 160ms, then fades with the rest.
+//   bad   800ms, forwards, ends at opacity 0:
+//         sfill  smark-alarm: an inset 1.5px var(--bad) ring and a 12% tint; full at 90ms, down to
+//                40% at 220ms, full again at 330ms (two beats), 0 at 800ms.
+//         sicon  alert, smark-nudge: pops as done (to scale 1 at 200ms) then moves x 3px, -3px,
+//                2px, 0 by 420ms; opacity 0 at 800ms. Color var(--bad).
+//         sbar   turns var(--bad) and fades.
+//       The failure ALSO stays in the error place: the ErrorTip disc left of the label (start of a
+//       bare frame), the `bad` ring, its popover "Not saved: <reason>" with a Retry button (ErrorTip
+//       `action`), until the state leaves failed (Retry, a new edit, or idle). shown_error.ts.
+//   The fade away of done and bad is ONE keyframes, smark-out (to opacity 0), on .smark.done
+//   (250ms after a 400ms delay) and .smark.bad (280ms after 520ms), with fill forwards.
+//   idle  nothing; the live text is "".
+// prefers-reduced-motion: reduce: no sweep, no pop, no nudge, no scale. busy = a still bar at
+// opacity 0.5. done = the tint and a still check, fading by opacity only. bad = the still ring and
+// the alert, fading by opacity only. (An opacity fade is not motion.)
+//
+// A SaveGroup member: the row prop `unsaved` adds <span class="smark unsaved"> with a 3 px var(--ai)
+// bar on the LEFT edge (top and bottom 10 px) and the sr word "Unsaved" (not live).
 export interface SaveMarkProps {
   save: SaveState;
 }

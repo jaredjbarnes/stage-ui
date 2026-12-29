@@ -4,6 +4,7 @@
 export const BADGE_MAX = 99;
 
 export function badgeTextOf(count: number): string | null {
-  void count;
-  throw new Error("not implemented");
+  if (!(count > 0)) return null;
+
+  return count > BADGE_MAX ? `${BADGE_MAX}+` : String(count);
 }

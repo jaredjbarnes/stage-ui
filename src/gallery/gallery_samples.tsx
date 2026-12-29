@@ -1,4 +1,5 @@
 import { type ReactNode, useRef, useState } from "react";
+import { Badge } from "../controls/badge";
 import { BareField, type BareFieldKind, type BareFieldSize } from "../controls/bare_field";
 import { Button } from "../controls/button";
 import { CheckInput } from "../controls/check_input";
@@ -6,6 +7,7 @@ import { Chip } from "../controls/chip";
 import { DateInput } from "../controls/date_input";
 import { DisclosureRow } from "../controls/disclosure_row";
 import { DisclosureSection } from "../controls/disclosure_section";
+import { EmptyState } from "../controls/empty_state";
 import { FieldRow } from "../controls/field_row";
 import { FormGroup } from "../controls/form_group";
 import { Icon, type IconName } from "../controls/icon";
@@ -13,6 +15,8 @@ import { List, ListRow } from "../controls/list_row";
 import { MoreMenu } from "../controls/more_menu";
 import { NavRow } from "../controls/nav_row";
 import { PopoverMenu } from "../controls/popover_menu";
+import { SaveGroup } from "../controls/save_group";
+import { SAVE_IDLE, type SaveState } from "../controls/save_state";
 import { SearchField } from "../controls/search_field";
 import { Segmented } from "../controls/segmented";
 import { SelectInput } from "../controls/select_input";
@@ -392,6 +396,64 @@ function ToggleGroupSample({ state }: { state: GalleryState }) {
   );
 }
 
+interface ServerValues {
+  host: string;
+  port: string;
+}
+
+// The gallery stands in for the app model: it holds the draft and the saved values, validates,
+// and "saves" at once (no network). The state picks the save state to show.
+function SaveGroupSample({ state }: { state: GalleryState }) {
+  const [saved, setSaved] = useState<ServerValues>({ host: "localhost", port: "8080" });
+  const [draft, setDraft] = useState<ServerValues>(
+    state === "error" ? { host: "", port: "9090" } : saved
+  );
+  const [save, setSave] = useState<SaveState>(
+    state === "busy" ? { kind: "saving" } : state === "on" ? { kind: "saved" } : SAVE_IDLE
+  );
+  const hostError = draft.host.trim() === "" ? "Write a host." : null;
+  const dirty = draft.host !== saved.host || draft.port !== saved.port;
+
+  return (
+    <SaveGroup
+      title="Server"
+      dirty={dirty}
+      invalidCount={hostError == null ? 0 : 1}
+      save={save}
+      onCommit={() => {
+        setSaved(draft);
+        setSave({ kind: "saved" });
+      }}
+      onRevert={() => {
+        setDraft(saved);
+        setSave(SAVE_IDLE);
+      }}
+    >
+      <FieldRow label="Host" error={hostError} unsaved={draft.host !== saved.host}>
+        {(id, describedBy) => (
+          <TextInput
+            id={id}
+            describedBy={describedBy}
+            value={draft.host}
+            onChange={(host) => setDraft({ ...draft, host })}
+          />
+        )}
+      </FieldRow>
+      <FieldRow label="Port" unsaved={draft.port !== saved.port}>
+        {(id, describedBy) => (
+          <TextInput
+            id={id}
+            describedBy={describedBy}
+            kind="number"
+            value={draft.port}
+            onChange={(port) => setDraft({ ...draft, port })}
+          />
+        )}
+      </FieldRow>
+    </SaveGroup>
+  );
+}
+
 function HostRows() {
   const [host, setHost] = useState("localhost");
 
@@ -419,6 +481,8 @@ export const GALLERY_SAMPLES: Readonly<Record<string, GallerySample>> = {
         />
       ))}
       <Button label="New agent" icon="plus" iconOnly size="sm" onClick={none} />
+      {/* (0.4.0, S9) A tooltip: hover or Tab to it; Escape hides it. */}
+      <Button label="Search" icon="search" iconOnly size="sm" tooltip="Search (/)" onClick={none} />
     </>
   ),
   TextLink: () => <TextLink label="Open ada" onOpen={none} />,
@@ -653,6 +717,23 @@ export const GALLERY_SAMPLES: Readonly<Record<string, GallerySample>> = {
   TextAreaInput: (state) => <TextAreaInputSample state={state} />,
   CheckInput: (state) => <CheckInputSample state={state} />,
   // ─── 0.4.0 ───
+  Badge: (state) => (
+    <div className="row" style={{ gap: 10 }}>
+      <Badge count={state === "long_text" ? 1200 : 3} label="unread" />
+      <Badge count={state === "long_text" ? 120 : 12} label="open" tone={state === "on" ? "attention" : "default"} />
+    </div>
+  ),
+  EmptyState: (state) =>
+    state === "empty" ? (
+      <EmptyState
+        text="No direct chat yet. Start one with New message."
+        dashed
+        action={{ label: "New message", onClick: none }}
+      />
+    ) : (
+      <EmptyState text="No conversation matches this search." />
+    ),
+  SaveGroup: (state) => <SaveGroupSample state={state} />,
   Switch: (state) => <SwitchSample state={state} />,
   SwitchInput: (state) => <SwitchInputSample state={state} />,
   ToggleButton: (state) => <ToggleButtonSample state={state} />,

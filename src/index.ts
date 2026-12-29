@@ -55,13 +55,39 @@ export { EmptyState, type EmptyStateAction, type EmptyStateProps } from "./contr
 // (0.4.0, SAVE) The save state of an input, its mark, and an optional presenter.
 export { SAVE_IDLE, SAVE_SETTLE_MS, type SaveState } from "./controls/save_state";
 export { SaveMark, type SaveMarkProps } from "./controls/save_mark";
+export { type ShownError, shownErrorOf } from "./controls/shown_error";
+// (0.4.0, TIME) TimeInput and its clock helpers.
+export { TimeInput, type TimeInputProps } from "./controls/time_input";
+export { type HourCycle, type IsoTime, MINUTES_IN_DAY } from "./clock/iso_time";
+export { isoTimeOf, minutesOf } from "./clock/minutes_of";
+export { formatTime } from "./clock/format_time";
+export { parseTypedTime } from "./clock/parse_typed_time";
+export { type TimeChoicesInput, timeChoicesOf } from "./clock/time_choices_of";
+export {
+  type ParsedTimeText,
+  TIME_PLACEHOLDER_12,
+  TIME_PLACEHOLDER_24,
+  TIME_TEXT_WORDS,
+  type TimeCommit,
+  type TimeTextOutcome,
+  type TimeTextRefusalReason,
+} from "./clock/time_text";
+export {
+  DEFAULT_TIME_STEP,
+  type TimeKey,
+  type TimeKeyOutcome,
+  type TimePickerConfig,
+  TimePickerPresenter,
+  type TimePickOutcome,
+} from "./clock/time_picker_presenter";
 export {
   type SaveStatusConfig,
   SaveStatusPresenter,
   type SaveWrite,
 } from "./controls/save_status_presenter";
 export { SaveGroup, type SaveGroupProps } from "./controls/save_group";
-export { type ContainsNode, focusLeftGroup } from "./controls/focus_left_group";
+export { type ContainsNode, type FocusTarget, focusLeftGroup } from "./controls/focus_left_group";
+export { SaveGroupContext, type SaveGroupScope } from "./controls/save_group_context";
 export { ValueRow } from "./controls/value_row";
 export { DisclosurePresenter } from "./controls/disclosure_presenter";
 export { Icon, type IconName } from "./controls/icon";

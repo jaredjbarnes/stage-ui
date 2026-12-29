@@ -1,3 +1,5 @@
+import { Button } from "./button";
+
 // (0.4.0, S9) The text that a list or a section shows when it has nothing, with an optional action.
 //   <div class="empty[ dashed]"><p>{text}</p>[<Button label={action.label} kind="ghost" size="sm"
 //     onClick={action.onClick} />]</div>
@@ -15,7 +17,11 @@ export interface EmptyStateProps {
   action?: EmptyStateAction;
 }
 
-export function EmptyState(props: EmptyStateProps): JSX.Element {
-  void props;
-  throw new Error("not implemented");
+export function EmptyState({ text, dashed = false, action }: EmptyStateProps): JSX.Element {
+  return (
+    <div className={dashed ? "empty dashed" : "empty"}>
+      <p>{text}</p>
+      {action != null ? <Button label={action.label} kind="ghost" size="sm" onClick={action.onClick} /> : null}
+    </div>
+  );
 }

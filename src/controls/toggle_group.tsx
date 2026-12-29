@@ -25,7 +25,7 @@ export interface ToggleOption<K extends string> {
 }
 
 interface ToggleGroupBase<K extends string> {
-  // (0.4.0, SAVE) The save state: the SaveMark at the right edge (save_mark.tsx). Absent: no slot.
+  // (0.4.0, SAVE rev 8) The save state: an overlay with no layout space (save_mark.tsx).
   save?: SaveState;
   label: string;
   options: readonly ToggleOption<K>[];

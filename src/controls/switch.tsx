@@ -15,7 +15,7 @@ import { SwitchInput } from "./switch_input";
 //   </label>
 // Disabled: the row gets `off` (opacity 0.4), the input is disabled. Focus: the row ring.
 export interface SwitchProps {
-  // (0.4.0, SAVE) The save state: the SaveMark at the right edge (save_mark.tsx). Absent: no slot.
+  // (0.4.0, SAVE rev 8) The save state: an overlay with no layout space (save_mark.tsx).
   save?: SaveState;
   // (0.4.0, SAVEGROUP) In a SaveGroup: the draft differs from the saved value (the unsaved dot).
   unsaved?: boolean;

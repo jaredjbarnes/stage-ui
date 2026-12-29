@@ -44,6 +44,14 @@ export interface TipButtonProps {
   label: string;
   text: string;
   tone: TipTone;
+  // (0.4.0, SAVE rev 8) A button under the text in the popover (a failed save: "Retry"). A press
+  // calls onClick and closes the popover. Markup: <button class="btn secondary sm ring-in">.
+  action?: TipAction;
+}
+
+export interface TipAction {
+  label: string;
+  onClick: () => void;
 }
 
 // The class that the CSS and the tests find each tone by.

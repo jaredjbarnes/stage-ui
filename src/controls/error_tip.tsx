@@ -1,4 +1,4 @@
-import { TipButton } from "./tip_button";
+import { type TipAction, TipButton } from "./tip_button";
 
 // (design system 0.2.0, DS-G) The error of a field, behind a red circle after its label. Jared:
 // "Lets have the circle error clickable and tapable." No error line under the row: the row keeps
@@ -13,6 +13,8 @@ export interface ErrorTipProps {
   rowId: string;
   label: string;
   text: string;
+  // (0.4.0, SAVE rev 8) A failed save: the Retry button in the popover (TipButton `action`).
+  action?: TipAction;
 }
 
 export function ErrorTip({ rowId, label, text }: ErrorTipProps): JSX.Element {

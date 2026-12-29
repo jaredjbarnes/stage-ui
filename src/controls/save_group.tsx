@@ -1,4 +1,7 @@
-import type { ReactNode } from "react";
+import { type FocusEvent, type KeyboardEvent, type ReactNode, useId } from "react";
+import { focusLeftGroup } from "./focus_left_group";
+import { Icon } from "./icon";
+import { saveGroupStateOf, type SaveGroupState } from "./save_group_state";
 import type { SaveState } from "./save_state";
 
 // (0.4.0, SAVEGROUP) Jared 2026-12-29: "the dev needs to place the inputs intentionally together
@@ -14,8 +17,17 @@ import type { SaveState } from "./save_state";
 //     invalidCount is 0: onCommit(). A move between members is not a leave. While invalidCount > 0
 //     a leave does nothing: nothing is sent.
 //   - Escape inside the root: onRevert(); the event stops there (a panel does not also close).
+//     (rev 8) Only an Escape that nothing handled: React bubbles a key from a portaled popover to
+//     the group, so a popover that closes on Escape calls preventDefault, and the group skips an
+//     event with defaultPrevented true. Escape in a member's list closes the list only.
+//   - (rev 8) The group provides SaveGroupContext { groupId: useId() }; Popover marks its root with
+//     data-sgroup, and the leave test is focusLeftGroup(root, relatedTarget, groupId). So opening
+//     a member's list, calendar or menu is not a leave.
 //   - A refusal: the app sets each member's own error, keeps every typed value (so each changed row
-//     still shows its unsaved dot) and sets save failed; Retry calls onRetry of the SaveState.
+//     still shows its unsaved bar) and sets save failed; Retry calls onRetry of the SaveState.
+//   (rev 8) The head state is part of the group head strip, made for it, so it adds no gap next to
+//   a value; its Retry is a real button there. Members draw no save overlay of their own; a member
+//   with `unsaved` draws the left-edge bar overlay (save_mark.tsx).
 //
 // LOOK (not a FormGroup; a FormGroup is only layout and each of its rows saves alone):
 //   a card with a 1 px var(--line2) border, radius 16; a head strip INSIDE the card, 40 px, a
@@ -51,7 +63,127 @@ export interface SaveGroupProps {
   children: ReactNode;
 }
 
-export function SaveGroup(props: SaveGroupProps): JSX.Element {
-  void props;
-  throw new Error("not implemented");
+export function SaveGroup({
+  title,
+  dirty,
+  invalidCount,
+  save,
+  onCommit,
+  onRevert,
+  children,
+}: SaveGroupProps): JSX.Element {
+  const id = useId();
+  const state = saveGroupStateOf(dirty, invalidCount, save);
+  const look = LOOK_OF[state.kind];
+
+  // A leave commits only a valid change. A move between members is not a leave.
+  const onBlur = (event: FocusEvent<HTMLDivElement>) => {
+    if (!dirty || invalidCount > 0) return;
+    if (focusLeftGroup(event.currentTarget, event.relatedTarget)) onCommit();
+  };
+  // Escape reverts the group and stops there, so a panel around it does not also close.
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== "Escape") return;
+    event.stopPropagation();
+    onRevert();
+  };
+
+  return (
+    <div
+      className={`sgroup${look.group}`}
+      role="group"
+      aria-labelledby={`${id}-title`}
+      onBlur={onBlur}
+      onKeyDown={onKeyDown}
+    >
+      <div className="scard">
+        <div className="shead">
+          <Icon name="link" size={15} />
+          <span className="t" id={`${id}-title`}>
+            {title}
+          </span>
+          <span className="hint">Saves together</span>
+          <HeadState state={state} />
+          <span className="sr" aria-live="polite">
+            {wordsOf(state)}
+          </span>
+        </div>
+        {children}
+      </div>
+      <div className="smsg">{look.message}</div>
+    </div>
+  );
+}
+
+// The class of the root and the line under the card, for each head state.
+const LOOK_OF: Record<SaveGroupState["kind"], { group: string; message: string }> = {
+  invalid: { group: " bad", message: "Nothing was sent. Fix the red field." },
+  failed: { group: " bad", message: "The server did not save the group. Your values are still here." },
+  saving: { group: "", message: "" },
+  dirty: { group: " dirty", message: "" },
+  saved: { group: "", message: "" },
+  clean: { group: "", message: "" },
+};
+
+function fieldsText(count: number): string {
+  return count === 1 ? "1 field" : `${count} fields`;
+}
+
+// The live words of the head (aria-live polite). "Unsaved" is not said: it is the state of each
+// typed key, and a screen reader would say it on every key.
+function wordsOf(state: SaveGroupState): string {
+  switch (state.kind) {
+    case "invalid":
+      return `Not saved. Fix ${fieldsText(state.count)}`;
+    case "failed":
+      return "Not saved";
+    case "saving":
+      return "Saving";
+    case "saved":
+      return "Saved";
+    case "dirty":
+    case "clean":
+      return "";
+  }
+}
+
+function HeadState({ state }: { state: SaveGroupState }): JSX.Element {
+  switch (state.kind) {
+    case "clean":
+      return <span className="state" />;
+    case "dirty":
+      return <span className="state unsaved">Unsaved</span>;
+    case "invalid":
+      return (
+        <span className="state bad">
+          <Icon name="alert" size={14} /> Fix {fieldsText(state.count)}
+        </span>
+      );
+    case "saving":
+      return (
+        <span className="state">
+          <span className="spin xs" aria-hidden="true" /> Saving
+        </span>
+      );
+    case "saved":
+      return (
+        <span className="state done">
+          <Icon name="check" size={14} /> Saved
+        </span>
+      );
+    case "failed":
+      return (
+        <span className="state bad">
+          Not saved{" "}
+          <button
+            type="button"
+            className="smark-retry ring-in"
+            aria-label="Not saved. Retry"
+            onClick={state.onRetry}
+          >
+            <Icon name="alert" size={14} /> Retry
+          </button>
+        </span>
+      );
+  }
 }

@@ -2,14 +2,15 @@
 // them its working and it worked … configure them with props") The save state of one input, as a
 // prop. The app owns it (or a SaveStatusPresenter does); the input only draws it.
 //   idle     nothing shows.
-//   saving   a small spinner; the live words "Saving".
-//   saved    a check that settles in; the live words "Saved". It goes back to idle only when the
-//            app sets idle (SaveStatusPresenter does it after SAVE_SETTLE_MS through an injected
-//            Schedule). The library has no timer of its own.
-//   failed   a red disc button with "Retry"; the live words "Not saved: <reason>". A press calls
-//            onRetry.
+//   saving   the overlay fades in and its bar sweeps (save_mark.tsx); the live words "Saving".
+//   saved    the overlay plays the success beat and fades away by itself; the live words "Saved".
+//            The state goes back to idle only when the app sets idle (SaveStatusPresenter does it
+//            after SAVE_SETTLE_MS through an injected Schedule). The library has no timer.
+//   failed   the overlay plays the error beat and fades away; the failure STAYS in the error place
+//            (the ErrorTip disc, its popover "Not saved: <reason>" and a Retry that calls onRetry)
+//            until the state leaves failed. The live words "Not saved: <reason>".
 // An invalid value is NOT a save state: it is the `error` prop (ErrorTip) and the app never sends
-// it. So an error disc (left, at the label) and a save mark (right) never mean the same thing.
+// it. It wins over a failed save in the error place (shown_error.ts).
 export type SaveState =
   | { kind: "idle" }
   | { kind: "saving" }

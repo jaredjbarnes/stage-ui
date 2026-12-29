@@ -22,11 +22,12 @@ import { useFrameClick } from "./use_frame_click";
 // (0.4.0, SELALL) The root div gets onPointerDown={useFrameClick(disabled)}: a press on the row
 // outside the control selects all of a TextInput, or focuses a TextArea at the end (frame_click.ts).
 export interface FieldRowProps {
-  // (0.4.0, SAVE) The save state of this input: the SaveMark at the right edge (save_mark.tsx).
-  // Absent: no slot, the 0.3.x markup.
+  // (0.4.0, SAVE rev 8) The save state: an overlay with no layout space (save_mark.tsx); failed shows
+  // in the error place (shown_error.ts).
+  // Absent: no overlay.
   save?: SaveState;
-  // (0.4.0, SAVEGROUP) In a SaveGroup: the draft differs from the saved value. Draws an 8 px
-  // --ai dot in the save slot, with the screen-reader word "Unsaved".
+  // (0.4.0, SAVEGROUP) In a SaveGroup: the draft differs from the saved value. Draws a 3 px
+  // --ai bar on the left edge (an overlay), with the screen-reader word "Unsaved".
   unsaved?: boolean;
   label: string;
   description?: string;

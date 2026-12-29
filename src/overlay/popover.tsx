@@ -4,6 +4,10 @@ import { DEFAULT_PLACEMENT, type Placement } from "./placement";
 import { PopoverBox } from "./popover_box";
 import { Portal } from "./portal";
 
+// (0.4.0, SAVEGROUP rev 8) Two additions. 1. The root gets data-sgroup={groupId} when a
+// SaveGroupContext is above it (controls/save_group_context.ts), so a focus move into a member's
+// popover is not a leave of the group. 2. The Escape that closes the popover calls preventDefault,
+// so a SaveGroup around it does not also revert (React bubbles keys out of a portal).
 // (design system 0.2.0, DS-G) A box that floats next to an anchor element. It is the one overlay of
 // the library: the field description (InfoTip), the date picker (DateInput) and PopoverMenu use it;
 // Tooltip, Dialog and Toast (0.3.0) use its Portal and OverlayStack.

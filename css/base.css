@@ -2495,3 +2495,192 @@ button.fr.nav:disabled {
     transition: none;
   }
 }
+
+/* ─── (0.4.0, S9) Badge: a quiet count on a row or a tile ────────────────────────────────── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 7px;
+  box-sizing: border-box;
+  border-radius: 10px;
+  background: var(--raise2);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+/* A count that asks for the person: the --ai fill with the page color for the text. */
+.badge.attn {
+  background: var(--ai);
+  color: var(--bg);
+}
+
+/* ─── (0.4.0, S9) The Button tooltip ─────────────────────────────────────────────────────────
+   Below the button, centered. It shows after 0.4 s on hover or keyboard focus and hides at once.
+   It takes no pointer, so it never covers what is under it. Escape hides it (data-tip-hidden). */
+.tip {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--pop);
+  border: 1px solid var(--line2);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s var(--ease);
+  transition-delay: 0s;
+}
+
+.has-tip:hover .tip {
+  opacity: 1;
+  transition-delay: 0.4s;
+}
+
+.has-tip:focus-visible .tip {
+  opacity: 1;
+  transition-delay: 0.4s;
+}
+
+.has-tip[data-tip-hidden] .tip {
+  opacity: 0;
+  transition-delay: 0s;
+}
+
+/* The wait is not motion, so it stays; the fade goes. */
+@media (prefers-reduced-motion: reduce) {
+  .tip {
+    transition-duration: 0s;
+  }
+}
+
+/* ─── (0.4.0, S11) SaveGroup: inputs that save together ─────────────────────────────────────
+   A card with a head strip inside it. The border says the state: --ai while a value is not
+   saved, --bad when a field is invalid or the write failed. The look is the mock
+   (.claude/plans/save-states-mock.html). */
+.sgroup .scard {
+  border-radius: 16px;
+  border: 1px solid var(--line2);
+  background: var(--raise);
+  overflow: hidden;
+}
+
+.sgroup .shead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 12px 0 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--raise);
+  font-size: 13px;
+}
+
+.sgroup .shead > svg {
+  flex: none;
+  color: var(--muted);
+}
+
+.sgroup .shead .t {
+  font-weight: 600;
+}
+
+.sgroup .shead .hint {
+  color: var(--faint);
+}
+
+.sgroup .shead .state {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+
+.sgroup .shead .state.unsaved {
+  color: var(--ai);
+  font-weight: 600;
+}
+
+.sgroup .shead .state.unsaved::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ai);
+}
+
+.sgroup .shead .state.done {
+  color: var(--ok);
+}
+
+.sgroup .shead .state.bad {
+  color: var(--bad);
+  font-weight: 600;
+}
+
+.sgroup .shead .spin {
+  width: 14px;
+  height: 14px;
+}
+
+/* The rows of the card: the card has the corners. */
+.sgroup .scard .fr {
+  border-radius: 0;
+}
+
+.sgroup.dirty .scard {
+  border-color: var(--ai);
+}
+
+.sgroup.bad .scard {
+  border-color: var(--bad);
+}
+
+.sgroup .smsg {
+  padding: 8px 4px 0 16px;
+  font-size: 13px;
+  color: var(--bad);
+}
+
+.sgroup .smsg:empty {
+  display: none;
+}
+
+/* The Retry button of a failed save (the SaveGroup head). */
+.smark-retry {
+  --r: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 8px 0 4px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--bad);
+  font: 600 13px var(--sans);
+  cursor: pointer;
+}
+
+.smark-retry:hover {
+  background: var(--raise2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sgroup .shead .spin {
+    animation: none;
+  }
+}

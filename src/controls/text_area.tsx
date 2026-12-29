@@ -28,8 +28,9 @@ import { useFrameClick } from "./use_frame_click";
 //   autoFocus   true: the textarea gets the focus one time, when it mounts, with preventScroll.
 //               (Rev 1b) The same use rules as TextInput autoFocus.
 export interface TextAreaProps {
-  // (0.4.0, SAVE) The save state of this input: the SaveMark at the right edge (save_mark.tsx).
-  // Absent: no slot, the 0.3.x markup.
+  // (0.4.0, SAVE rev 8) The save state: an overlay with no layout space (save_mark.tsx); failed shows
+  // in the error place (shown_error.ts).
+  // Absent: no overlay.
   save?: SaveState;
   label: string;
   value: string;

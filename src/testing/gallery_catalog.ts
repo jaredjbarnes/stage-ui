@@ -65,6 +65,7 @@ export const GALLERY_CATALOG: readonly GalleryEntry[] = [
   { component: "EmptyState", release: "0.4.0", states: ["rest", "empty"] },
   { component: "SaveMark", release: "0.4.0", states: ["rest", "busy", "on", "error"] },
   { component: "SaveGroup", release: "0.4.0", states: ["rest", "busy", "on", "error"] },
+  { component: "TimeInput", release: "0.4.0", states: ["rest", "focus", "open", "error", "disabled"] },
   { component: "Chip", release: "0.2.0", states: ["on", "off", "focus", "disabled"] },
   { component: "Segmented", release: "0.2.0", states: ["rest", "focus"] },
   { component: "List", release: "0.2.0", states: ["rest"] },

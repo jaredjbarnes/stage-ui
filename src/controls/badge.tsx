@@ -1,3 +1,5 @@
+import { badgeTextOf } from "./badge_text";
+
 // (0.4.0, S9, Jared: "Agreed") A quiet count on a row or a tile: unread messages, open items.
 //   <span class="badge[ attn]" aria-label={`${count} ${label}`}>{shown}</span>
 // shown: the count; "99+" above 99. count 0 or less: nothing is drawn (null).
@@ -12,7 +14,14 @@ export interface BadgeProps {
   tone?: BadgeTone;
 }
 
-export function Badge(props: BadgeProps): JSX.Element | null {
-  void props;
-  throw new Error("not implemented");
+export function Badge({ count, label, tone = "default" }: BadgeProps): JSX.Element | null {
+  const shown = badgeTextOf(count);
+
+  if (shown == null) return null;
+
+  return (
+    <span className={tone === "attention" ? "badge attn" : "badge"} aria-label={`${count} ${label}`}>
+      {shown}
+    </span>
+  );
 }
