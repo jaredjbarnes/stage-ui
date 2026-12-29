@@ -2,6 +2,8 @@ import { type ReactNode, useId } from "react";
 import { ErrorTip } from "./error_tip";
 import { FieldContext } from "./field_context";
 import { describedByOf } from "./field_note";
+import type { SaveState } from "./save_state";
+import { useFrameClick } from "./use_frame_click";
 
 // (0.3.1, Jared 2026-12-29: "we need to make inputs that can be placed alone, well not within a
 // field for every type") The frame of ONE control that stands alone: no visible label, no row. It
@@ -71,6 +73,9 @@ export type BareFieldSize = "md" | "sm" | "xs";
 export type BareFieldKind = "default" | "ghost";
 
 export interface BareFieldProps {
+  // (0.4.0, SAVE) The save state of this input: the SaveMark at the right edge (save_mark.tsx).
+  // Absent: no slot, the 0.3.x markup.
+  save?: SaveState;
   // The accessible name. Required, because nothing else names the control.
   label: string;
   error?: string | null;
@@ -99,9 +104,10 @@ export function BareField({
     invalid ? "bad" : null,
     disabled ? "off" : null,
   ].filter((name): name is string => name != null);
+  const onFramePress = useFrameClick(disabled);
 
   return (
-    <div className={classes.join(" ")}>
+    <div className={classes.join(" ")} onPointerDown={onFramePress}>
       {invalid ? <ErrorTip rowId={id} label={label} text={error} /> : null}
       <label id={`${id}-label`} htmlFor={id} className="sr">
         {label}

@@ -2,6 +2,8 @@ import { type ReactNode, useId } from "react";
 import { FieldContext } from "./field_context";
 import { FieldLabel } from "./field_label";
 import { describedByOf } from "./field_note";
+import type { SaveState } from "./save_state";
+import { useFrameClick } from "./use_frame_click";
 
 // (design system 0.2.0) One field of a form: the label on the LEFT, the control on the RIGHT, in a
 // row of 50 px min height. This is the ONLY form field layout. Exception: TextArea puts its label
@@ -20,6 +22,12 @@ import { describedByOf } from "./field_note";
 // (0.4.0, SELALL) The root div gets onPointerDown={useFrameClick(disabled)}: a press on the row
 // outside the control selects all of a TextInput, or focuses a TextArea at the end (frame_click.ts).
 export interface FieldRowProps {
+  // (0.4.0, SAVE) The save state of this input: the SaveMark at the right edge (save_mark.tsx).
+  // Absent: no slot, the 0.3.x markup.
+  save?: SaveState;
+  // (0.4.0, SAVEGROUP) In a SaveGroup: the draft differs from the saved value. Draws an 8 px
+  // --ai dot in the save slot, with the screen-reader word "Unsaved".
+  unsaved?: boolean;
   label: string;
   description?: string;
   error?: string | null;
@@ -36,9 +44,13 @@ export function FieldRow({
 }: FieldRowProps): JSX.Element {
   const id = useId();
   const invalid = error != null && error !== "";
+  const onFramePress = useFrameClick(disabled);
 
   return (
-    <div className={`fr ring-in-within${invalid ? " bad" : ""}${disabled ? " off" : ""}`}>
+    <div
+      className={`fr ring-in-within${invalid ? " bad" : ""}${disabled ? " off" : ""}`}
+      onPointerDown={onFramePress}
+    >
       <FieldLabel rowId={id} label={label} description={description} error={error} />
       <FieldContext.Provider value={{ invalid, disabled }}>
         {children(id, describedByOf(id, description, error))}

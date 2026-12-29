@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { Button } from "./button";
 import { useFieldState } from "./field_context";
 import { useMountFocus } from "./use_mount_focus";
+import { useTextClick } from "./use_text_click";
 
 // (design system 0.2.0) The input INSIDE a FieldRow. Right-aligned, 14 px mono, --muted at rest and
 // --ink when focused (the stage-ui `.fr input` look). Used in a FieldRow or (0.3.1) a BareField,
@@ -72,6 +73,7 @@ export function TextInput({
   const ref = useRef<HTMLInputElement>(null);
 
   useMountFocus(ref, autoFocus);
+  const textClick = useTextClick();
   const [shown, setShown] = useState(false);
   const { type, inputMode } = INPUT_OF[kind];
 
@@ -93,6 +95,8 @@ export function TextInput({
         autoComplete={autoComplete}
         data-panel-focus={panelFocus ? "" : undefined}
         spellCheck={false}
+        onPointerDown={textClick.onPointerDown}
+        onPointerUp={textClick.onPointerUp}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={(e) => {
           if (e.key === "Enter" && onEnter != null) {

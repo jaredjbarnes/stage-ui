@@ -4,11 +4,14 @@ import { Button } from "../controls/button";
 import { CheckInput } from "../controls/check_input";
 import { Chip } from "../controls/chip";
 import { DateInput } from "../controls/date_input";
+import { DisclosureRow } from "../controls/disclosure_row";
+import { DisclosureSection } from "../controls/disclosure_section";
 import { FieldRow } from "../controls/field_row";
 import { FormGroup } from "../controls/form_group";
 import { Icon, type IconName } from "../controls/icon";
 import { List, ListRow } from "../controls/list_row";
 import { MoreMenu } from "../controls/more_menu";
+import { NavRow } from "../controls/nav_row";
 import { PopoverMenu } from "../controls/popover_menu";
 import { SearchField } from "../controls/search_field";
 import { Segmented } from "../controls/segmented";
@@ -16,12 +19,16 @@ import { SelectInput } from "../controls/select_input";
 import { SelectRow } from "../controls/select_row";
 import { SkeletonRows } from "../controls/skeleton_rows";
 import { type SwatchChoice, Swatches } from "../controls/swatches";
+import { Switch } from "../controls/switch";
+import { SwitchInput } from "../controls/switch_input";
 import { TextArea } from "../controls/text_area";
 import { TextAreaInput } from "../controls/text_area_input";
 import { TextField } from "../controls/text_field";
 import { TextInput } from "../controls/text_input";
 import { ExternalLink, TextLink } from "../controls/text_link";
 import { Tick } from "../controls/tick";
+import { ToggleButton } from "../controls/toggle_button";
+import { ToggleGroup } from "../controls/toggle_group";
 import { ValueRow } from "../controls/value_row";
 import { DAY_TEXT_WORDS } from "../date/day_text";
 import type { IsoDay } from "../date/iso_day";
@@ -297,6 +304,107 @@ function PopoverSample() {
   );
 }
 
+// ─── (0.4.0) Samples that keep their own value, so a press shows the change ───
+
+function SwitchSample({ state }: { state: GalleryState }) {
+  const [on, setOn] = useState(state !== "off");
+
+  return (
+    <FormGroup>
+      <Switch
+        label="Show retired"
+        detail="Show the retired agents in the list"
+        on={on}
+        disabled={state === "disabled"}
+        onToggle={() => setOn(!on)}
+      />
+    </FormGroup>
+  );
+}
+
+function SwitchInputSample({ state }: { state: GalleryState }) {
+  const [on, setOn] = useState(state !== "off");
+
+  return (
+    <BareField label="Mute" size="sm" disabled={state === "disabled"}>
+      {(id, describedBy) => (
+        <SwitchInput id={id} describedBy={describedBy} on={on} onToggle={() => setOn(!on)} />
+      )}
+    </BareField>
+  );
+}
+
+function ToggleButtonSample({ state }: { state: GalleryState }) {
+  const [pressed, setPressed] = useState(state === "on");
+  const disabled = state === "disabled";
+
+  return (
+    <div className="row" style={{ gap: 10 }}>
+      <ToggleButton label="Show timing" pressed={pressed} disabled={disabled} onToggle={() => setPressed(!pressed)} />
+      <ToggleButton
+        label="Bold"
+        icon="bold"
+        iconOnly
+        size="sm"
+        pressed={pressed}
+        disabled={disabled}
+        onToggle={() => setPressed(!pressed)}
+      />
+    </div>
+  );
+}
+
+type Density = "comfy" | "compact";
+type RunKind = "done" | "failed" | "running";
+
+function ToggleGroupSample({ state }: { state: GalleryState }) {
+  const [density, setDensity] = useState<Density>("comfy");
+  const [kinds, setKinds] = useState<RunKind[]>(state === "on" ? ["done", "failed"] : []);
+  const disabled = state === "disabled";
+
+  return (
+    <div className="col" style={{ gap: 12 }}>
+      <ToggleGroup
+        mode="single"
+        label="Density"
+        options={[
+          { key: "comfy", label: "Comfy" },
+          { key: "compact", label: "Compact" },
+        ]}
+        value={density}
+        disabled={disabled}
+        onChange={setDensity}
+      />
+      <ToggleGroup
+        mode="multiple"
+        label="Show"
+        size="sm"
+        options={[
+          { key: "done", label: "Done" },
+          { key: "failed", label: "Failed" },
+          { key: "running", label: "Running" },
+        ]}
+        values={kinds}
+        disabled={disabled}
+        onChange={setKinds}
+      />
+    </div>
+  );
+}
+
+function HostRows() {
+  const [host, setHost] = useState("localhost");
+
+  return (
+    <>
+      <FieldRow label="Host">
+        {(id, describedBy) => <TextInput id={id} describedBy={describedBy} value={host} onChange={setHost} />}
+      </FieldRow>
+      <Tick label="Use TLS" checked={false} onToggle={none} />
+    </>
+  );
+}
+
 export const GALLERY_SAMPLES: Readonly<Record<string, GallerySample>> = {
   Button: (state) => (
     <>
@@ -544,6 +652,47 @@ export const GALLERY_SAMPLES: Readonly<Record<string, GallerySample>> = {
   SelectInput: (state) => <AgentFilter state={state} size="md" />,
   TextAreaInput: (state) => <TextAreaInputSample state={state} />,
   CheckInput: (state) => <CheckInputSample state={state} />,
+  // ─── 0.4.0 ───
+  Switch: (state) => <SwitchSample state={state} />,
+  SwitchInput: (state) => <SwitchInputSample state={state} />,
+  ToggleButton: (state) => <ToggleButtonSample state={state} />,
+  ToggleGroup: (state) => <ToggleGroupSample state={state} />,
+  NavRow: (state) => (
+    <FormGroup>
+      <NavRow
+        label={state === "long_text" ? LONG : "Instructions"}
+        onOpen={none}
+        disabled={state === "disabled"}
+      />
+      <NavRow label="Roles" value="3" onOpen={none} disabled={state === "disabled"} />
+    </FormGroup>
+  ),
+  DisclosureRow: (state) => (
+    <FormGroup>
+      <FieldRow label="Name">
+        {(id, describedBy) => <TextInput id={id} describedBy={describedBy} value="ada" onChange={none} />}
+      </FieldRow>
+      <DisclosureRow
+        label="Advanced"
+        summary="2 settings"
+        defaultOpen={state === "open"}
+        error={state === "error" ? "Fix the host." : null}
+      >
+        <HostRows />
+      </DisclosureRow>
+    </FormGroup>
+  ),
+  DisclosureSection: (state) => (
+    <DisclosureSection
+      title="Older runs"
+      defaultOpen={state === "open"}
+      error={state === "error" ? "A run failed." : null}
+    >
+      <FormGroup>
+        <HostRows />
+      </FormGroup>
+    </DisclosureSection>
+  ),
   "DateInput typed": (state) => (
     <>
       <TypedDateSample state={state} />

@@ -1,4 +1,5 @@
-import type { PointerEvent } from "react";
+import { type PointerEvent, useCallback } from "react";
+import { type FrameHolds, type FrameTarget, frameClickAction } from "./frame_click";
 
 // (0.4.0, SELALL) The pointerdown handler of a field frame. FieldRow and BareField put it on their
 // root div. It reads the event (target: closest "input, textarea, select" -> control; closest
@@ -7,6 +8,43 @@ import type { PointerEvent } from "react";
 // (FieldContext of the frame) and event.button === 0, asks frameClickAction, and does what it
 // answers. Nothing else changes in the frame. A stable callback (useCallback with `disabled`).
 export function useFrameClick(disabled: boolean): (event: PointerEvent<HTMLElement>) => void {
-  void disabled;
-  throw new Error("not implemented");
+  return useCallback(
+    (event: PointerEvent<HTMLElement>) => {
+      const frame = event.currentTarget;
+      const target = event.target instanceof Element ? event.target : null;
+      const control = frame.querySelector<HTMLInputElement | HTMLTextAreaElement>(
+        "input.ti, textarea.tarea"
+      );
+      const action = frameClickAction({
+        target: targetOf(frame, target),
+        holds: holdsOf(control),
+        disabled,
+        primary: event.button === 0,
+      });
+
+      if (action === "native" || control == null) return;
+      // The press must not move the focus to the frame, nor start a selection of the label.
+      event.preventDefault();
+      control.focus();
+      if (action === "select_all") control.select();
+      else control.setSelectionRange(control.value.length, control.value.length);
+    },
+    [disabled]
+  );
+}
+
+// What the press hit, inside the frame.
+function targetOf(frame: HTMLElement, target: Element | null): FrameTarget {
+  if (target == null) return "frame";
+  if (target.closest("input, textarea, select") != null) return "control";
+
+  const button = target.closest("button, a");
+
+  return button != null && frame.contains(button) ? "button" : "frame";
+}
+
+function holdsOf(control: HTMLInputElement | HTMLTextAreaElement | null): FrameHolds {
+  if (control == null) return "other";
+
+  return control.tagName === "TEXTAREA" ? "text_area" : "text";
 }

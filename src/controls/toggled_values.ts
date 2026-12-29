@@ -9,8 +9,10 @@ export function toggledValues<K extends string>(
   key: K,
   options: readonly K[]
 ): K[] {
-  void values;
-  void key;
-  void options;
-  throw new Error("not implemented");
+  const on = new Set(values);
+
+  if (on.has(key)) on.delete(key);
+  else on.add(key);
+
+  return options.filter((option) => on.has(option));
 }

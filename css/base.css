@@ -317,6 +317,11 @@
   white-space: nowrap;
   color: var(--ink);
   flex: none;
+  /* (0.4.0, PRESS) The release springs back; a press rule makes the way in fast. */
+  transition:
+    transform 0.16s var(--ease),
+    background-color 0.16s var(--ease),
+    box-shadow 0.16s var(--ease);
 }
 
 .btn:hover {
@@ -1293,12 +1298,42 @@ kbd {
   cursor: progress;
 }
 
-.btn:active:not(:disabled) {
+/* ─── (0.4.0) Button press ──────────────────────────────────────────────
+   A press is :active (a pointer, Space) or [data-pressed] (Enter and Space: Button sets it on
+   keydown, as Enter gives no :active). Never on a disabled or busy Button. The press goes in at
+   once (0.06s); the release takes the 0.16s of .btn. */
+.btn:active:not(:disabled):not([aria-busy="true"]),
+.btn[data-pressed]:not(:disabled):not([aria-busy="true"]) {
   background: var(--raise2);
+  transform: scale(0.98);
+  transition-duration: 0.06s;
 }
 
-.btn.primary:active:not(:disabled) {
-  background: var(--p);
+/* The primary (and the legacy .btn.p): darker than rest and hover, it sinks, with a shadow inside. */
+.btn.primary:active:not(:disabled):not([aria-busy="true"]),
+.btn.primary[data-pressed]:not(:disabled):not([aria-busy="true"]),
+.btn.p:active:not(:disabled):not([aria-busy="true"]),
+.btn.p[data-pressed]:not(:disabled):not([aria-busy="true"]) {
+  background: var(--p-press);
+  transform: scale(0.96);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.28);
+  transition-duration: 0.06s;
+}
+
+/* Reduced motion: the fill and the shadow of a press stay; nothing moves. */
+@media (prefers-reduced-motion: reduce) {
+  .btn {
+    transition: none;
+  }
+
+  .btn:active:not(:disabled):not([aria-busy="true"]),
+  .btn[data-pressed]:not(:disabled):not([aria-busy="true"]),
+  .btn.primary:active:not(:disabled):not([aria-busy="true"]),
+  .btn.primary[data-pressed]:not(:disabled):not([aria-busy="true"]),
+  .btn.p:active:not(:disabled):not([aria-busy="true"]),
+  .btn.p[data-pressed]:not(:disabled):not([aria-busy="true"]) {
+    transform: none;
+  }
 }
 
 .spin {
@@ -1770,15 +1805,34 @@ kbd {
 }
 
 /* (0.3.0) The year select of the calendar header, beside the month name. */
+/* (0.4.0, YEAR) The year select on the control scale, as the BareField xs select: no native
+   arrow; our chevron (14 px) sits in the right padding, after a 6 px gap. */
+.cal-yearbox {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
 .cal-year {
-  height: 28px;
-  padding: 0 6px;
+  appearance: none;
+  -webkit-appearance: none;
+  height: var(--h-xs);
+  padding: 0 calc(20px + var(--ctl-px-xs)) 0 var(--ctl-px-xs);
   border: 1px solid var(--line);
-  border-radius: var(--r-sm);
+  border-radius: var(--ctl-r-xs);
   background: var(--raise);
   font: 600 14px var(--sans);
   color: var(--ink);
   cursor: pointer;
+}
+
+.cal-yearbox > svg {
+  position: absolute;
+  right: var(--ctl-px-xs);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--faint);
+  pointer-events: none;
 }
 
 /* (0.3.0) A typed DateInput: the text box (as .fr input), then the calendar button. */
@@ -2217,4 +2271,227 @@ div.bare > input:checked ~ .tk {
 /* Swatches: the discs sit in the frame, not at the value side of a row. */
 div.bare > .swatches {
   margin-left: 0;
+}
+
+/* ─── (0.4.0) Switch: a setting that works at once ───────────────────────────────────────────
+   The row is the Tick row; the switch sits at the right. The checkbox is hidden (.sr) and stays the
+   real control. Tokens only. */
+.fr.switch {
+  cursor: pointer;
+  justify-content: space-between;
+}
+
+.fr.switch .tx {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 0;
+}
+
+.fr.switch .d {
+  font-size: 13px;
+  color: var(--faint);
+}
+
+/* The track: 40 x 24, the knob 18 px, 3 px from the outer edge (2 px inside the border). */
+.sw {
+  position: relative;
+  box-sizing: border-box;
+  width: 40px;
+  height: 24px;
+  border-radius: 12px;
+  background: var(--raise2);
+  border: 1px solid var(--line2);
+  flex: none;
+  transition:
+    background-color 0.16s var(--ease),
+    border-color 0.16s var(--ease);
+}
+
+.knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition:
+    transform 0.16s var(--ease),
+    background-color 0.16s var(--ease);
+}
+
+input:checked ~ .sw {
+  background: var(--p);
+  border-color: var(--p);
+}
+
+input:checked ~ .sw .knob {
+  background: var(--onp);
+  transform: translateX(16px);
+}
+
+input:checked:dir(rtl) ~ .sw .knob {
+  transform: translateX(-16px);
+}
+
+/* In a BareField the checkbox covers the frame, so a press on the track reaches it. */
+div.bare .sw {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sw,
+  .knob {
+    transition: none;
+  }
+}
+
+/* ─── (0.4.0) ToggleButton and ToggleGroup ───────────────────────────────────────────────────
+   Off is the secondary Button. On: the raised fill and an ink border. A group is a row with a
+   gap and no track, so it never reads as Segmented (the view tabs). */
+.btn.tog.on {
+  background: var(--raise2);
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.tgroup {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* ─── (0.4.0) NavRow: a row of a FormGroup that opens another panel ──────────────────────────
+   The whole row is the button. The label at the left, the value (--muted) and the chevron
+   (--faint) at the right edge. */
+button.fr.nav {
+  width: 100%;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.fr.nav .l,
+.disc-btn .l {
+  flex: 1;
+  min-width: 0;
+}
+
+.fr.nav .v,
+.disc-btn .v {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.fr.nav > svg {
+  color: var(--faint);
+  flex: none;
+}
+
+button.fr.nav:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* ─── (0.4.0) DisclosureRow and DisclosureSection: the accordion ─────────────────────────────
+   Only the chevron moves: it turns down when open. The rows appear at once; no height is
+   animated. The closed rows stay in the DOM with `hidden`. */
+.fr.disc {
+  cursor: default;
+}
+
+.disc-btn {
+  --r: 12px;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 50px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.disc-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.disc-chev {
+  color: var(--faint);
+  flex: none;
+  transition: transform 0.16s var(--ease);
+}
+
+.open .disc-chev {
+  transform: rotate(90deg);
+}
+
+/* The rows of a DisclosureRow: the same thin line between rows, indented 18 px more, so the
+   person sees that they belong to the head row. */
+.fsub > .fr {
+  padding-left: 36px;
+  border-radius: 0;
+}
+
+.fsub > .fr::before {
+  content: "";
+  position: absolute;
+  left: 36px;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: var(--line);
+}
+
+.fsub + .fr::before {
+  content: "";
+  position: absolute;
+  left: 18px;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: var(--line);
+}
+
+.fsub:last-child > .fr:last-child {
+  border-radius: 0 0 16px 16px;
+}
+
+/* A closed head row that ends the card has the bottom corners of the card. */
+.fr.disc:not(.open):has(+ .fsub:last-child) {
+  border-radius: 0 0 16px 16px;
+}
+
+.fr.disc:first-child:not(.open):has(+ .fsub:last-child) {
+  border-radius: 16px;
+}
+
+/* The caption of a DisclosureSection: the FormGroup caption, as a button. */
+.dsec-btn {
+  --r: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .disc-chev {
+    transition: none;
+  }
 }

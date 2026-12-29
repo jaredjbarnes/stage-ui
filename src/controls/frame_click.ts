@@ -31,6 +31,14 @@ export interface FrameClick {
 }
 
 export function frameClickAction(click: FrameClick): FrameClickAction {
-  void click;
-  throw new Error("not implemented");
+  if (click.target !== "frame" || click.disabled || !click.primary) return "native";
+
+  switch (click.holds) {
+    case "text":
+      return "select_all";
+    case "text_area":
+      return "focus_end";
+    case "other":
+      return "native";
+  }
 }

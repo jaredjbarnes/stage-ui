@@ -1,3 +1,5 @@
+import { useFieldState } from "./field_context";
+
 // (0.4.0, TOGGLE) The switch itself, for a Switch row or a BareField:
 //   <input type="checkbox" role="switch" class="sr" id={id} checked={on} aria-checked={on}
 //          disabled={field.disabled} aria-describedby={describedBy} onChange={onToggle} />
@@ -16,7 +18,25 @@ export interface SwitchInputProps {
   onToggle: () => void;
 }
 
-export function SwitchInput(props: SwitchInputProps): JSX.Element {
-  void props;
-  throw new Error("not implemented");
+export function SwitchInput({ id, describedBy, on, onToggle }: SwitchInputProps): JSX.Element {
+  const field = useFieldState();
+
+  return (
+    <>
+      <input
+        type="checkbox"
+        role="switch"
+        className="sr"
+        id={id}
+        checked={on}
+        aria-checked={on}
+        disabled={field.disabled}
+        aria-describedby={describedBy}
+        onChange={() => onToggle()}
+      />
+      <span className="sw" aria-hidden="true">
+        <span className="knob" />
+      </span>
+    </>
+  );
 }

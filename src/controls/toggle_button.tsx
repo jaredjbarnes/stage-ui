@@ -1,5 +1,6 @@
 import type { ButtonSize } from "./button";
 import type { IconName } from "./icon";
+import { ToggleItem } from "./toggle_item";
 
 // (0.4.0, TOGGLE) A button that stays pressed: Bold, Pin, "Show timing", a filter that is a single
 // action. It is a Button with aria-pressed:
@@ -21,6 +22,5 @@ export interface ToggleButtonProps {
 }
 
 export function ToggleButton(props: ToggleButtonProps): JSX.Element {
-  void props;
-  throw new Error("not implemented");
+  return <ToggleItem {...props} role={undefined} />;
 }

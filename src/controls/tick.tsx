@@ -1,6 +1,7 @@
 import { useId } from "react";
 import { CheckInput } from "./check_input";
 import { FieldContext } from "./field_context";
+import type { SaveState } from "./save_state";
 
 // (design system 0.2.0) THE on/off control: a row with the name and an optional detail on the left
 // and a round check on the right (22 px, --p when on, a line ring when off). The whole row toggles.
@@ -21,6 +22,11 @@ export function Tick({
   checked: boolean;
   disabled?: boolean;
   onToggle: () => void;
+  // (0.4.0, SAVE) The save state: the SaveMark at the right edge of the row (save_mark.tsx).
+  save?: SaveState;
+  // (0.4.0, SAVEGROUP) In a SaveGroup: the draft differs from the saved value. Draws an 8 px
+  // --ai dot in the save slot, with the screen-reader word "Unsaved".
+  unsaved?: boolean;
 }): JSX.Element {
   const id = useId();
 

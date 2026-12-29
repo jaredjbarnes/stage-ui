@@ -1,5 +1,8 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useId } from "react";
 import type { DisclosureSource } from "./disclosure_source";
+import { ErrorTip } from "./error_tip";
+import { Icon } from "./icon";
+import { useDisclosureState } from "./use_disclosure_state";
 
 // (0.4.0, ACCORDION) The accordion INSIDE a FormGroup: a row that looks like NavRow, but its chevron
 // turns down (rotate(90deg)) and its child rows open in place, under it, in the same card.
@@ -35,7 +38,46 @@ export type DisclosureRowProps = {
   children: ReactNode;
 };
 
-export function DisclosureRow(props: DisclosureRowProps): JSX.Element {
-  void props;
-  throw new Error("not implemented");
+export function DisclosureRow({
+  label,
+  summary,
+  error,
+  disabled = false,
+  defaultOpen = false,
+  source,
+  children,
+}: DisclosureRowProps): JSX.Element {
+  const id = useId();
+  const { open, toggle } = useDisclosureState(source, defaultOpen);
+  const invalid = error != null && error !== "";
+
+  return (
+    <>
+      <div className={`fr disc${invalid ? " bad" : ""}${open ? " open" : ""}`}>
+        {invalid ? <ErrorTip rowId={id} label={label} text={error} /> : null}
+        <button
+          type="button"
+          className="disc-btn ring-in"
+          id={`${id}-head`}
+          aria-expanded={open}
+          aria-controls={`${id}-rows`}
+          disabled={disabled}
+          onClick={toggle}
+        >
+          <span className="l">{label}</span>
+          {summary != null ? <span className="v">{summary}</span> : null}
+          <Icon name="chev" size={16} className="disc-chev" />
+        </button>
+      </div>
+      <div
+        className="fsub"
+        id={`${id}-rows`}
+        role="region"
+        aria-labelledby={`${id}-head`}
+        hidden={!open}
+      >
+        {children}
+      </div>
+    </>
+  );
 }

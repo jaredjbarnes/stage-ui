@@ -7,7 +7,25 @@
 export type MeasureTextWidth = (text: string, font: string) => number | null;
 
 export const measureTextWidth: MeasureTextWidth = (text, font) => {
-  void text;
-  void font;
-  throw new Error("not implemented");
+  const context = contextOf();
+
+  if (context == null) return null;
+  context.font = font;
+
+  return context.measureText(text).width;
 };
+
+// The one 2D context of the module, made at the first call. Null when no canvas exists (no DOM).
+let context: CanvasRenderingContext2D | null | undefined;
+
+function contextOf(): CanvasRenderingContext2D | null {
+  if (context !== undefined) return context;
+  try {
+    context =
+      typeof document === "undefined" ? null : document.createElement("canvas").getContext("2d");
+  } catch {
+    context = null;
+  }
+
+  return context;
+}

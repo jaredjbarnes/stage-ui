@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { FocusEvent, KeyboardEvent, ReactNode } from "react";
 import { Icon, type IconName } from "./icon";
 
 // (design system 0.2.0) The one button. Each press control of an app is a Button, a Chip, a
@@ -42,7 +42,7 @@ export type ButtonKind = "primary" | "secondary" | "ghost" | "danger";
 export type ButtonSize = "md" | "sm" | "xs";
 
 // The icon of each size of the scale.
-const ICON_SIZE: Record<ButtonSize, number> = { md: 20, sm: 18, xs: 16 };
+export const ICON_SIZE: Record<ButtonSize, number> = { md: 20, sm: 18, xs: 16 };
 
 export interface ButtonProps {
   label: string;
@@ -92,6 +92,9 @@ export function Button({
       disabled={disabled}
       // A busy button keeps its focus and its label, but a press does nothing.
       onClick={busy ? undefined : onClick}
+      onKeyDown={disabled || busy ? undefined : pressOnKey}
+      onKeyUp={releaseOnKey}
+      onBlur={release}
     >
       {busy ? (
         <span className="spin" aria-hidden="true" />
@@ -102,4 +105,23 @@ export function Button({
       {trailing}
     </button>
   );
+}
+
+// (0.4.0, PRESS) The keys that press a button. Enter gives no :active, so data-pressed shows the
+// press for both. The attribute is written on the element: no state, no render.
+const PRESS_KEYS = new Set(["Enter", " "]);
+
+function pressOnKey(event: KeyboardEvent<HTMLButtonElement>): void {
+  const button = event.currentTarget;
+
+  if (!PRESS_KEYS.has(event.key) || button.hasAttribute("data-pressed")) return;
+  button.setAttribute("data-pressed", "");
+}
+
+function releaseOnKey(event: KeyboardEvent<HTMLButtonElement>): void {
+  if (PRESS_KEYS.has(event.key)) event.currentTarget.removeAttribute("data-pressed");
+}
+
+function release(event: FocusEvent<HTMLButtonElement>): void {
+  event.currentTarget.removeAttribute("data-pressed");
 }

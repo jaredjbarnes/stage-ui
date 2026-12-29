@@ -3,6 +3,7 @@ import { FieldLabel } from "./field_label";
 import { describedByOf } from "./field_note";
 import { FieldContext } from "./field_context";
 import { SelectInput } from "./select_input";
+import type { SaveState } from "./save_state";
 
 // (design system 0.2.0) A choice from a list, in a form: a row with the label left and the chosen
 // value right; the native select covers the whole row, so a click anywhere opens it (the stage-ui
@@ -24,6 +25,12 @@ export interface SelectOption<K extends string> {
 }
 
 export interface SelectRowProps<K extends string> {
+  // (0.4.0, SAVE) The save state of this input: the SaveMark at the right edge (save_mark.tsx).
+  // Absent: no slot, the 0.3.x markup.
+  save?: SaveState;
+  // (0.4.0, SAVEGROUP) In a SaveGroup: the draft differs from the saved value. Draws an 8 px
+  // --ai dot in the save slot, with the screen-reader word "Unsaved".
+  unsaved?: boolean;
   label: string;
   value: K;
   options: readonly SelectOption<K>[];

@@ -1,4 +1,4 @@
-import type { IBroadcast } from "@j13b/state/core";
+import { type IBroadcast, Signal } from "@j13b/state/core";
 
 // (0.4.0, ACCORDION) The state of a set of disclosures where at most ONE is open (an accordion in
 // the strict sense). Give the same presenter and a key to each DisclosureRow or DisclosureSection
@@ -7,29 +7,29 @@ import type { IBroadcast } from "@j13b/state/core";
 //   handleToggle(key) key open -> null; else -> key (the other one closes).
 //   handleOpen(key)   -> key.    handleClose() -> null.
 export class OneOpenPresenter {
+  private readonly _openKey: Signal<string | null>;
+
   constructor(initialKey: string | null = null) {
-    void initialKey;
+    this._openKey = new Signal<string | null>(initialKey);
   }
 
   get openKeyBroadcast(): IBroadcast<string | null> {
-    throw new Error("not implemented");
+    return this._openKey.broadcast;
   }
 
   handleToggle(key: string): void {
-    void key;
-    throw new Error("not implemented");
+    this._openKey.set(this._openKey.get() === key ? null : key);
   }
 
   handleOpen(key: string): void {
-    void key;
-    throw new Error("not implemented");
+    this._openKey.set(key);
   }
 
   handleClose(): void {
-    throw new Error("not implemented");
+    this._openKey.set(null);
   }
 
   dispose(): void {
-    throw new Error("not implemented");
+    this._openKey.dispose();
   }
 }

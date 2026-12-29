@@ -1,4 +1,10 @@
+import { type KeyboardEvent, useRef } from "react";
 import type { IconName } from "./icon";
+import { rovingIndexOf } from "./roving_index_of";
+import type { SaveState } from "./save_state";
+import { ToggleButton } from "./toggle_button";
+import { ToggleItem } from "./toggle_item";
+import { toggledValues } from "./toggled_values";
 
 // (0.4.0, TOGGLE) A row of ToggleButtons for ONE value or for a SET of values. Not Segmented:
 // Segmented switches between views (role tablist); a ToggleGroup chooses a value of a setting or a
@@ -19,6 +25,8 @@ export interface ToggleOption<K extends string> {
 }
 
 interface ToggleGroupBase<K extends string> {
+  // (0.4.0, SAVE) The save state: the SaveMark at the right edge (save_mark.tsx). Absent: no slot.
+  save?: SaveState;
   label: string;
   options: readonly ToggleOption<K>[];
   size?: "md" | "sm" | "xs";
@@ -42,6 +50,89 @@ export type ToggleGroupProps<K extends string> =
   | MultipleToggleGroupProps<K>;
 
 export function ToggleGroup<K extends string>(props: ToggleGroupProps<K>): JSX.Element {
-  void props;
-  throw new Error("not implemented");
+  return props.mode === "single" ? <SingleGroup {...props} /> : <MultipleGroup {...props} />;
+}
+
+function groupClass(size: "md" | "sm" | "xs"): string {
+  return size === "md" ? "tgroup" : `tgroup ${size}`;
+}
+
+// A radio group: one value, a roving tabIndex, the arrows move the focus and choose.
+function SingleGroup<K extends string>({
+  label,
+  options,
+  size = "md",
+  disabled = false,
+  value,
+  onChange,
+}: SingleToggleGroupProps<K>): JSX.Element {
+  const buttons = useRef<(HTMLButtonElement | null)[]>([]);
+  const chosen = options.findIndex(({ key }) => key === value);
+  const tabStop = chosen < 0 ? 0 : chosen;
+  // A press of the chosen item does nothing: a radio group always has one value.
+  const choose = (key: K) => {
+    if (key !== value) onChange(key);
+  };
+
+  const handleKey = (event: KeyboardEvent<HTMLButtonElement>, at: number) => {
+    const element = event.currentTarget;
+    const rtl = element.ownerDocument.defaultView?.getComputedStyle(element).direction === "rtl";
+    const next = rovingIndexOf(options.length, at, event.key, rtl);
+    const target = next == null ? undefined : options[next];
+
+    if (next == null || target == null) return;
+    event.preventDefault();
+    buttons.current[next]?.focus();
+    choose(target.key);
+  };
+
+  return (
+    <div role="radiogroup" aria-label={label} className={groupClass(size)}>
+      {options.map((option, at) => (
+        <ToggleItem
+          key={option.key}
+          role="radio"
+          label={option.label}
+          icon={option.icon}
+          size={size}
+          disabled={disabled}
+          pressed={option.key === value}
+          tabIndex={at === tabStop ? 0 : -1}
+          onToggle={() => choose(option.key)}
+          onKeyDown={(event) => handleKey(event, at)}
+          buttonRef={(element) => {
+            buttons.current[at] = element;
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+// A group of ToggleButtons: a set of values, each button in the Tab order.
+function MultipleGroup<K extends string>({
+  label,
+  options,
+  size = "md",
+  disabled = false,
+  values,
+  onChange,
+}: MultipleToggleGroupProps<K>): JSX.Element {
+  const keys = options.map(({ key }) => key);
+
+  return (
+    <div role="group" aria-label={label} className={groupClass(size)}>
+      {options.map((option) => (
+        <ToggleButton
+          key={option.key}
+          label={option.label}
+          icon={option.icon}
+          size={size}
+          disabled={disabled}
+          pressed={values.includes(option.key)}
+          onToggle={() => onChange(toggledValues(values, option.key, keys))}
+        />
+      ))}
+    </div>
+  );
 }

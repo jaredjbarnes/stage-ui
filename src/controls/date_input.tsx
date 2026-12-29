@@ -346,21 +346,25 @@ function Calendar({ picker, value, clearable, min, max, onPick, onClear }: Calen
           <span className="sr"> {month.year}</span>
         </span>
         {/* (0.3.0) The year: the focus stays here after a change, as on the month buttons. */}
-        <select
-          className="cal-year"
-          aria-label="Year"
-          value={month.year}
-          onChange={(event) => {
-            focusIsOurs.current = false;
-            picker.handleYear(Number(event.target.value));
-          }}
-        >
-          {years.map((year) => (
-            <option key={year} value={year}>
-              {year}
-            </option>
-          ))}
-        </select>
+        {/* (0.4.0, YEAR) Our own chevron, with room: the native arrow sat on the year text. */}
+        <span className="cal-yearbox">
+          <select
+            className="cal-year"
+            aria-label="Year"
+            value={month.year}
+            onChange={(event) => {
+              focusIsOurs.current = false;
+              picker.handleYear(Number(event.target.value));
+            }}
+          >
+            {years.map((year) => (
+              <option key={year} value={year}>
+                {year}
+              </option>
+            ))}
+          </select>
+          <Icon name="down" size={14} />
+        </span>
         <Button
           label="Next month"
           kind="ghost"

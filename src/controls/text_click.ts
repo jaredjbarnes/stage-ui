@@ -33,6 +33,8 @@ export interface TextClick {
 }
 
 export function textClickAction(click: TextClick): TextClickAction {
-  void click;
-  throw new Error("not implemented");
+  const pastText = click.textWidth != null && click.clickX > click.textWidth + PAST_TEXT_SLACK_PX;
+  const firstPlainClick = !click.wasFocused && click.collapsed && !click.shift && click.primary;
+
+  return firstPlainClick && click.valueLength > 0 && pastText ? "select_all" : "native";
 }

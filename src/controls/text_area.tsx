@@ -3,6 +3,8 @@ import { FieldContext } from "./field_context";
 import { FieldLabel } from "./field_label";
 import { describedByOf } from "./field_note";
 import { TextAreaInput } from "./text_area_input";
+import type { SaveState } from "./save_state";
+import { useFrameClick } from "./use_frame_click";
 
 // (design system 0.2.0) Multi-line text in a form. It is a row of a FormGroup with the label ABOVE
 // the text (the one stacked field). Rules:
@@ -26,6 +28,9 @@ import { TextAreaInput } from "./text_area_input";
 //   autoFocus   true: the textarea gets the focus one time, when it mounts, with preventScroll.
 //               (Rev 1b) The same use rules as TextInput autoFocus.
 export interface TextAreaProps {
+  // (0.4.0, SAVE) The save state of this input: the SaveMark at the right edge (save_mark.tsx).
+  // Absent: no slot, the 0.3.x markup.
+  save?: SaveState;
   label: string;
   value: string;
   placeholder?: string;
@@ -71,9 +76,13 @@ export function TextArea({
 }: TextAreaProps): JSX.Element {
   const id = useId();
   const invalid = error != null && error !== "";
+  const onFramePress = useFrameClick(disabled === true);
 
   return (
-    <div className={`fr stack ring-in-within${invalid ? " bad" : ""}${disabled ? " off" : ""}`}>
+    <div
+      className={`fr stack ring-in-within${invalid ? " bad" : ""}${disabled ? " off" : ""}`}
+      onPointerDown={onFramePress}
+    >
       <div className="fhead">
         <FieldLabel rowId={id} label={label} description={description} error={error} />
       </div>
