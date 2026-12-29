@@ -1,6 +1,7 @@
 import { useId } from "react";
 import { FieldContext } from "./field_context";
 import { ErrorTip } from "./error_tip";
+import { describedByOf } from "./field_note";
 import { retryAction } from "./field_label";
 import { RowMarks } from "./row_marks";
 import type { SaveState } from "./save_state";
@@ -52,12 +53,18 @@ export function Switch({ label, detail, on, disabled, onToggle, unsaved = false,
         <ErrorTip rowId={id} label={label} text={shown.text} action={retryAction(shown.retry)} />
       ) : null}
       <span className="tx">
-        <span className="l">{label}</span>
+        <span className="l" id={`${id}-label`}>
+          {label}
+        </span>
         {detail != null ? <span className="d">{detail}</span> : null}
       </span>
       <FieldContext.Provider value={{ invalid: false, disabled: disabled === true }}>
-        <SwitchInput id={id} on={on} onToggle={onToggle} />
+        <SwitchInput id={id} labelledBy={`${id}-label`} describedBy={describedByOf(id, undefined, shown?.text)} on={on} onToggle={onToggle} />
       </FieldContext.Provider>
+      {/* (D23) The failed-save voice of the row: always present, so a change is said once. */}
+      <span id={`${id}-error`} className="sr" aria-live="polite">
+        {shown?.text ?? ""}
+      </span>
       <RowMarks save={save} unsaved={unsaved} />
     </label>
   );

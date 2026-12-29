@@ -17,7 +17,7 @@ export const readTextBox: ReadTextBox = (input) => {
 
   return {
     side: textAlignOf(style.textAlign, style.direction),
-    contentLeft: input.getBoundingClientRect().left + paddingLeft,
+    contentLeft: input.getBoundingClientRect().left + input.clientLeft + paddingLeft,
     contentWidth: input.clientWidth - paddingLeft - paddingRight,
     scrollLeft: input.scrollLeft,
     font: fontOf(style),

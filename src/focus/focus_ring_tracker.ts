@@ -51,11 +51,22 @@ export function trackFocusRing(doc: FocusRingDocument): () => void {
     host.removeAttribute(FOCUS_RING_ATTRIBUTE);
     marked.delete(host);
   };
+  // (S-C05) A removed or disabled focus may send no focusout. So each input first drops the marks
+  // of hosts that are gone or no longer hold the focus.
+  const dropStale = () => {
+    const active = doc.activeElement;
+
+    for (const host of [...marked]) {
+      if (!host.isConnected || active == null || !host.contains(active)) unmark(host);
+    }
+  };
   const onKeyDown = () => {
+    dropStale();
     lastInput = "keyboard";
   };
   // A press inside a marked host changes nothing: the mark stays until the focus leaves it.
   const onPointerDown = () => {
+    dropStale();
     lastInput = "pointer";
   };
   const onFocusIn = (event: Event) => {

@@ -23,7 +23,7 @@ export interface CheckInputProps {
   onToggle: () => void;
 }
 
-export function CheckInput({ id, describedBy, checked, onToggle }: CheckInputProps): JSX.Element {
+export function CheckInput({ id, describedBy, labelledBy, checked, onToggle }: CheckInputProps): JSX.Element {
   const field = useFieldState();
 
   return (
@@ -35,6 +35,7 @@ export function CheckInput({ id, describedBy, checked, onToggle }: CheckInputPro
         checked={checked}
         disabled={field.disabled}
         aria-invalid={field.invalid ? true : undefined}
+        aria-labelledby={labelledBy}
         aria-describedby={describedBy}
         onChange={() => onToggle()}
       />

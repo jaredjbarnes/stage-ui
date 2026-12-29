@@ -25,13 +25,14 @@ export class SaveOverlayPresenter {
   private _entered = true;
   // An outcome that came before the entry ended. It shows at handleEnterEnd.
   private _pending: SaveOverlayStep | null = null;
+  private readonly _entry = new Signal<number>(0);
 
   // (review part c, S-C01, CHANGE) The number of the current entry: 0 at the start, +1 at each
   // saving that starts an entry (from idle, done or bad; not a saving while busy). The view keys
   // span.sword on it, so each entry is a NEW element and its entry animation always plays, even when
   // done and a new saving land in one frame with no style recalc (busy -> busy for the browser).
   get entryBroadcast(): IBroadcast<number> {
-    throw new Error("not implemented");
+    return this._entry.broadcast;
   }
 
   get stepBroadcast(): IBroadcast<SaveOverlayStep> {
@@ -56,6 +57,7 @@ export class SaveOverlayPresenter {
         // A new save starts a new entry and drops an outcome that waited for the old one.
         this._pending = null;
         this._entered = false;
+        this._entry.set(this._entry.get() + 1);
         this._step.set("busy");
         return;
       case "saved":
@@ -78,6 +80,7 @@ export class SaveOverlayPresenter {
   dispose(): void {
     this._pending = null;
     this._step.dispose();
+    this._entry.dispose();
   }
 
   // An outcome shows now when the entry ended; else it waits for the end of the entry.

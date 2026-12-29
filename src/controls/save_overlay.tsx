@@ -16,6 +16,9 @@ export interface SaveOverlayProps {
 export function SaveOverlay({ save, voice }: SaveOverlayProps): JSX.Element {
   const [overlay] = useState(() => new SaveOverlayPresenter());
   const step = useSignalValue(overlay.stepBroadcast);
+  // (S-C01) The number of the entry: the key of span.sword, so each entry is a new element and its
+  // entry animation always plays.
+  const entry = useSignalValue(overlay.entryBroadcast);
   const word = useRef<HTMLSpanElement>(null);
 
   useEffect(() => () => overlay.dispose(), [overlay]);
@@ -27,12 +30,13 @@ export function SaveOverlay({ save, voice }: SaveOverlayProps): JSX.Element {
   // all), no animationend comes: the view ends the entry at once, so an outcome never waits.
   useLayoutEffect(() => {
     if (step === "busy" && !hasAnimation(word.current)) overlay.handleEnterEnd();
-  }, [overlay, step]);
+  }, [overlay, step, entry]);
 
   return (
     <span className={`smark${STEP_CLASS[step]}`}>
       <span className="sveil" />
       <span
+        key={entry}
         ref={word}
         className="sword"
         aria-hidden="true"

@@ -2077,12 +2077,13 @@ div.bare.ghost {
 }
 
 div.bare.ghost:not(.off):not(:has(> .tk)):not(:has(> .sw)):hover,
-div.bare.ghost:not(.off):focus-within {
+div.bare.ghost:not(.off):not(:has(> .tk)):not(:has(> .sw)):focus-within {
   background: var(--raise);
   color: var(--ink);
 }
 
-div.bare.ghost.bad {
+/* (D23, BUG-C04) A bare toggle (.tk or .sw) has no ghost surface: no hover, focus or error fill. */
+div.bare.ghost.bad:not(:has(> .tk)):not(:has(> .sw)) {
   border-color: var(--bad);
 }
 

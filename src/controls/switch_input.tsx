@@ -20,7 +20,7 @@ export interface SwitchInputProps {
   onToggle: () => void;
 }
 
-export function SwitchInput({ id, describedBy, on, onToggle }: SwitchInputProps): JSX.Element {
+export function SwitchInput({ id, describedBy, labelledBy, on, onToggle }: SwitchInputProps): JSX.Element {
   const field = useFieldState();
 
   return (
@@ -33,6 +33,7 @@ export function SwitchInput({ id, describedBy, on, onToggle }: SwitchInputProps)
         checked={on}
         aria-checked={on}
         disabled={field.disabled}
+        aria-labelledby={labelledBy}
         aria-describedby={describedBy}
         onChange={() => onToggle()}
       />

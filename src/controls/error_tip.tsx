@@ -33,8 +33,24 @@ export function ErrorTip({ rowId, label, text, action }: ErrorTipProps): JSX.Ele
       label={`Error: ${label}`}
       text={text}
       tone="bad"
-      action={action}
+      action={action == null ? undefined : focusingRow(rowId, action)}
       className={action == null ? undefined : "from-save"}
     />
   );
+}
+
+// (D23, BUG-C03) The action, with a focus move to the control of the row first.
+function focusingRow(rowId: string, action: TipAction): TipAction {
+  return {
+    label: action.label,
+    onClick: () => {
+      const control = document.getElementById(rowId);
+      if (control != null && !isDisabled(control)) control.focus();
+      action.onClick();
+    },
+  };
+}
+
+function isDisabled(element: HTMLElement): boolean {
+  return "disabled" in element && element.disabled === true;
 }
