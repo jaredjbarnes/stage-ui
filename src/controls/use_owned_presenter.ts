@@ -17,6 +17,20 @@ import type { DependencyList } from "react";
 //     cleanup of the committed effect.
 //   - Each instance that make() gave is disposed exactly once, at the latest at unmount.
 //   - make() may give null (a view that uses a given presenter, popover_menu.tsx): nothing to dispose.
+// (D33b, Jared: "it disposes once and creates twice") make() runs DURING RENDER (the first render
+// and a render with new deps). StrictMode renders twice and keeps one result, so a copy that React
+// drops can exist: it is never claimed and never disposed. That is safe ONLY because of this rule:
+//   A PRESENTER CONSTRUCTOR DOES NO OUTSIDE WORK. No timer (no schedule call), no listener on
+//   document or window, no subscription to an object that it did not make, no fetch, no write to a
+//   shared object. Its work starts with a command (handleSave, handlePlay, handleToggle ...),
+//   which a view calls only after the claim. A subscription to a child that the constructor made
+//   (SavePlayerPresenter to its SaveStatusPresenter) is allowed: the two are dropped together.
+//   Checked at D33b: SaveOverlayPresenter, DisclosurePresenter, SaveStatusPresenter,
+//   SavePlayerPresenter, DatePickerPresenter (reads today(), a read only), TimePickerPresenter.
+// So a dropped copy is garbage, and only a claimed instance needs a dispose. A new presenter that
+// needs outside work at its start does it in a command, never in its constructor.
+// Rejected: a hook that never makes during render (the first paint has no presenter, and every
+// view needs a null path).
 // Users: save_overlay.tsx, tip_button.tsx, use_disclosure_state.ts, popover_menu.tsx,
 // date_input.tsx (deps [min, max, direction]), time_input.tsx (its deps), and the gallery players.
 // Rejected: dispose that can start again (each presenter would need a restart path, and a missed
