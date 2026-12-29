@@ -46,11 +46,25 @@
   --r-md: 12px;
   --r-lg: 16px;
   --r-pill: 999px;
-  --h-sm: 40px;
-  --h-md: 48px;
+  /* (0.3.1, SIZE) ONE control size scale, shared by Button, the bare inputs (BareField),
+     SearchField list, the icon button, Chip and Segmented. Jared: "make the height consistent,
+     so lets go with 44 ... make the buttons the same size too". Each size: height, radius
+     (half the height: a pill), side padding and text. base.css uses these vars, no literal px. */
+  --h-md: 44px;
+  --h-sm: 36px;
+  --h-xs: 32px;
+  --ctl-r-md: 22px;
+  --ctl-r-sm: 18px;
+  --ctl-r-xs: 16px;
+  --ctl-px-md: 18px;
+  --ctl-px-sm: 14px;
+  --ctl-px-xs: 12px;
+  --ctl-t-md: 15px;
+  --ctl-t-sm: 14px;
+  --ctl-t-xs: 13px;
   --h-row: 50px;
   --h-lrow: 60px;
-  --h-field: 44px;
+  --h-field: var(--h-md);
   --e1: var(--raise);
   --e2: var(--raise2);
   --e-pop: var(--pop);
@@ -138,7 +152,12 @@ p {
  * SCALES (new tokens): --s1 4px, --s2 8px, --s3 12px, --s4 16px, --s5 24px, --s6 32px;
  *   type --t-xs 12px, --t-sm 13px, --t-md 15px, --t-lg 17px, --t-h2 22px, --t-h1 30px;
  *   radius --r-sm 8px, --r-md 12px, --r-lg 16px, --r-pill 999px;
- *   heights --h-sm 40px, --h-md 48px, --h-row 50px, --h-lrow 60px, --h-field 44px;
+ *   heights --h-row 50px, --h-lrow 60px, --h-field = --h-md;
+ *   (0.3.1) the control scale: md 44/22/18/15, sm 36/18/14/14, xs 32/16/12/13 (height, radius,
+ *   side padding, text): --h-*, --ctl-r-*, --ctl-px-*, --ctl-t-*. Who uses which size:
+ *     md  Button md (was 48), BareField md, SearchField list, .ib
+ *     sm  Button sm (was 40), BareField sm, Chip, Segmented
+ *     xs  Button xs (new), BareField xs, Chip sm (was 30), Segmented sm, .ib.sm
  *   elevation --e1 (raise), --e2 (raise2), --e-pop (popover: --pop + shadow 0 12px 40px #0008);
  *   motion --ease, --d-fast 120ms, --d-move 240ms; reduced motion: no sweep, a still light ring.
  * Dark only in 0.2.0. A light theme (0.4.0) overrides only the color tokens.

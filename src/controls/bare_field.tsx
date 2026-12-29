@@ -30,9 +30,8 @@ import type { ReactNode } from "react";
 // - No description and no InfoTip: a bare control has no room for help. Use a FieldRow for that.
 // - LOOK (Jared: "outside the row, it looks like the buttons and search inputs"): a bare control
 //   has its OWN look, the look of Button and SearchField. The row look does not change.
-//     md (default): the size of Button md: 48 px high, radius 24 px, padding 0 22 px, 15 px text.
-//     sm:           the size of Button sm: 40 px high, radius 20 px, padding 0 16 px, 14 px text
-//                   (toolbars and page headers: the calendar filter, beside the week Buttons).
+//     md (default), sm, xs: the control scale (see BareFieldSize below), the same as Button.
+//                   sm for toolbars and page headers (the calendar filter, beside the week Buttons).
 //     border 1 px var(--line2) (as .btn and .field); text var(--ink), left-aligned, sans.
 //     A CHOOSER (SelectInput, DateInput, CheckInput, Swatches) has the Button surface:
 //       background transparent, var(--raise) on hover. `.bare select` covers the frame, so a
@@ -54,7 +53,17 @@ import type { ReactNode } from "react";
 //   Rejected: a headless core with two skinned components for each control (two markups to keep in
 //   step, twice the exports); a context or prop variant read by each control (a branch in every
 //   control for a choice that the frame already makes).
-export type BareFieldSize = "md" | "sm";
+// (0.3.1, SIZE) The sizes are the ONE control scale, the same as Button: md 44 px, sm 36 px, xs
+// 32 px (css/tokens.css --h-*, --ctl-r-*, --ctl-px-*, --ctl-t-*). So a bare control and a Button
+// of one size always line up. This replaces the "Button md 48 / sm 40" values above.
+export type BareFieldSize = "md" | "sm" | "xs";
+
+// (0.3.1, QUIET) The surface, a separate axis from size, with the vocabulary of Button kinds:
+//   "default" the surfaces above (chooser = Button secondary, text = SearchField);
+//   "ghost"   the surface of Button ghost: no border, transparent, var(--muted) text; var(--raise)
+//             and var(--ink) on hover and on focus. The error border still shows (var(--bad)).
+// Class `ghost` on the frame. No new token.
+export type BareFieldKind = "default" | "ghost";
 
 export interface BareFieldProps {
   // The accessible name. Required, because nothing else names the control.
@@ -62,6 +71,7 @@ export interface BareFieldProps {
   error?: string | null;
   disabled?: boolean;
   size?: BareFieldSize;
+  kind?: BareFieldKind;
   children: (id: string, describedBy: string | undefined) => ReactNode;
 }
 

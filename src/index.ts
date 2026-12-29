@@ -16,7 +16,12 @@ export { rovingIndexOf } from "./controls/roving_index_of";
 export { type SwatchChoice, Swatches, type SwatchesProps } from "./controls/swatches";
 export { type SelectOption, SelectRow, type SelectRowProps } from "./controls/select_row";
 // (0.3.1) A control that stands alone: the frame, and the controls that were only parts of a row.
-export { BareField, type BareFieldProps, type BareFieldSize } from "./controls/bare_field";
+export {
+  BareField,
+  type BareFieldKind,
+  type BareFieldProps,
+  type BareFieldSize,
+} from "./controls/bare_field";
 export { SelectInput, type SelectInputProps } from "./controls/select_input";
 export { TextAreaInput, type TextAreaInputProps } from "./controls/text_area_input";
 export { CheckInput, type CheckInputProps } from "./controls/check_input";

@@ -16,7 +16,11 @@ import { Icon, type IconName } from "./icon";
 // Markup: <button type={type} class="btn {kind} {size} ring-in">. type defaults to "button", so a
 // button in a form never submits by chance.
 export type ButtonKind = "primary" | "secondary" | "ghost" | "danger";
-export type ButtonSize = "md" | "sm";
+// (0.3.1, SIZE) The sizes come from the ONE control scale (css/tokens.css): md 44 px (was 48), sm
+// 36 px (was 40), xs 32 px (new: the "back seat" size for dense rows). Class `btn {kind} {size}`;
+// icon 20 px (md), 18 px (sm), 16 px (xs). A quieter surface is the existing kind "ghost", a
+// separate axis from size: <Button kind="ghost" size="sm" …> takes a back seat in both ways.
+export type ButtonSize = "md" | "sm" | "xs";
 
 export interface ButtonProps {
   label: string;
