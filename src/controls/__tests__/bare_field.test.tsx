@@ -8,6 +8,7 @@ import { BareField } from "../bare_field";
 import { Button } from "../button";
 import { CheckInput } from "../check_input";
 import { DateInput } from "../date_input";
+import { MoreMenu } from "../more_menu";
 import { SelectInput } from "../select_input";
 import { SelectRow } from "../select_row";
 import { type SwatchChoice, Swatches } from "../swatches";
@@ -314,5 +315,13 @@ describe("BareField (stage-ui 0.3.1)", () => {
 
     expect((ghost.firstElementChild as HTMLElement).classList.contains("ghost")).toBe(true);
     expect((plain.firstElementChild as HTMLElement).classList.contains("ghost")).toBe(false);
+  });
+
+  it("STAGE-BARE-08: a bare MoreMenu has the class ib flat, not bare", () => {
+    const markup = markupOf(<MoreMenu label="More" bare items={[{ icon: "doc", title: "Open", onSelect: () => {} }]} />);
+    const [trigger] = tagsOf(markup, "button");
+
+    expect(classesOf(trigger ?? "")).toEqual(["ib", "flat"]);
+    expect(classesOf(trigger ?? "")).not.toContain("bare");
   });
 });
