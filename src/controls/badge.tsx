@@ -5,6 +5,11 @@ import { badgeTextOf } from "./badge_text";
 // shown: the count; "99+" above 99. count 0 or less: nothing is drawn (null).
 // tone "attention": the --ai fill (a count that asks for the person); "default": var(--raise2)
 // with var(--ink) text. Height 20 px, radius 10, padding 0 7px, 12 px tabular figures.
+// (fix batch, BADGE-WHITE, Jared: "keep our badges white instead of an accent color ... Color makes
+// sense for saving and error ... but not a badge by default") CHANGE: "default" is NEUTRAL WHITE:
+// .badge { background: var(--p); color: var(--onp) } (the fill of a primary button). Colour is
+// opt in: tone "attention" keeps the --ai fill. The stage-ui colour rule: colour only for the save
+// state, an error, and what must pull the eye; everything else is ink, white or grey.
 // `label` says what is counted ("unread"), so a screen reader says "3 unread", not "3".
 // (review part b, BUG-06, CHANGE) <span class="badge" role="img" aria-label=…>: a plain span may
 // not carry a name. The squad tile badge does the same.
