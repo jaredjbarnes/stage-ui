@@ -29,6 +29,14 @@ import type { DependencyList } from "react";
 //   SavePlayerPresenter, DatePickerPresenter (reads today(), a read only), TimePickerPresenter.
 // So a dropped copy is garbage, and only a claimed instance needs a dispose. A new presenter that
 // needs outside work at its start does it in a command, never in its constructor.
+// (C-UI040-09) The claim is a useLayoutEffect, and the hook is called before the view's own
+// effects, so the claim runs before any effect of the view that gives the presenter a command
+// (save_overlay.tsx handleSave is a layout effect). On the StrictMode re-run, an effect of that
+// same pass can still give a command to the copy that the cleanup disposed; the render that
+// follows gives the new instance. So A COMMAND AFTER DISPOSE MUST NOT THROW and must change nothing
+// outside the presenter. (Today a Signal accepts a set after dispose; SaveStatusPresenter returns.)
+// (C-UI040-08) The library controls survive StrictMode today only because Signal.dispose does not
+// block a later set. That is a quirk, not a contract: the hook is the fix, and OWN-03 guards it.
 // Rejected: a hook that never makes during render (the first paint has no presenter, and every
 // view needs a null path).
 // Users: save_overlay.tsx, tip_button.tsx, use_disclosure_state.ts, popover_menu.tsx,
