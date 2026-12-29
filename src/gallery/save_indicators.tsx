@@ -21,7 +21,7 @@ import { SavePlayerPresenter } from "./save_player_presenter";
 // <section className="dg-entry" id="save-indicators" aria-label="Save Indicators"> with
 // <h2 className="h2">Save Indicators</h2>, when `release` is absent or "0.4.0".
 // Parts, in this order, each with a cap line:
-//   1. "Play a save": SavePlayerControls over ONE SavePlayerPresenter (useOwnedPresenter). Every
+//   1. "Play a save": SavePlayerControls over ONE SavePlayerPresenter, the prop `player` (D34: gallery.saveIndicators, built at the root; no useOwnedPresenter). Every
 //      surface in part 2 takes its `save`.
 //   2. "Every surface": a FormGroup with a FieldRow (TextInput), a SelectRow, a TextArea row (the
 //      disc on the label line) and a Tick row; a SaveGroup "Limits" with two FieldRows (its quiet

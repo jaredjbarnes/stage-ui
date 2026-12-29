@@ -11,6 +11,9 @@ import { SaveIndicators } from "./save_indicators";
 // src/testing and an app reads this one.
 export type GalleryRelease = "0.2.0" | "0.3.0" | "0.3.1" | "0.4.0";
 
+// (D34, TO BUILD) DesignGallery takes `gallery: GalleryPresenter` (required; built by the host at
+// its root). It gives gallery.saveIndicators to <SaveIndicators player={...} />, and gives
+// `gallery` to each sample: GallerySample becomes (state, gallery) => ReactNode.
 export function DesignGallery({ release }: { release?: GalleryRelease }): JSX.Element {
   const entries = GALLERY_CATALOG.filter((entry) => release == null || entry.release === release);
 

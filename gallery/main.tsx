@@ -12,6 +12,9 @@ if (root == null) throw new Error("The gallery page has no #root element.");
 root.style.overflow = "auto";
 // (D17) The sticky focus ring: installed once at the root of the page, for the life of the page.
 trackFocusRing(document);
+// (D34, TO BUILD) The gallery root presenter: built here once, outside React, for the life of the
+// page: const gallery = new GalleryPresenter(); then <DesignGallery gallery={gallery} />.
+// index.ts exports GalleryPresenter (and GalleryPresenterConfig) next to DesignGallery.
 createRoot(root).render(
   <StrictMode>
     <DesignGallery />

@@ -1,3 +1,5 @@
+// (D34, TO BUILD) The cycle takes its player as a prop (gallery.rangeCycle): RangeInputSample
+// gets { state, gallery }. Remove useOwnedPresenter here.
 // (D31, Jared: "make an example of the saving cycle so I can see it on that page") The
 // RangeInput sample also shows the save cycle: a FieldRow "Volume" and a BareField sm range that
 // take `save` from one SavePlayerPresenter, and the player controls (Play, Succeeds / Fails, Save

@@ -46,7 +46,11 @@ import { type DependencyList, useLayoutEffect, useState } from "react";
 // block a later set. That is a quirk, not a contract: the hook is the fix, and OWN-03 guards it.
 // Rejected: a hook that never makes during render (the first paint has no presenter, and every
 // view needs a null path).
-// Users: save_overlay.tsx, tip_button.tsx, use_disclosure_state.ts, popover_menu.tsx,
+// (D34, Jared) LIMIT: this hook is ONLY for an embedded library control, a control that looks
+// prop-driven and simple but hides complex state (where a native element should exist and does
+// not). Anything else builds its presenters at its root, outside React, and passes them down as
+// props: the gallery (GalleryPresenter), and every app. Do not use it in src/gallery.
+// Users (the six embedded controls): save_overlay.tsx, tip_button.tsx, use_disclosure_state.ts, popover_menu.tsx,
 // date_input.tsx (deps [min, max, direction]), time_input.tsx (its deps), and the gallery players.
 // Rejected: dispose that can start again (each presenter would need a restart path, and a missed
 // one is a dead control again); a dispose on a later microtask (a test must wait to see it).
