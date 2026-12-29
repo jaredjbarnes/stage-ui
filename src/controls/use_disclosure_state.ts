@@ -1,8 +1,8 @@
 import { useSignalValue } from "@j13b/react-state";
 import { derive, type IBroadcast } from "@j13b/state/core";
-import { useEffect, useState } from "react";
 import { DisclosurePresenter } from "./disclosure_presenter";
 import type { DisclosureSource } from "./disclosure_source";
+import { useOwnedPresenter } from "./use_owned_presenter";
 
 // (0.4.0, ACCORDION) The open state of a DisclosureRow or a DisclosureSection. The source is read
 // ONCE, when the component is built, and gives one handle; later renders only read the handle. So
@@ -16,13 +16,12 @@ export function useDisclosureState(
   source: DisclosureSource | undefined,
   defaultOpen: boolean
 ): DisclosureState {
-  const [handle] = useState(() => handleOf(source, defaultOpen));
+  const handle = useOwnedPresenter(() => handleOf(source, defaultOpen));
   const open = useSignalValue(handle.open);
 
   // Only what the component made is the component's to dispose.
   // (D33, TO BUILD) StrictMode kills this presenter: make it with useOwnedPresenter
   // (use_owned_presenter.ts) and remove this effect and the useState or useMemo.
-  useEffect(() => () => handle.dispose(), [handle]);
 
   return { open, toggle: handle.toggle };
 }

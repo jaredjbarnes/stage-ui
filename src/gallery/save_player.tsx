@@ -1,5 +1,5 @@
 import { useSignalValue } from "@j13b/react-state";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { BareField } from "../controls/bare_field";
 import { FieldRow } from "../controls/field_row";
 import { FormGroup } from "../controls/form_group";
@@ -9,6 +9,7 @@ import { Tick } from "../controls/tick";
 import { BareTogglesOnSave } from "./bare_toggles_on_save";
 import { SavePlayerControls } from "./save_player_controls";
 import { SavePlayerPresenter } from "./save_player_presenter";
+import { useOwnedPresenter } from "../controls/use_owned_presenter";
 
 // (TO BUILD, D32, BTOG-06) The player also shows a BareField with a CheckInput and a BareField
 // with a SwitchInput, each at md, sm and xs, on the same save state, so Jared can hand-check that
@@ -17,14 +18,13 @@ import { SavePlayerPresenter } from "./save_player_presenter";
 // Succeeds / Fails picks the answer; "Save time" sets the wait (0 to 5 s). A FieldRow, a BareField,
 // a Tick and a SaveGroup all show the one save state of the player. Gallery code only.
 export function SavePlayer() {
-  const [player] = useState(() => new SavePlayerPresenter());
+  const player = useOwnedPresenter(() => new SavePlayerPresenter());
   const save = useSignalValue(player.saveBroadcast);
   const [title, setTitle] = useState("Weekly review");
   const [mute, setMute] = useState(false);
 
   // (D33, TO BUILD) StrictMode kills this presenter: make it with useOwnedPresenter
   // (use_owned_presenter.ts) and remove this effect and the useState or useMemo.
-  useEffect(() => () => player.dispose(), [player]);
 
   return (
     <div className="col" style={{ gap: 12 }}>

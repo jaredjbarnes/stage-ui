@@ -1,8 +1,9 @@
 import { useSignalValue } from "@j13b/react-state";
-import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type ReactNode, useLayoutEffect, useRef } from "react";
 import { Icon } from "./icon";
 import { SaveOverlayPresenter, type SaveOverlayStep } from "./save_overlay_presenter";
 import type { SaveState } from "./save_state";
+import { useOwnedPresenter } from "./use_owned_presenter";
 
 // (0.4.0, SAVE rev 9, review C-UI040-R4) The one internal part of SaveMark and QuietSaveMark: the
 // span.smark with sveil, sword, sdot and serr, driven by a SaveOverlayPresenter. `voice` is the
@@ -58,7 +59,7 @@ export interface SaveOverlayProps {
 }
 
 export function SaveOverlay({ save, voice }: SaveOverlayProps): JSX.Element {
-  const [overlay] = useState(() => new SaveOverlayPresenter());
+  const overlay = useOwnedPresenter(() => new SaveOverlayPresenter());
   const step = useSignalValue(overlay.stepBroadcast);
   // (S-C01) The number of the entry: the key of span.sword, so each entry is a new element and its
   // entry animation always plays.
@@ -67,7 +68,6 @@ export function SaveOverlay({ save, voice }: SaveOverlayProps): JSX.Element {
 
   // (D33, TO BUILD) StrictMode kills this presenter: make it with useOwnedPresenter
   // (use_owned_presenter.ts) and remove this effect and the useState or useMemo.
-  useEffect(() => () => overlay.dispose(), [overlay]);
   // The step follows the save state. A layout effect: the new step draws before the paint.
   useLayoutEffect(() => {
     overlay.handleSave(save);

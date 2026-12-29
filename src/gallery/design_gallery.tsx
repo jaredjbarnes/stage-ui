@@ -1,5 +1,6 @@
 import { GALLERY_CATALOG, type GalleryState } from "../testing/gallery_catalog";
 import { GALLERY_SAMPLES } from "./gallery_samples";
+import { SaveIndicators } from "./save_indicators";
 
 // (design system 0.2.0) The gallery: each component of GALLERY_CATALOG in each of its states. The
 // package page (`npm run gallery`) mounts it, and an app can mount it too (the squad: Platform,
@@ -15,6 +16,8 @@ export function DesignGallery({ release }: { release?: GalleryRelease }): JSX.El
 
   return (
     <div className="dg">
+      {/* (D33) The Save Indicators section comes first. */}
+      {release == null || release === "0.4.0" ? <SaveIndicators /> : null}
       {entries.map((entry) => {
         // (0.3.0) A second entry of one component has its own sample key.
         const key = entry.sample ?? entry.component;

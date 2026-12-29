@@ -1,5 +1,5 @@
 import { useSignalValue } from "@j13b/react-state";
-import { type ChangeEvent, type KeyboardEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { type ChangeEvent, type KeyboardEvent, useCallback, useLayoutEffect, useRef } from "react";
 import { formatTime } from "../clock/format_time";
 import type { HourCycle, IsoTime } from "../clock/iso_time";
 import { DEFAULT_TIME_STEP, type TimeKey, TimePickerPresenter } from "../clock/time_picker_presenter";
@@ -8,6 +8,7 @@ import { Popover } from "../overlay/popover";
 import { busyLockOf } from "./busy_lock";
 import { useFieldState } from "./field_context";
 import { Icon } from "./icon";
+import { useOwnedPresenter } from "./use_owned_presenter";
 
 // (0.4.0, TIME, Jared 2026-12-29: "We need to make a time input too, the built is is just ugly")
 // A time of day, in a FieldRow or a BareField: the sibling of the TYPED DateInput, with the same
@@ -83,7 +84,7 @@ export function TimeInput({
   }, []);
   // Set by a pick or an Escape: the focus goes back to the text box when the list closes.
   const returnFocus = useRef(false);
-  const picker = useMemo(
+  const picker = useOwnedPresenter(
     () => new TimePickerPresenter({ step, min, max, cycle: hourCycle }),
     [step, min, max, hourCycle]
   );
@@ -95,7 +96,6 @@ export function TimeInput({
 
   // (D33, TO BUILD) StrictMode kills this presenter: make it with useOwnedPresenter
   // (use_owned_presenter.ts) and remove this effect and the useState or useMemo.
-  useEffect(() => () => picker.dispose(), [picker]);
   // The text follows the value prop, and drops a text that was not committed.
   useLayoutEffect(() => {
     picker.handleValue(value);

@@ -1,9 +1,10 @@
 import { useSignalValue } from "@j13b/react-state";
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import { Popover } from "../overlay/popover";
 import { Button } from "./button";
 import { DisclosurePresenter } from "./disclosure_presenter";
 import { Icon, type IconName } from "./icon";
+import { useOwnedPresenter } from "./use_owned_presenter";
 
 // (design system 0.2.0, DS-G) The one "icon that opens a short text" of a form row. InfoTip and
 // ErrorTip are this button with a fixed icon, label and tone, so the two behave the same.
@@ -67,14 +68,13 @@ const TONE_ICON_SIZE: Readonly<Record<TipTone, number>> = { info: 14, bad: 16 };
 const TIP_PLACEMENT = { side: "bottom", align: "start" } as const;
 
 export function TipButton({ id, icon, label, text, tone, action, className }: TipButtonProps): JSX.Element {
-  const [tip] = useState(() => new DisclosurePresenter());
+  const tip = useOwnedPresenter(() => new DisclosurePresenter());
   const open = useSignalValue(tip.open);
   const anchor = useRef<HTMLButtonElement>(null);
   const popId = `${id}-pop`;
 
   // (D33, TO BUILD) StrictMode kills this presenter: make it with useOwnedPresenter
   // (use_owned_presenter.ts) and remove this effect and the useState or useMemo.
-  useEffect(() => () => tip.dispose(), [tip]);
 
   return (
     <>

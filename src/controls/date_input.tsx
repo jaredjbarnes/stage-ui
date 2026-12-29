@@ -1,5 +1,5 @@
 import { useSignalValue } from "@j13b/react-state";
-import { type ChangeEvent, type KeyboardEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { type ChangeEvent, type KeyboardEvent, useLayoutEffect, useRef, useState } from "react";
 import { type DateKey, DatePickerPresenter } from "../date/date_picker_presenter";
 import { formatDay } from "../date/format_day";
 import { formatDayLong } from "../date/format_day_long";
@@ -16,6 +16,7 @@ import { Button } from "./button";
 import { type BusyLock, busyLockOf } from "./busy_lock";
 import { useFieldState } from "./field_context";
 import { Icon } from "./icon";
+import { useOwnedPresenter } from "./use_owned_presenter";
 
 // (0.3.1) Also in a BareField: the frame names it (label for) and gives disabled and invalid; the
 // CSS of `.bare .dval` aligns it left. The control does not change.
@@ -291,14 +292,13 @@ function usePicker(
   useLayoutEffect(() => {
     setDirection(directionOf(field.current));
   }, [field]);
-  const picker = useMemo(
+  const picker = useOwnedPresenter(
     () => new DatePickerPresenter({ today: () => latestToday.current(), min, max, direction }),
     [min, max, direction]
   );
 
   // (D33, TO BUILD) StrictMode kills this presenter: make it with useOwnedPresenter
   // (use_owned_presenter.ts) and remove this effect and the useState or useMemo.
-  useEffect(() => () => picker.dispose(), [picker]);
 
   return picker;
 }

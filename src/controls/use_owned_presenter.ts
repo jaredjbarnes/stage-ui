@@ -1,4 +1,4 @@
-import type { DependencyList } from "react";
+import { type DependencyList, useLayoutEffect, useState } from "react";
 
 // (0.4.0, D33, StrictMode) The one way a view owns a presenter that it makes. Before D33, each view
 // did `useState(() => new P())` (or useMemo) plus `useEffect(() => () => p.dispose(), [p])`. In
@@ -55,5 +55,50 @@ export interface OwnedPresenter {
 }
 
 export function useOwnedPresenter<T extends OwnedPresenter | null>(make: () => T, deps: DependencyList = []): T {
-  throw new Error("not implemented");
+  const [slot, setSlot] = useState<Slot<T>>(() => ({ instance: make(), deps }));
+  let current = slot;
+
+  // New deps: a new instance in this render. React renders again at once with the new state.
+  if (!sameDeps(slot.deps, deps)) {
+    current = { instance: make(), deps };
+    setSlot(current);
+  }
+  const instance = current.instance;
+
+  // The one owner of the lifetime: the setup claims the instance, the cleanup disposes it.
+  useLayoutEffect(() => {
+    if (instance == null) return undefined;
+    if (DISPOSED.has(instance)) {
+      // An earlier cleanup disposed it (the StrictMode re-run): use a new one. The render that
+      // follows comes before the paint, and its setup claims the new instance.
+      setSlot({ instance: make(), deps: current.deps });
+
+      return noop;
+    }
+
+    return () => disposeOnce(instance);
+    // The instance is the only dep: `make` and `current` are of the render that made it.
+  }, [instance]);
+
+  return instance;
 }
+
+interface Slot<T> {
+  instance: T;
+  deps: DependencyList;
+}
+
+// The per-instance mark: an instance in this set is disposed and is never disposed again.
+const DISPOSED = new WeakSet<OwnedPresenter>();
+
+function disposeOnce(instance: OwnedPresenter): void {
+  if (DISPOSED.has(instance)) return;
+  DISPOSED.add(instance);
+  instance.dispose();
+}
+
+function sameDeps(a: DependencyList, b: DependencyList): boolean {
+  return a.length === b.length && a.every((item, at) => Object.is(item, b[at]));
+}
+
+function noop(): void {}
