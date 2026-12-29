@@ -5,7 +5,9 @@
 // DisclosureRow stay in the DOM with `hidden`, and focus() on them does nothing, so the focus would
 // drop to body. Take the first match whose closest("[hidden]") is null.
 export function firstMemberControlOf(body: ParentNode | null): HTMLElement | null {
-  return body?.querySelector<HTMLElement>(MEMBER_CONTROL_SELECTOR) ?? null;
+  if (body == null) return null;
+
+  return [...body.querySelectorAll<HTMLElement>(MEMBER_CONTROL_SELECTOR)].find((control) => control.closest("[hidden]") == null) ?? null;
 }
 
 const MEMBER_CONTROL_SELECTOR = [
