@@ -29,13 +29,13 @@ export function parseTypedDay(text: string): ParsedDayText {
   const words = text.trim().toLowerCase();
 
   if (words === "") return { kind: "empty" };
-  const numeric = /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/.exec(words);
+  const numeric = /^(\d{1,2})([/-])(\d{1,2})\2(\d{4})$/.exec(words);
 
-  if (numeric != null) return dayOf(Number(numeric[3]), Number(numeric[1]), Number(numeric[2]));
+  if (numeric != null) return dayOf(Number(numeric[4]), Number(numeric[1]), Number(numeric[3]));
   const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(words);
 
   if (iso != null) return dayOf(Number(iso[1]), Number(iso[2]), Number(iso[3]));
-  const named = /^([a-z]+)\s+(\d{1,2}),?\s+(\d{4})$/.exec(words);
+  const named = /^([a-z]+)\s+(\d{1,2})(?:,\s*|\s+)(\d{4})$/.exec(words);
   const month = named == null ? -1 : monthOfName(named[1] ?? "");
 
   if (named == null || month < 1) return NOT_A_DATE;
@@ -47,7 +47,7 @@ const NOT_A_DATE: ParsedDayText = { kind: "refused", reason: "not_a_date" };
 
 // A day of a known form: the day, or no_such_day.
 function dayOf(year: number, month: number, day: number): ParsedDayText {
-  if (month < 1 || month > 12 || day < 1 || day > daysInMonth(year, month)) {
+  if (year < MIN_TYPED_YEAR || month < 1 || month > 12 || day < 1 || day > daysInMonth(year, month)) {
     return { kind: "refused", reason: "no_such_day" };
   }
 

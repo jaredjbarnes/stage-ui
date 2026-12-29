@@ -151,6 +151,8 @@ export function DateInput({
   const commit = () => {
     const outcome = picker.handleCommit(value, clearable);
 
+    // (rev 1b) No edit since the last commit, pick or value: no callback.
+    if (outcome.kind === "untouched") return;
     onTyped?.(outcome);
     if (outcome.kind === "day") onChange(outcome.day);
     else if (outcome.kind === "cleared") onChange(null);
@@ -232,7 +234,10 @@ export function DateInput({
           min={min}
           max={max}
           onPick={(day) => {
-            if (picker.handlePick(day).kind === "picked") onChange(day);
+            if (picker.handlePick(day).kind !== "picked") return;
+            // (rev 1b) A typed field: the pick clears an old refusal, then gives the day.
+            if (typed) onTyped?.({ kind: "day", day });
+            onChange(day);
           }}
           onClear={() => {
             picker.handleClose();
@@ -326,6 +331,8 @@ function Calendar({ picker, value, clearable, min, max, onPick, onClear }: Calen
         />
         <span className="cal-title" aria-live="polite">
           {MONTH_NAMES[month.month - 1]}
+          {/* (rev 1b) The live title says the year; the select shows it. */}
+          <span className="sr"> {month.year}</span>
         </span>
         {/* (0.3.0) The year: the focus stays here after a change, as on the month buttons. */}
         <select

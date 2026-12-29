@@ -86,6 +86,8 @@ export class DatePickerPresenter {
   private readonly _open = new Signal<boolean>(false);
   // (0.3.0) The text of the typed input.
   private readonly _text = new Signal<string>("");
+  // (rev 1b) True from a keystroke to the next value, pick or commit that is not refused.
+  private _edited = false;
   private readonly _month: Signal<MonthRef>;
   private readonly _focused: Signal<IsoDay>;
   private readonly _today: Today;
@@ -149,6 +151,8 @@ export class DatePickerPresenter {
 
     if (reason != null) return { kind: "refused", reason };
     this._open.set(false);
+    this._text.set(formatDayNumeric(day));
+    this._edited = false;
 
     return { kind: "picked", day };
   }
@@ -173,13 +177,16 @@ export class DatePickerPresenter {
 
   handleValue(value: IsoDay | null): void {
     this._text.set(textOf(value));
+    this._edited = false;
   }
 
   handleType(text: string): void {
     this._text.set(text);
+    this._edited = true;
   }
 
   handleCommit(value: IsoDay | null, clearable: boolean): DayCommit {
+    if (!this._edited) return { kind: "untouched" };
     const text = this._text.get();
     const parsed = parseTypedDay(text);
 
@@ -187,6 +194,7 @@ export class DatePickerPresenter {
       case "refused":
         return { kind: "refused", reason: parsed.reason, text };
       case "empty":
+        this._edited = false;
         if (value != null && clearable) return { kind: "cleared" };
         this._text.set(textOf(value));
 
@@ -196,6 +204,7 @@ export class DatePickerPresenter {
 
         if (reason != null) return { kind: "refused", reason, text };
         this._text.set(formatDayNumeric(parsed.day));
+        this._edited = false;
 
         return { kind: "day", day: parsed.day };
       }

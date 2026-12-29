@@ -53,14 +53,11 @@ export function Swatches<K extends string>({
   const handleKey = (event: KeyboardEvent<HTMLButtonElement>, at: number) => {
     const choice = choices[at];
 
+    // (rev 1b) Space has no handler: the native click of the button chooses, one time.
     if (choice == null) return;
-    if (event.key === " ") {
-      // Space would also click the button: one onChange, not two.
-      event.preventDefault();
-      onChange(choice.key);
-      return;
-    }
-    const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
+    const element = event.currentTarget;
+    const style = element.ownerDocument.defaultView?.getComputedStyle(element);
+    const rtl = style?.direction === "rtl";
     const next = rovingIndexOf(choices.length, at, event.key, rtl);
     const target = next == null ? undefined : choices[next];
 

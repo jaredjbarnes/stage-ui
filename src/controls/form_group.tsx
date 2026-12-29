@@ -32,55 +32,34 @@ export type FormGroupProps = {
 
 export function FormGroup(props: FormGroupProps): JSX.Element {
   const { title, note, children } = props;
-
-  if (props.error === undefined) {
-    return (
-      <div className="fgroup">
-        {title != null ? <div className="cap gcap">{title}</div> : null}
-        <div className="group">{children}</div>
-        {note != null ? <div className="foot">{note}</div> : null}
-      </div>
-    );
-  }
-
-  return (
-    <ErrorGroup title={props.title} error={props.error} note={note}>
-      {children}
-    </ErrorGroup>
-  );
-}
-
-// The group with an error state (the error prop is given, maybe null).
-function ErrorGroup({
-  title,
-  error,
-  note,
-  children,
-}: {
-  title: string;
-  error: string | null;
-  note?: string;
-  children: ReactNode;
-}): JSX.Element {
+  // (F-UI030-1) Always called, and always the same tree: a change of `error` (also to and from
+  // undefined) changes only attributes, the disc and the live copy, never the rows.
   const id = useId();
-  const hasError = error != null && error !== "";
+  const hasState = props.error !== undefined;
+  const hasError = props.error != null && props.error !== "";
 
   return (
     <div
       className={`fgroup${hasError ? " bad" : ""}`}
-      role="group"
-      aria-labelledby={`${id}-title`}
+      role={hasState ? "group" : undefined}
+      aria-labelledby={hasState ? `${id}-title` : undefined}
       aria-describedby={hasError ? `${id}-error` : undefined}
     >
-      <div className="cap gcap">
-        {hasError ? <ErrorTip rowId={id} label={title} text={error} /> : null}
-        <span id={`${id}-title`}>{title}</span>
-      </div>
+      {title != null ? (
+        <div className="cap gcap">
+          {hasError && props.error != null ? (
+            <ErrorTip rowId={id} label={title} text={props.error} />
+          ) : null}
+          {hasState ? <span id={`${id}-title`}>{title}</span> : title}
+        </div>
+      ) : null}
       <div className="group">{children}</div>
       {note != null ? <div className="foot">{note}</div> : null}
-      <span id={`${id}-error`} className="sr" aria-live="polite">
-        {hasError ? error : ""}
-      </span>
+      {hasState ? (
+        <span id={`${id}-error`} className="sr" aria-live="polite">
+          {hasError ? props.error : ""}
+        </span>
+      ) : null}
     </div>
   );
 }

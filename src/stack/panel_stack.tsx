@@ -92,6 +92,13 @@ function focusPanel(el: HTMLElement, returning: boolean): void {
 //   <body>. Do NOT decide from "the field was found": decide from where the focus IS.
 // Play one transition on the two panel elements. `onLeft` runs when the
 // outgoing panel has gone (so the root can drop and dispose it).
+// (rev 1b) The one end rule of every motion: when the focus is already in the arriving panel
+// (the early field focus, an autoFocus field, or a click), keep it. Else focusPanel as 0.2.0.
+function endFocus(inc: HTMLElement, returning: boolean): void {
+  if (inc.contains(inc.ownerDocument.activeElement)) return;
+  focusPanel(inc, returning);
+}
+
 async function runTransition(
   t: StackTransition,
   out: HTMLElement | undefined,
@@ -129,7 +136,7 @@ async function runTransition(
       { transform: "scale(1)", opacity: 1 },
       PUSH_MS
     );
-    focusPanel(inc, false);
+    endFocus(inc, false);
 
     return;
   }
@@ -152,16 +159,17 @@ async function runTransition(
       { transform: "scale(1)", opacity: 1 },
       POP_MS
     );
-    focusPanel(inc, true);
+    endFocus(inc, true);
 
     return;
   }
 
   // A replace or a reset: a crossfade with no scaling.
-  // (0.3.0) A person who types keeps the cursor: the marked field of the new panel, before the fade.
-  const field = keep === "field" ? inc.querySelector<HTMLElement>("[data-panel-focus]") : null;
-
-  field?.focus({ preventScroll: true });
+  // (0.3.0) A person who types keeps the cursor: try the marked field of the new panel, before the
+  // fade. endFocus then sees where the focus is.
+  if (keep === "field") {
+    inc.querySelector<HTMLElement>("[data-panel-focus]")?.focus({ preventScroll: true });
+  }
   if (out != null && t.fromKey != null) {
     const from = t.fromKey;
 
@@ -174,7 +182,7 @@ async function runTransition(
   }
 
   await play(inc, { opacity: 0 }, { opacity: 1 }, SWAP_MS);
-  if (field == null) focusPanel(inc, t.motion === "replace");
+  endFocus(inc, t.motion === "replace");
 }
 
 // The stage: the top panels of the stack (`drawnBroadcast`), the covered one
