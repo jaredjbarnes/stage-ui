@@ -1,5 +1,6 @@
 import type { Schedule } from "../time/schedule";
-import type { SavePlayerPresenter } from "./save_player_presenter";
+import { scheduleTimeout } from "../time/schedule_timeout";
+import { SavePlayerPresenter } from "./save_player_presenter";
 
 // (0.4.0 gallery, D34, Jared: "build the gallery players at the root, always build that way")
 // The root presenter of the gallery. It owns every presenter that the gallery samples use, so no
@@ -17,19 +18,30 @@ export interface GalleryPresenterConfig {
 }
 
 export class GalleryPresenter {
+  private readonly _saveIndicators: SavePlayerPresenter;
+  private readonly _rangeCycle: SavePlayerPresenter;
+  private _disposed = false;
+
   constructor(config: GalleryPresenterConfig = {}) {
-    throw new Error("not implemented");
+    const schedule = config.schedule ?? scheduleTimeout;
+
+    this._saveIndicators = new SavePlayerPresenter({ schedule });
+    this._rangeCycle = new SavePlayerPresenter({ schedule });
   }
 
   get saveIndicators(): SavePlayerPresenter {
-    throw new Error("not implemented");
+    return this._saveIndicators;
   }
 
   get rangeCycle(): SavePlayerPresenter {
-    throw new Error("not implemented");
+    return this._rangeCycle;
   }
 
+  // Each player is disposed once: a second call does nothing.
   dispose(): void {
-    throw new Error("not implemented");
+    if (this._disposed) return;
+    this._disposed = true;
+    this._saveIndicators.dispose();
+    this._rangeCycle.dispose();
   }
 }

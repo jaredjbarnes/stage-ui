@@ -155,6 +155,7 @@ export { Popover, type PopoverCloseReason, type PopoverFocus, type PopoverProps,
 export { Portal, PORTAL_CLASS, type PortalProps } from "./overlay/portal";
 // (design system 0.2.0) The gallery of the components, for an app page.
 export { DesignGallery, type GalleryRelease } from "./gallery/design_gallery";
+export { GalleryPresenter, type GalleryPresenterConfig } from "./gallery/gallery_presenter";
 export { BrowserHistory } from "./nav/browser_history";
 export type { HistoryPort, NavEntryState } from "./nav/history_port";
 export { MemoryHistory } from "./nav/memory_history";

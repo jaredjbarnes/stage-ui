@@ -21,13 +21,13 @@ export interface DesignGalleryProps {
   gallery: GalleryPresenter;
 }
 
-export function DesignGallery({ release }: DesignGalleryProps): JSX.Element {
+export function DesignGallery({ release, gallery }: DesignGalleryProps): JSX.Element {
   const entries = GALLERY_CATALOG.filter((entry) => release == null || entry.release === release);
 
   return (
     <div className="dg">
       {/* (D33) The Save Indicators section comes first. */}
-      {release == null || release === "0.4.0" ? <SaveIndicators /> : null}
+      {release == null || release === "0.4.0" ? <SaveIndicators player={gallery.saveIndicators} /> : null}
       {entries.map((entry) => {
         // (0.3.0) A second entry of one component has its own sample key.
         const key = entry.sample ?? entry.component;
@@ -43,7 +43,7 @@ export function DesignGallery({ release }: DesignGalleryProps): JSX.Element {
               <div key={state} className="dg-state">
                 <div className="cap">{STATE_WORDS[state]}</div>
                 <div className="dg-sample" data-ring={state === "focus" ? "on" : undefined}>
-                  {sampleOf(key, state)}
+                  {sampleOf(key, state, gallery)}
                 </div>
               </div>
             ))}
@@ -54,10 +54,10 @@ export function DesignGallery({ release }: DesignGalleryProps): JSX.Element {
   );
 }
 
-function sampleOf(key: string, state: GalleryState) {
+function sampleOf(key: string, state: GalleryState, gallery: GalleryPresenter) {
   const sample = GALLERY_SAMPLES[key];
 
-  return sample == null ? <p className="dg-note">No sample for {key}.</p> : sample(state);
+  return sample == null ? <p className="dg-note">No sample for {key}.</p> : sample(state, gallery);
 }
 
 const STATE_WORDS: Readonly<Record<GalleryState, string>> = {

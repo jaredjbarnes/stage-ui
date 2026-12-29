@@ -14,12 +14,12 @@ import { RangeInput } from "../controls/range_input";
 import type { SaveState } from "../controls/save_state";
 import type { GalleryState } from "../testing/gallery_catalog";
 import { SavePlayerControls } from "./save_player_controls";
-import { SavePlayerPresenter } from "./save_player_presenter";
-import { useOwnedPresenter } from "../controls/use_owned_presenter";
+import type { GalleryPresenter } from "./gallery_presenter";
+import type { SavePlayerPresenter } from "./save_player_presenter";
 
 // (0.4.0, RANGE, D26) The RangeInput sample: in a FieldRow, then as BareField md, sm and xs. The
 // state picks busy (the row saves), error and disabled. Each range keeps its own value.
-export function RangeInputSample({ state }: { state: GalleryState }) {
+export function RangeInputSample({ state, gallery }: { state: GalleryState; gallery: GalleryPresenter }) {
   const [seconds, setSeconds] = useState(1);
   const [volume, setVolume] = useState(70);
   const [temperature, setTemperature] = useState(0.7);
@@ -75,15 +75,14 @@ export function RangeInputSample({ state }: { state: GalleryState }) {
       {BARE_SIZES.map((size) => (
         <BareRange key={size} size={size} disabled={disabled} save={save} />
       ))}
-      <RangeSaveCycle />
+      <RangeSaveCycle player={gallery.rangeCycle} />
     </div>
   );
 }
 
 // The save cycle on a range: a FieldRow "Volume" and a bare sm range take the save of one player.
 // Letting go of a slider (onCommit) plays one save, so a drag makes one save.
-function RangeSaveCycle() {
-  const player = useOwnedPresenter(() => new SavePlayerPresenter());
+function RangeSaveCycle({ player }: { player: SavePlayerPresenter }) {
   const save = useSignalValue(player.saveBroadcast);
   const [volume, setVolume] = useState(70);
 

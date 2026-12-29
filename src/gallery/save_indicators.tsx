@@ -10,10 +10,9 @@ import { SelectRow } from "../controls/select_row";
 import { TextArea } from "../controls/text_area";
 import { TextInput } from "../controls/text_input";
 import { Tick } from "../controls/tick";
-import { useOwnedPresenter } from "../controls/use_owned_presenter";
 import { BareTogglesOnSave } from "./bare_toggles_on_save";
 import { SavePlayerControls } from "./save_player_controls";
-import { SavePlayerPresenter } from "./save_player_presenter";
+import type { SavePlayerPresenter } from "./save_player_presenter";
 
 // (0.4.0 gallery, D33, Jared: "make a section like you did in the mockup that I can use", "Call the
 // section Save Indicators") One place for every save surface, laid out like save-states-mock.html.
@@ -33,8 +32,7 @@ import { SavePlayerPresenter } from "./save_player_presenter";
 //   4. "Unsaved": a FieldRow with `unsaved` and a SaveGroup with changedCount 2.
 // The SaveMark catalog sample keeps its states but drops its player (SavePlayer moves here). The
 // RangeInput sample keeps its own save cycle (Jared asked for it there).
-export function SaveIndicators(): JSX.Element {
-  const player = useOwnedPresenter(() => new SavePlayerPresenter());
+export function SaveIndicators({ player }: { player: SavePlayerPresenter }): JSX.Element {
   const save = useSignalValue(player.saveBroadcast);
 
   return (

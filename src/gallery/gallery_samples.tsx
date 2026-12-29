@@ -42,6 +42,7 @@ import type { IsoDay } from "../date/iso_day";
 import { Popover } from "../overlay/popover";
 import type { GalleryState } from "../testing/gallery_catalog";
 import { fixedToday } from "../time/fixed_today";
+import type { GalleryPresenter } from "./gallery_presenter";
 import { RangeInputSample } from "./range_input_sample";
 
 // (design system 0.2.0) One sample for each component of GALLERY_CATALOG: a function of the state
@@ -51,7 +52,7 @@ import { RangeInputSample } from "./range_input_sample";
 // state draws the control with its popover ready: a click, a tap or Enter opens it. The DateInput
 // and Popover samples keep their own value, so a pick shows in the field.
 // (D34, TO BUILD) A sample also gets the gallery root presenter: (state, gallery) => ReactNode.
-export type GallerySample = (state: GalleryState) => ReactNode;
+export type GallerySample = (state: GalleryState, gallery: GalleryPresenter) => ReactNode;
 
 const none = () => {};
 const LONG =
@@ -772,7 +773,7 @@ export const GALLERY_SAMPLES: Readonly<Record<string, GallerySample>> = {
       <EmptyState text="No conversation matches this search." />
     ),
   SaveGroup: (state) => <SaveGroupSample state={state} />,
-  RangeInput: (state) => <RangeInputSample state={state} />,
+  RangeInput: (state, gallery) => <RangeInputSample state={state} gallery={gallery} />,
   // (0.4.0 player, D27) The sample shows the player (gallery/save_player.tsx) at the top in every
   // state, then the rows; the state picks the save state below.
   // (rev 9) The save overlay over a row and a bare frame. The state picks the save state; a new
