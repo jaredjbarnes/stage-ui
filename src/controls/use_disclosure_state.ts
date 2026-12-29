@@ -20,8 +20,7 @@ export function useDisclosureState(
   const open = useSignalValue(handle.open);
 
   // Only what the component made is the component's to dispose.
-  // (D33, TO BUILD) StrictMode kills this presenter: make it with useOwnedPresenter
-  // (use_owned_presenter.ts) and remove this effect and the useState or useMemo.
+  // (D33) The presenter lives by use_owned_presenter.ts: StrictMode-safe, disposed once.
 
   return { open, toggle: handle.toggle };
 }

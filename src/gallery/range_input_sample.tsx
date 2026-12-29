@@ -1,5 +1,4 @@
-// (D34, TO BUILD) The cycle takes its player as a prop (gallery.rangeCycle): RangeInputSample
-// gets { state, gallery }. Remove useOwnedPresenter here.
+// (D34) The cycle takes its player from the gallery root presenter (gallery.rangeCycle).
 // (D31, Jared: "make an example of the saving cycle so I can see it on that page") The
 // RangeInput sample also shows the save cycle: a FieldRow "Volume" and a BareField sm range that
 // take `save` from one SavePlayerPresenter, and the player controls (Play, Succeeds / Fails, Save
@@ -86,8 +85,6 @@ function RangeSaveCycle({ player }: { player: SavePlayerPresenter }) {
   const save = useSignalValue(player.saveBroadcast);
   const [volume, setVolume] = useState(70);
 
-  // (D33, TO BUILD) StrictMode kills this presenter: make it with useOwnedPresenter
-  // (use_owned_presenter.ts) and remove this effect and the useState or useMemo.
 
   return (
     <div className="col" style={{ gap: 12 }}>

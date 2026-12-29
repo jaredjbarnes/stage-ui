@@ -66,8 +66,7 @@ export function SaveOverlay({ save, voice }: SaveOverlayProps): JSX.Element {
   const entry = useSignalValue(overlay.entryBroadcast);
   const word = useRef<HTMLSpanElement>(null);
 
-  // (D33, TO BUILD) StrictMode kills this presenter: make it with useOwnedPresenter
-  // (use_owned_presenter.ts) and remove this effect and the useState or useMemo.
+  // (D33) The presenter lives by use_owned_presenter.ts: StrictMode-safe, disposed once.
   // The step follows the save state. A layout effect: the new step draws before the paint.
   useLayoutEffect(() => {
     overlay.handleSave(save);

@@ -40,8 +40,7 @@ export function PopoverMenu({
   const anchor = useRef<HTMLSpanElement>(null);
 
   // Only a menu that the view made is the view's to dispose.
-  // (D33, TO BUILD) StrictMode kills this presenter: make it with useOwnedPresenter
-  // (use_owned_presenter.ts) and remove this effect and the useState or useMemo.
+  // (D33) The presenter lives by use_owned_presenter.ts: StrictMode-safe, disposed once.
 
   return (
     <span ref={anchor} className="menu-anchor">

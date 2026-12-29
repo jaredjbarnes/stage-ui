@@ -51,7 +51,7 @@ import { RangeInputSample } from "./range_input_sample";
 // (DS-G) An overlay never opens by itself (a new error must not open its popover), so the "open"
 // state draws the control with its popover ready: a click, a tap or Enter opens it. The DateInput
 // and Popover samples keep their own value, so a pick shows in the field.
-// (D34, TO BUILD) A sample also gets the gallery root presenter: (state, gallery) => ReactNode.
+// (D34) A sample also gets the gallery root presenter: (state, gallery) => ReactNode.
 export type GallerySample = (state: GalleryState, gallery: GalleryPresenter) => ReactNode;
 
 const none = () => {};
