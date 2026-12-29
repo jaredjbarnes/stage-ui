@@ -1,0 +1,1128 @@
+<meta charset="utf-8">
+<title>stage-ui 0.3.0: focus, live errors, typed days, titles and swatches</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: drawing title block on top, then a contents rail beside one reading column. */
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --fg: #1b2230;
+  --muted: #5b6577;
+  --rule: #d9dee7;
+  --accent: #2450b8;
+  --accent-soft: #e6ecfa;
+  --new: #1d7a4a;      --new-bg: #e3f4ea;
+  --changed: #9a6200;  --changed-bg: #fbf0d9;
+  --removed: #b3261e;  --removed-bg: #fbe4e2;
+  --font-display: "Space Grotesk", "IBM Plex Sans", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161d; --surface: #1a2029; --fg: #e4e8ef; --muted: #98a2b3; --rule: #2c3442;
+    --accent: #8fb0ff; --accent-soft: #1f2a44;
+    --new: #6fd39c; --new-bg: #173325; --changed: #f0c060; --changed-bg: #3a2e14;
+    --removed: #ff9a92; --removed-bg: #3d1d1b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161d; --surface: #1a2029; --fg: #e4e8ef; --muted: #98a2b3; --rule: #2c3442;
+  --accent: #8fb0ff; --accent-soft: #1f2a44;
+  --new: #6fd39c; --new-bg: #173325; --changed: #f0c060; --changed-bg: #3a2e14;
+  --removed: #ff9a92; --removed-bg: #3d1d1b;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg);
+  font: 15px/1.6 var(--font-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+.page { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 40px; }
+@media (max-width: 900px) { .page { grid-template-columns: minmax(0, 1fr); } nav.toc { display: none; } }
+
+h1, h2, h3, h4 { font-family: var(--font-display); text-wrap: balance; line-height: 1.25; margin: 0; }
+h1 { font-size: 30px; font-weight: 600; }
+h2 { font-size: 22px; font-weight: 600; }
+h3 { font-size: 17px; font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+code, .mono { font-family: var(--font-mono); font-size: 0.88em; }
+a { color: var(--accent); }
+a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+/* Contents rail */
+nav.toc { position: sticky; top: calc(16px + env(safe-area-inset-top, 0px)); align-self: start; font-size: 13px; }
+nav.toc .label { text-transform: uppercase; letter-spacing: .08em; font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+nav.toc ol { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 4px; }
+nav.toc ol ol { padding-left: 12px; margin: 4px 0 4px; }
+nav.toc a { color: var(--fg); text-decoration: none; }
+nav.toc a:hover { color: var(--accent); }
+
+main { display: grid; gap: 48px; min-width: 0; }
+
+/* Title block, after the title block of an engineering drawing */
+.titleblock { border: 1.5px solid var(--fg); background: var(--surface); }
+.titleblock .head { padding: 20px 20px 16px; border-bottom: 1.5px solid var(--fg); display: grid; gap: 10px; }
+.titleblock .cells { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.titleblock .cell { padding: 8px 12px; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); min-width: 0; }
+.cell .k { display: block; text-transform: uppercase; letter-spacing: .08em; font-size: 10.5px; color: var(--muted); }
+.cell .v { font-family: var(--font-mono); font-size: 13px; overflow-wrap: anywhere; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; color: var(--muted); }
+
+.mark { display: inline-block; font-family: var(--font-mono); font-size: 11.5px; padding: 1px 7px; border-radius: 3px; font-weight: 500; }
+.mark.new { color: var(--new); background: var(--new-bg); }
+.mark.changed { color: var(--changed); background: var(--changed-bg); }
+.mark.removed { color: var(--removed); background: var(--removed-bg); }
+
+/* Sections */
+section { display: grid; gap: 20px; scroll-margin-top: 16px; }
+.eyebrow { text-transform: uppercase; letter-spacing: .1em; font-size: 11.5px; color: var(--accent); font-weight: 600; }
+.lede { color: var(--muted); }
+
+figure { margin: 0; display: grid; gap: 10px; }
+figcaption { font-size: 14px; }
+.diagram { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 16px; overflow-x: auto; }
+.diagram pre.mermaid { margin: 0; background: transparent; text-align: center; }
+
+/* A service: data, interface, behavior */
+.service { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+.service > header { padding: 18px 20px; border-bottom: 1px solid var(--rule); display: grid; gap: 6px; background: var(--accent-soft); }
+.service > header .code { font-family: var(--font-mono); font-size: 12px; color: var(--accent); }
+.service .part { padding: 20px; border-bottom: 1px solid var(--rule); display: grid; gap: 14px; }
+.service .part:last-child { border-bottom: 0; }
+.part > .partlabel { display: flex; gap: 10px; align-items: baseline; }
+.part > .partlabel .n { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.service .diagram { background: var(--bg); }
+
+details.method { border: 1px solid var(--rule); border-radius: 6px; }
+details.method > summary { cursor: pointer; padding: 10px 14px; font-family: var(--font-mono); font-size: 13.5px; list-style-position: inside; }
+details.method > .body { padding: 0 14px 14px; display: grid; gap: 10px; }
+details.method .diagram { padding: 12px; }
+
+.tablewrap { overflow-x: auto; }
+table.ports { border-collapse: collapse; font-size: 13.5px; width: 100%; }
+table.ports th { text-align: left; font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 6px 10px; border-bottom: 1px solid var(--rule); }
+table.ports td { padding: 7px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.scn-list { display: grid; gap: 10px; }
+.scn { border: 1px solid var(--rule); border-radius: 6px; padding: 12px 14px; background: var(--surface); display: grid; gap: 6px; scroll-margin-top: 16px; }
+.service .scn { background: var(--bg); }
+.scn.retired { opacity: .6; }
+.scn-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-family: var(--font-mono); font-size: 12.5px; }
+.pri { font-size: 11px; padding: 1px 6px; border-radius: 3px; font-weight: 600; border: 1px solid var(--rule); color: var(--muted); }
+.pri.p0 { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.pri.p1 { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.layer { color: var(--muted); }
+.scn-title { font-weight: 600; font-size: 14.5px; }
+dl.gwt { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 4px 12px; margin: 0; font-size: 14px; }
+dl.gwt dt { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; padding-top: 4px; }
+dl.gwt dd { margin: 0; }
+ul.constraints { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 14px; }
+.na { font-size: 14px; color: var(--muted); border-left: 3px solid var(--rule); padding-left: 12px; }
+
+/* Details at the bottom */
+.details-grid { display: grid; gap: 28px; }
+.decision { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 4px 14px; padding: 14px 0; border-top: 1px solid var(--rule); font-size: 14.5px; }
+.decision dt { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; padding-top: 3px; }
+.decision dd { margin: 0; }
+ol.steps, ol.questions, ul.plain { margin: 0; padding-left: 22px; display: grid; gap: 8px; font-size: 14.5px; max-width: 80ch; }
+.rec { color: var(--muted); }
+.divider { height: 1.5px; background: var(--fg); opacity: .8; }
+
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html { scroll-behavior: smooth; }
+</style>
+
+<div class="page">
+<nav class="toc" aria-label="Contents">
+  <ol>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#services">Services</a>
+      <ol>
+        <li><a href="#s1">S1 TextInput and TextArea: focus and autocomplete</a></li>
+        <li><a href="#s2">S2 FieldLabel: live error copy, label id</a></li>
+        <li><a href="#s3">S3 FormGroup: error state</a></li>
+        <li><a href="#s4">S4 List: visible title</a></li>
+        <li><a href="#s5">S5 DateInput: typed day and year select</a></li>
+        <li><a href="#s6">S6 PanelStack: a replace keeps a person who types</a></li>
+        <li><a href="#s7">S7 Swatches</a></li>
+        <li><a href="#s8">S8 Gallery, API guard and release</a></li>
+      </ol>
+    </li>
+    <li><a href="#whole">Whole system</a></li>
+    <li><a href="#details">Details</a>
+      <ol>
+        <li><a href="#decisions">Decisions</a></li>
+        <li><a href="#scope">Scope: in 0.3.0, moved to 0.4.0</a></li>
+        <li><a href="#reveal">revealError (gated, not built)</a></li>
+        <li><a href="#steps">Steps</a></li>
+        <li><a href="#tests">Tests</a></li>
+        <li><a href="#questions">Open questions</a></li>
+      </ol>
+    </li>
+  </ol>
+</nav>
+<main>
+<div class="titleblock">
+  <div class="head">
+    <div class="eyebrow">STAGE-UI 0.3.0</div>
+    <h1>Focus, live errors, typed days, list titles and swatches</h1>
+    <p>After this release, an app on stage-ui can do these things with library controls only. The first field of a new form gets the cursor. A screen reader reads a new field error. A person types a birth date and picks a year in one step. A list shows its name. A group shows a problem that no one row owns. A replace does not take the cursor from a person who types. A person picks an avatar color. Each change is additive: a 0.2.0 call draws and acts as before.</p>
+  </div>
+  <div class="cells">
+    <div class="cell"><span class="k">Status</span><span class="v">Design and contracts written in the checkout (not committed). The 101 tests of 0.2.0 pass, and the typecheck passes. Nothing is published: the publish needs Jared and his OTP.</span></div>
+    <div class="cell"><span class="k">Repository</span><span class="v">stage-ui-ds, branch feat/stage-ui-0.3.0 from v0.2.0 57826cc</span></div>
+    <div class="cell"><span class="k">Module</span><span class="v">src/controls, src/date, src/stack, src/testing/gallery_catalog.ts, src/index.ts</span></div>
+    <div class="cell"><span class="k">Detail level</span><span class="v">Full: every new or changed public member</span></div>
+    <div class="cell"><span class="k">Revision</span><span class="v">UI-030 · 2026-12-29 · Revision 1b (fresh review rulings)</span></div>
+  </div>
+  <div class="legend"><span class="mark new">new</span> <span class="mark changed">changed</span> <span class="mark removed">removed</span></div>
+</div>
+<section id="overview"><div class="eyebrow">Overview</div><h2>Eight small parts, one library, no new dependency</h2>
+<figure>
+  <figcaption>The parts of 0.3.0 and the app needs that they close. Each arrow is a follow-up of the squad or the portal.</figcaption>
+  <div class="diagram"><pre class="mermaid">
+flowchart LR
+  subgraph lib["stage-ui 0.3.0"]
+    TI["TextInput, TextArea: panelFocus, autoFocus, autoComplete"]
+    FL["FieldLabel: live error copy, label id"]
+    FG["FormGroup: error"]
+    LI["List: showLabel"]
+    DI["DateInput: typed, year select"]
+    PS["PanelStack: replace focus rule"]
+    SW["Swatches"]
+  end
+  TI --> N1["squad: drop PanelFocusMark and FocusOnMountMark, N-55"]
+  TI --> N2["squad: autocomplete name and bday, S-03"]
+  FL --> N3["screen reader reads new errors, S-01"]
+  FG --> N4["calendar Days group, N-54"]
+  LI --> N5["calendar day lists, N-52"]
+  DI --> N6["birth date back to DateInput, DS-SQUAD-19"]
+  PS --> N7["portal New chat keeps the cursor, N-40"]
+  SW --> N8["agent color row leaves ALLOWED"]
+  </pre></div>
+</figure>
+<figure>
+  <figcaption>How a replace moves the focus in 0.3.0. The rule is read before the crossfade starts.</figcaption>
+  <div class="diagram"><pre class="mermaid">
+sequenceDiagram
+  participant P as Person
+  participant A as Outgoing panel
+  participant S as PanelStack
+  participant B as Incoming panel
+  P->>A: types in a textarea
+  S->>S: replaceFocusOf(activeElement, A)
+  S->>B: uncover
+  alt field and B has data-panel-focus
+    S->>B: focus the marked field
+    S->>S: crossfade plays, keys go to B
+  else h1
+    S->>S: crossfade plays
+    S->>B: focus the h1, as 0.2.0
+  end
+  </pre></div>
+</figure>
+</section>
+<div class="divider" role="presentation"></div>
+<section id="services"><div class="eyebrow">Services</div><h2>Services</h2>
+<article class="service" id="s1">
+  <header>
+    <span class="code">S1 · control · <span class="mark changed">changed</span></span>
+    <h3>TextInput and TextArea: focus and autocomplete</h3>
+    <p>Three optional props on TextInput and two on TextArea. They replace the two squad interim marks.</p>
+  </header>
+    <div class="part">
+      <div class="partlabel"><span class="n">1</span><h4>Data</h4></div>
+<div class="tablewrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Absent</th><th>Rule</th></tr></thead><tbody><tr><td>TextInput.panelFocus, TextArea.panelFocus</td><td>boolean</td><td>no attribute</td><td>true writes data-panel-focus="" on the input or the textarea.</td></tr><tr><td>TextInput.autoFocus, TextArea.autoFocus</td><td>boolean</td><td>no focus</td><td>true focuses the control one time, at mount, with preventScroll.</td></tr><tr><td>TextInput.autoComplete</td><td>string</td><td>"off" (as 0.2.0)</td><td>The autocomplete attribute: name, email, bday, username, current-password, new-password.</td></tr></tbody></table></div>
+
+    </div>
+    <div class="part">
+      <div class="partlabel"><span class="n">2</span><h4>Ports</h4></div>
+<p>No port. The part reads the DOM and React only. It owns no time, no store and no network.</p>
+
+    </div>
+    <div class="part">
+      <div class="partlabel"><span class="n">3</span><h4>Interface</h4></div>
+<p><code>TextInputProps</code> and <code>TextAreaProps</code> get the new optional fields. No other signature changes.</p>
+
+    </div>
+    <div class="part">
+      <div class="partlabel"><span class="n">4</span><h4>Behavior</h4></div>
+      <ul class="constraints">
+        <li>Use panelFocus on the first field of a new form. PanelStack focuses it after a push, and after a replace that keeps a person who types (S6).</li>
+        <li>Use autoFocus on a field that appears in a panel that already shows, for example the field that a Change button opens.</li>
+        <li>Do not use autoFocus on a field of a pushed panel. That panel is hidden while its motion plays, so the focus fails.</li>
+        <li>A later draw never moves the focus again. autoFocus acts at mount only.</li>
+      </ul>
+    </div>
+    <div class="part">
+      <div class="partlabel"><span class="n">5</span><h4>Test scenarios</h4></div>
+      <div class="scns">
+        <div class="scn" id="DS-INPUT-07">
+          <div class="scn-head"><code>DS-INPUT-07</code><span class="pri p1">P1</span><span class="layer">markup</span></div>
+          <p class="scn-title">panelFocus marks the input</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A FieldRow with a TextInput.</dd>
+            <dt>When</dt><dd>The TextInput draws with panelFocus true, then with panelFocus absent.</dd>
+            <dt>Then</dt><dd>The first input has the attribute data-panel-focus with the value "". The second input has no such attribute.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-INPUT-08">
+          <div class="scn-head"><code>DS-INPUT-08</code><span class="pri p1">P1</span><span class="layer">events</span></div>
+          <p class="scn-title">autoFocus focuses one time</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A FieldRow with a TextInput autoFocus, mounted in happy-dom, and a Button after it.</dd>
+            <dt>When</dt><dd>The test focuses the Button, then draws the TextInput again with a new value.</dd>
+            <dt>Then</dt><dd>After mount, document.activeElement is the input. After the new draw, document.activeElement is still the Button.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-INPUT-09">
+          <div class="scn-head"><code>DS-INPUT-09</code><span class="pri p2">P2</span><span class="layer">markup</span></div>
+          <p class="scn-title">autoComplete goes to the input</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A FieldRow with a TextInput.</dd>
+            <dt>When</dt><dd>The TextInput draws with autoComplete "bday", then with no autoComplete.</dd>
+            <dt>Then</dt><dd>The attribute autocomplete is "bday", then "off".</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-AREA-07">
+          <div class="scn-head"><code>DS-AREA-07</code><span class="pri p1">P1</span><span class="layer">markup</span></div>
+          <p class="scn-title">panelFocus marks the textarea</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A TextArea.</dd>
+            <dt>When</dt><dd>It draws with panelFocus true, then with panelFocus absent.</dd>
+            <dt>Then</dt><dd>The textarea has data-panel-focus="" the first time, and no such attribute the second time.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-AREA-08">
+          <div class="scn-head"><code>DS-AREA-08</code><span class="pri p1">P1</span><span class="layer">events</span></div>
+          <p class="scn-title">autoFocus focuses the textarea one time</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A TextArea autoFocus, mounted in happy-dom, and a Button after it.</dd>
+            <dt>When</dt><dd>The test focuses the Button, then draws the TextArea again with a new value.</dd>
+            <dt>Then</dt><dd>After mount, the textarea has the focus. After the new draw, the Button still has the focus.</dd>
+          </dl>
+        </div>
+      </div>
+
+    </div>
+</article>
+<article class="service" id="s2">
+  <header>
+    <span class="code">S2 · control · <span class="mark changed">changed</span></span>
+    <h3>FieldLabel: live error copy, label id</h3>
+    <p>The hidden error copy becomes a live region that is always present. The label gets an id.</p>
+  </header>
+    <div class="part">
+      <div class="partlabel"><span class="n">1</span><h4>Data</h4></div>
+<div class="tablewrap"><table><thead><tr><th>Element</th><th>0.2.0</th><th>0.3.0</th></tr></thead><tbody><tr><td><code>span#&lt;rowId&gt;-error.sr</code></td><td>drawn only with an error</td><td>always drawn, aria-live="polite", empty with no error</td></tr><tr><td><code>label.l</code></td><td>for=rowId</td><td>for=rowId and id=&lt;rowId&gt;-label</td></tr></tbody></table></div>
+
+    </div>
+    <div class="part">
+      <div class="partlabel"><span class="n">2</span><h4>Ports</h4></div>
+<p>No port. The part reads the DOM and React only. It owns no time, no store and no network.</p>
+
+    </div>
+    <div class="part">
+      <div class="partlabel"><span class="n">3</span><h4>Interface</h4></div>
+<p><code>FieldLabelProps</code> does not change. <code>describedByOf</code> does not change: the control names the error copy only while an error shows.</p>
+
+    </div>
+    <div class="part">
+      <div class="partlabel"><span class="n">4</span><h4>Behavior</h4></div>
+      <ul class="constraints">
+        <li>A live region must exist before its text changes. Otherwise a screen reader does not read the change. So the span is always in the DOM.</li>
+        <li>A new error and a changed error are read with no focus move. The error tip still never opens by itself.</li>
+        <li>FieldRow, SelectRow and TextArea draw FieldLabel, so all three get the rule.</li>
+        <li>The label id lets a control that is not labelable (Swatches) name itself with aria-labelledby.</li>
+      </ul>
+    </div>
+    <div class="part">
+      <div class="partlabel"><span class="n">5</span><h4>Test scenarios</h4></div>
+      <div class="scns">
+        <div class="scn" id="DS-LABEL-01">
+          <div class="scn-head"><code>DS-LABEL-01</code><span class="pri p1">P1</span><span class="layer">markup</span></div>
+          <p class="scn-title">The live error copy is present with no error</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A FieldRow with label "Name", no error, and a TextInput.</dd>
+            <dt>When</dt><dd>It draws.</dd>
+            <dt>Then</dt><dd>An element with the id &lt;rowId&gt;-error exists, with aria-live "polite" and no text. The aria-describedby of the input does not name it.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-LABEL-02">
+          <div class="scn-head"><code>DS-LABEL-02</code><span class="pri p1">P1</span><span class="layer">events</span></div>
+          <p class="scn-title">A new error goes into the same live node</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A FieldRow with no error, mounted in happy-dom. The test keeps the element &lt;rowId&gt;-error.</dd>
+            <dt>When</dt><dd>The row draws with error "Write a name.", then with error "Use 40 letters or fewer."</dd>
+            <dt>Then</dt><dd>Each time, the kept element is the element with the id &lt;rowId&gt;-error (the same node, not a new one), and its text is the error. The input aria-describedby names it.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-LABEL-03">
+          <div class="scn-head"><code>DS-LABEL-03</code><span class="pri p2">P2</span><span class="layer">markup</span></div>
+          <p class="scn-title">The label has an id</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A FieldRow with label "Color".</dd>
+            <dt>When</dt><dd>It draws.</dd>
+            <dt>Then</dt><dd>The label element has the id &lt;rowId&gt;-label and for=&lt;rowId&gt;.</dd>
+          </dl>
+        </div>
+      </div>
+
+    </div>
+</article>
+<article class="service" id="s3">
+  <header>
+    <span class="code">S3 · control · <span class="mark changed">changed</span></span>
+    <h3>FormGroup: error state</h3>
+    <p>A problem of the whole group, which no one row owns. It is drawn as the red disc left of the group caption.</p>
+  </header>
+    <div class="part">
+      <div class="partlabel"><span class="n">1</span><h4>Data</h4></div>
+<div class="tablewrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Rule</th></tr></thead><tbody><tr><td>title</td><td>string, optional; required when error is given</td><td>The caption. The type refuses error with no title.</td></tr><tr><td>error</td><td>string | null, optional</td><td>Absent: the 0.2.0 markup. Given: role group, the ErrorTip disc in the caption, the class bad, a live error copy.</td></tr><tr><td>note</td><td>string, optional</td><td>No change.</td></tr></tbody></table></div>
+
+    </div>
+    <div class="part">
+      <div class="partlabel"><span class="n">2</span><h4>Ports</h4></div>
+<p>No port. The part reads the DOM and React only. It owns no time, no store and no network.</p>
+
+    </div>
+    <div class="part">
+      <div class="partlabel"><span class="n">3</span><h4>Interface</h4></div>
+<p><code>export type FormGroupProps = { note?: string; children: ReactNode } &amp; ({ title?: string; error?: undefined } | { title: string; error: string | null })</code>. FormGroupProps is exported.</p>
+
+    </div>
+    <div class="part">
+      <div class="partlabel"><span class="n">4</span><h4>Behavior</h4></div>
+      <ul class="constraints">
+        <li>With error given: <code>div.fgroup</code> gets role="group", aria-labelledby=&lt;id&gt;-title, and aria-describedby=&lt;id&gt;-error while an error shows.</li>
+        <li>The caption is <code>[ErrorTip] title</code>, the same order as a row label (DS-G3). No error line (DS-G2).</li>
+        <li>The class bad on .fgroup draws the card edge in --bad (1 px inset).</li>
+        <li>The live copy <code>span#&lt;id&gt;-error.sr</code> is always present while error is given, as S2.</li>
+        <li>"" counts as no error.</li>
+      </ul>
+    </div>
+    <div class="part">
+      <div class="partlabel"><span class="n">5</span><h4>Test scenarios</h4></div>
+      <div class="scns">
+        <div class="scn" id="DS-FORM-23">
+          <div class="scn-head"><code>DS-FORM-23</code><span class="pri p1">P1</span><span class="layer">markup</span></div>
+          <p class="scn-title">A group error is a disc left of the caption</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A FormGroup with title "Days" and error "Tick at least one day."</dd>
+            <dt>When</dt><dd>It draws.</dd>
+            <dt>Then</dt><dd>The caption has button.ferr with aria-label "Error: Days" BEFORE the title text. .fgroup has the class bad and role "group". aria-labelledby names the title element. aria-describedby names an element with aria-live "polite" and the error text.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-FORM-24">
+          <div class="scn-head"><code>DS-FORM-24</code><span class="pri p1">P1</span><span class="layer">events</span></div>
+          <p class="scn-title">A group error appears in the same live node</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A FormGroup with title "Days" and error null, mounted in happy-dom. The test keeps the element &lt;id&gt;-error.</dd>
+            <dt>When</dt><dd>The group draws with error "Tick at least one day."</dd>
+            <dt>Then</dt><dd>Before: no button.ferr, no class bad, the kept element is empty. After: the kept element is the same node and has the text; button.ferr shows.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-FORM-25">
+          <div class="scn-head"><code>DS-FORM-25</code><span class="pri p0">P0</span><span class="layer">markup</span></div>
+          <p class="scn-title">No error prop keeps the 0.2.0 markup</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A FormGroup with title "Agent" and note "The name never changes.", and no error.</dd>
+            <dt>When</dt><dd>It draws.</dd>
+            <dt>Then</dt><dd>The markup is the 0.2.0 markup: no role, no aria-labelledby, no live copy. A type test has a <code>// @ts-expect-error</code> line for <code>&lt;FormGroup error="x"&gt;</code> with no title.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-FORM-26">
+          <div class="scn-head"><code>DS-FORM-26</code><span class="pri p1">P1</span><span class="layer">events</span></div>
+          <p class="scn-title">A change of the error prop does not remount the rows</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A FormGroup "Days" with no error prop. A TextInput in it has the focus. The test keeps the input node.</dd>
+            <dt>When</dt><dd>The app draws the group with error "Tick at least one day.", then with no error prop again.</dd>
+            <dt>Then</dt><dd>Each time, the input in the page is the kept node, and it has the focus.</dd>
+          </dl>
+        </div>
+      </div>
+
+    </div>
+</article>
+<article class="service" id="s4">
+  <header>
+    <span class="code">S4 · control · <span class="mark changed">changed</span></span>
+    <h3>List: visible title</h3>
+    <p>The label of a List can also show as an h2 above the card.</p>
+  </header>
+    <div class="part">
+      <div class="partlabel"><span class="n">1</span><h4>Data</h4></div>
+<div class="tablewrap"><table><thead><tr><th>Prop</th><th>Type</th><th>Rule</th></tr></thead><tbody><tr><td>label</td><td>string</td><td>No change.</td></tr><tr><td>showLabel</td><td>boolean, optional</td><td>true draws the label as a visible h2 and names the list with it.</td></tr></tbody></table></div>
+
+    </div>
+    <div class="part">
+      <div class="partlabel"><span class="n">2</span><h4>Ports</h4></div>
+<p>No port. The part reads the DOM and React only. It owns no time, no store and no network.</p>
+
+    </div>
+    <div class="part">
+      <div class="partlabel"><span class="n">3</span><h4>Interface</h4></div>
+<p><code>export interface ListProps { label: string; showLabel?: boolean; children: ReactNode }</code>. ListProps is exported.</p>
+
+    </div>
+    <div class="part">
+      <div class="partlabel"><span class="n">4</span><h4>Behavior</h4></div>
+      <ul class="constraints">
+        <li>showLabel true: <code>h2#&lt;id&gt;-title.h2.list-title</code> then <code>div.list[role=list][aria-labelledby]</code>, with no aria-label.</li>
+        <li>A fragment: no wrapper element, so the CSS of .list and its neighbours does not change.</li>
+        <li>8 px from the title to the card, as the caption of a FormGroup.</li>
+        <li>The squad calendar then drops its interim h2.</li>
+      </ul>
+    </div>
+    <div class="part">
+      <div class="partlabel"><span class="n">5</span><h4>Test scenarios</h4></div>
+      <div class="scns">
+        <div class="scn" id="DS-LIST-03">
+          <div class="scn-head"><code>DS-LIST-03</code><span class="pri p1">P1</span><span class="layer">markup</span></div>
+          <p class="scn-title">showLabel draws a visible title</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A List with label "Mon 28 Dec" and one ListRow.</dd>
+            <dt>When</dt><dd>It draws with showLabel true, then with showLabel absent.</dd>
+            <dt>Then</dt><dd>First: an h2 with the class list-title and the text "Mon 28 Dec" comes right before div.list, and the list has aria-labelledby = the h2 id and no aria-label. Second: no h2, and aria-label "Mon 28 Dec" (the 0.2.0 markup).</dd>
+          </dl>
+        </div>
+      </div>
+
+    </div>
+</article>
+<article class="service" id="s5">
+  <header>
+    <span class="code">S5 · control and presenter · <span class="mark changed">changed</span></span>
+    <h3>DateInput: typed day and year select</h3>
+    <p>A person can type a day, and can pick a year from the calendar header. The typed text is opt in.</p>
+  </header>
+    <div class="part">
+      <div class="partlabel"><span class="n">1</span><h4>Data</h4></div>
+<div class="tablewrap"><table><thead><tr><th>Member</th><th>Kind</th><th>Rule</th></tr></thead><tbody><tr><td><code>DateInputProps.typed</code></td><td>boolean, optional</td><td>Opt in to the typed text box. Absent: the 0.2.0 button.</td></tr><tr><td><code>DateInputProps.onTyped</code></td><td>(outcome: DayTextOutcome) =&gt; void, optional</td><td>Gets each commit outcome. The app sets and clears its error from it.</td></tr><tr><td><code>DateInputProps.autoComplete</code></td><td>string, optional</td><td>Typed only. Absent: "off". A birth date uses "bday".</td></tr><tr><td><code>DayTextOutcome</code></td><td>union</td><td>day | cleared | kept | refused(reason, text)</td></tr><tr><td><code>DayTextRefusalReason</code></td><td>union</td><td>not_a_date | no_such_day | before_min | after_max</td></tr><tr><td><code>ParsedDayText</code></td><td>union</td><td>day | empty | refused(not_a_date | no_such_day)</td></tr><tr><td><code>DAY_TEXT_WORDS</code>, <code>TYPED_DATE_PLACEHOLDER</code></td><td>constants</td><td>Default en-US words; "MM/DD/YYYY".</td></tr><tr><td><code>YEARS_BACK</code> = 120, <code>YEARS_AHEAD</code> = 20</td><td>constants</td><td>The year range with no min or max.</td></tr></tbody></table></div>
+
+    </div>
+    <div class="part">
+      <div class="partlabel"><span class="n">2</span><h4>Ports</h4></div>
+<p>Today (no change): <code>today?: Today</code>, default localToday. The tests and the gallery give a fixed day. No new port.</p>
+
+    </div>
+    <div class="part">
+      <div class="partlabel"><span class="n">3</span><h4>Interface</h4></div>
+<details class="method" open><summary>parseTypedDay(text: string): ParsedDayText</summary><p>Pure. Forms: M/D/YYYY, M-D-YYYY, YYYY-MM-DD, "Mon D, YYYY" and the full month name (comma optional, any case). The two ends are trimmed. A 2-digit year is not_a_date. A known form with no such day is no_such_day. No limits.</p>
+</details>
+<details class="method" open><summary>formatDayNumeric(day: IsoDay): string</summary><p>Pure. "MM/DD/YYYY". parseTypedDay(formatDayNumeric(d)) gives d.</p>
+</details>
+<details class="method" open><summary>yearChoicesOf(input: YearChoicesInput): readonly number[]</summary><p>Pure. From the year of min (else today - 120) to the year of max (else today + 20), grown to include the year of focused. Ascending, no gap.</p>
+</details>
+<details class="method" open><summary>DatePickerPresenter: handleYear, text, handleValue, handleType, handleCommit</summary><figure>
+  <figcaption>The text of a typed DateInput. Each commit gives one outcome.</figcaption>
+  <div class="diagram"><pre class="mermaid">
+stateDiagram-v2
+  [*] --> Shown : handleValue(value)
+  Shown --> Draft : handleType(text)
+  Draft --> Draft : handleType(text)
+  Draft --> Shown : commit gives day, text normalized
+  Draft --> Shown : commit gives cleared or kept
+  Draft --> Refused : commit gives refused
+  Refused --> Draft : handleType(text)
+  Refused --> Shown : handleValue(new value)
+  Shown --> Shown : handleValue(new value)
+  </pre></div>
+</figure>
+</details>
+
+    </div>
+    <div class="part">
+      <div class="partlabel"><span class="n">4</span><h4>Behavior</h4></div>
+      <ul class="constraints">
+        <li>The year select is always in the calendar header: back, the month name (aria-live polite), <code>select.cal-year</code> (aria-label "Year"), forward. A change calls handleYear. The focus stays on the select.</li>
+        <li>handleYear moves focused to the same month and day of the new year with addMonths (Feb 29 becomes Feb 28), held in min..max. The month follows.</li>
+        <li>Typed: <code>input#id.dval-in</code> type text, inputMode numeric, then <code>button.dcal</code> "Choose a date" with the calendar icon. The FieldRow label names the input. The Popover anchors to the calendar button.</li>
+        <li>A keystroke calls handleType only: no onChange while the person types.</li>
+        <li>Enter or blur calls handleCommit(value, clearable). onTyped gets the outcome. day calls onChange(day), also for the same day, so the app can clear an old error. cleared calls onChange(null).</li>
+        <li>A refused commit keeps the typed text, so the person can correct it. The app shows the refusal as the row error, for example DAY_TEXT_WORDS[reason].</li>
+        <li>An empty text with a non-clearable field, or with no value, is kept: the text goes back to the value.</li>
+        <li>handleValue runs at mount and when the value prop changes. It drops a text that the person did not commit.</li>
+        <li>The presenter never calls onChange. DateInput does, from the outcome.</li>
+      </ul>
+    </div>
+    <div class="part">
+      <div class="partlabel"><span class="n">5</span><h4>Test scenarios</h4></div>
+      <div class="scns">
+        <div class="scn" id="DS-DAY-05">
+          <div class="scn-head"><code>DS-DAY-05</code><span class="pri p0">P0</span><span class="layer">service</span></div>
+          <p class="scn-title">The typed forms parse</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>No state.</dd>
+            <dt>When</dt><dd>parseTypedDay of: "12/27/2026", "1/5/2026", "01-05-2026", "2026-12-27", "Dec 27, 2026", "december 27 2026", "  12/27/2026 ", "", "   ", "12/27/26", "hello", "02/30/2026", "13/01/2026", "2026-02-30".</dd>
+            <dt>Then</dt><dd>day 2026-12-27, day 2026-01-05, day 2026-01-05, day 2026-12-27, day 2026-12-27, day 2026-12-27, day 2026-12-27, empty, empty, not_a_date, not_a_date, no_such_day, no_such_day, no_such_day.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-DAY-06">
+          <div class="scn-head"><code>DS-DAY-06</code><span class="pri p1">P1</span><span class="layer">service</span></div>
+          <p class="scn-title">The numeric form is the typed form</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>No state.</dd>
+            <dt>When</dt><dd>formatDayNumeric of "2026-01-05" and "2026-12-27"; then parseTypedDay of each result.</dd>
+            <dt>Then</dt><dd>"01/05/2026" and "12/27/2026"; then day 2026-01-05 and day 2026-12-27.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-DAY-07">
+          <div class="scn-head"><code>DS-DAY-07</code><span class="pri p1">P1</span><span class="layer">service</span></div>
+          <p class="scn-title">The year choices</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>No state.</dd>
+            <dt>When</dt><dd>yearChoicesOf with today 2026-12-27 and: no limits, focused 2026-12-27; min 2020-03-01 and max 2030-06-30, focused 2026-12-27; no limits, focused 1890-04-02.</dd>
+            <dt>Then</dt><dd>1906 to 2046 (141 years, ascending); 2020 to 2030; 1890 to 2046.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-DAY-08">
+          <div class="scn-head"><code>DS-DAY-08</code><span class="pri p1">P1</span><span class="layer">service</span></div>
+          <p class="scn-title">The parse edges of revision 1b</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>No state.</dd>
+            <dt>When</dt><dd>parseTypedDay of: "05/01/0019", "01/01/0999", "01/01/1000", "Dec 27,2026", "12/27-2026", "12-27/2026".</dd>
+            <dt>Then</dt><dd>no_such_day, no_such_day, day 1000-01-01, day 2026-12-27, not_a_date, not_a_date.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-DATE-15">
+          <div class="scn-head"><code>DS-DATE-15</code><span class="pri p1">P1</span><span class="layer">service</span></div>
+          <p class="scn-title">The year select moves the focused day</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A DatePickerPresenter with today 2026-12-27; a second one with today 2024-02-29; a third one with today 2026-12-27 and min 2026-06-01.</dd>
+            <dt>When</dt><dd>handleYear(2001) on the first; handleYear(2025) on the second; handleYear(2001) on the third.</dd>
+            <dt>Then</dt><dd>focused 2001-12-27 and month 2001-12; focused 2025-02-28 and month 2025-02; focused 2026-06-01 (held at min) and month 2026-06.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-DATE-16">
+          <div class="scn-head"><code>DS-DATE-16</code><span class="pri p0">P0</span><span class="layer">service</span></div>
+          <p class="scn-title">A typed day commits and is normalized</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A DatePickerPresenter with today 2026-12-27, after handleValue(null).</dd>
+            <dt>When</dt><dd>handleType("2026-12-27"), then handleCommit(null, false).</dd>
+            <dt>Then</dt><dd>The outcome is day 2026-12-27. text is "12/27/2026".</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-DATE-17">
+          <div class="scn-head"><code>DS-DATE-17</code><span class="pri p0">P0</span><span class="layer">service</span></div>
+          <p class="scn-title">A refused text stays and says why</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A DatePickerPresenter with min 2026-01-01 and max 2026-12-31, after handleValue(null).</dd>
+            <dt>When</dt><dd>Three commits: "02/30/2026", "12/31/2025", "01/01/2027" (handleType then handleCommit(null, false) each time).</dd>
+            <dt>Then</dt><dd>refused no_such_day, refused before_min, refused after_max. Each outcome has the typed text. After each commit, text is the typed text.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-DATE-18">
+          <div class="scn-head"><code>DS-DATE-18</code><span class="pri p1">P1</span><span class="layer">service</span></div>
+          <p class="scn-title">An empty text clears or is kept</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>Presenters after handleValue("2026-12-27") and after handleValue(null).</dd>
+            <dt>When</dt><dd>handleType("") then: handleCommit("2026-12-27", true); handleCommit("2026-12-27", false); handleCommit(null, false).</dd>
+            <dt>Then</dt><dd>cleared; kept with text "12/27/2026"; kept with text "".</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-DATE-19">
+          <div class="scn-head"><code>DS-DATE-19</code><span class="pri p0">P0</span><span class="layer">events</span></div>
+          <p class="scn-title">Typed field: Enter and blur commit, a keystroke does not</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A typed DateInput in a FieldRow, value null, with spies onChange and onTyped, mounted in happy-dom.</dd>
+            <dt>When</dt><dd>The test types "12/27/2026" (one input event), then presses Enter. Then it types "02/30/2026" and moves the focus away (blur).</dd>
+            <dt>Then</dt><dd>After the input event: no call to onChange or onTyped. After Enter: onChange(2026-12-27) one time and onTyped(day). After blur: onChange has no new call, onTyped got refused no_such_day, and the input shows "02/30/2026".</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-DATE-20">
+          <div class="scn-head"><code>DS-DATE-20</code><span class="pri p1">P1</span><span class="layer">events</span></div>
+          <p class="scn-title">A new value prop replaces the text</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A typed DateInput with value 2026-12-27, mounted.</dd>
+            <dt>When</dt><dd>The app draws it with value 2001-04-02.</dd>
+            <dt>Then</dt><dd>The input shows "04/02/2001".</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-DATE-21">
+          <div class="scn-head"><code>DS-DATE-21</code><span class="pri p0">P0</span><span class="layer">markup</span></div>
+          <p class="scn-title">Typed markup, and the 0.2.0 markup without typed</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A FieldRow with a typed DateInput, autoComplete "bday"; the same row disabled; the same row with error "x"; a FieldRow with a DateInput without typed.</dd>
+            <dt>When</dt><dd>Each draws.</dd>
+            <dt>Then</dt><dd>Typed: input#id type text, placeholder "MM/DD/YYYY", autocomplete "bday", then button.dcal with aria-label "Choose a date" and aria-haspopup "dialog". Disabled: the input and button.dcal are disabled. Error: the input has aria-invalid "true". Not typed: button.dval#id, as 0.2.0, and no input.</dd>
+          </dl>
+        </div>
+        <div class="scn retired" id="DS-DATE-22">
+          <div class="scn-head"><code>DS-DATE-22</code><span class="pri p1">P1</span><span class="layer">events</span></div>
+          <p class="scn-title"><span class="mark removed">retired</span> Revision 1b: the live title now says the year. DS-DATE-27 replaces it. Old rule: The year select in the open calendar (the title text was "December").</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A DateInput with today 2026-12-27, opened.</dd>
+            <dt>When</dt><dd>The test reads the header, then picks 2001.</dd>
+            <dt>Then</dt><dd>The title text was "December".</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-DATE-23">
+          <div class="scn-head"><code>DS-DATE-23</code><span class="pri p1">P1</span><span class="layer">events</span></div>
+          <p class="scn-title">A calendar pick in a typed field</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A typed DateInput with value null whose onChange draws the new value, mounted.</dd>
+            <dt>When</dt><dd>The test clicks button.dcal, then clicks the day 2026-12-15.</dd>
+            <dt>Then</dt><dd>onChange(2026-12-15) one time. The calendar closes. The input shows "12/15/2026". The focus is on button.dcal.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-DATE-25">
+          <div class="scn-head"><code>DS-DATE-25</code><span class="pri p1">P1</span><span class="layer">events</span></div>
+          <p class="scn-title">A calendar pick clears an old refusal in a typed field</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A typed DateInput, value 2001-06-02, mounted. onChange draws the new value. A recorder array gets each onTyped kind and each onChange day.</dd>
+            <dt>When</dt><dd>The person types "garbage" and clicks button.dcal (the blur commit). Then the person picks the day 2001-06-02.</dd>
+            <dt>Then</dt><dd>The record is exactly: refused, then day, then onChange 2001-06-02. The input shows "06/02/2001".</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-DATE-26">
+          <div class="scn-head"><code>DS-DATE-26</code><span class="pri p0">P0</span><span class="layer">events</span></div>
+          <p class="scn-title">A pass with no edit changes nothing, and Enter then Tab commits one time</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A typed DateInput with a recorder for onTyped and onChange. Case A: value 2001-05-01. Case B: value 1990-05-01 and min 2000-01-01.</dd>
+            <dt>When</dt><dd>A: the focus goes into the input and out, with no key. Then the person types "06/02/2001", presses Enter, and the focus goes out. B: the focus goes in and out, with no key.</dd>
+            <dt>Then</dt><dd>A: after the first pass, the record is empty. At the end, the record is exactly: day, onChange 2001-06-02. B: the record is empty, and the input shows "05/01/1990".</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-DATE-27">
+          <div class="scn-head"><code>DS-DATE-27</code><span class="pri p1">P1</span><span class="layer">events</span></div>
+          <p class="scn-title">The year select, and a live title that says the year</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A DateInput (not typed) with today 2026-12-27 and no value, opened.</dd>
+            <dt>When</dt><dd>The test reads the header. Then it picks 2001 in select.cal-year. Then it clicks Next month.</dd>
+            <dt>Then</dt><dd>Before: 141 options, 2026 selected; the title text is "December 2026", and its visible part (outside .sr) is "December". After the pick: the grid aria-label is "December 2001", and the select keeps the focus. After Next month: the title text is "January 2002".</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-DATE-28">
+          <div class="scn-head"><code>DS-DATE-28</code><span class="pri p1">P1</span><span class="layer">service</span></div>
+          <p class="scn-title">The presenter commits only an edit</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A DatePickerPresenter with today 2026-12-27.</dd>
+            <dt>When</dt><dd>handleValue("2026-12-27"), handleCommit. Then handleType("x"), handleCommit, handleCommit again. Then handlePick("2026-12-20"), handleCommit.</dd>
+            <dt>Then</dt><dd>untouched; refused not_a_date with text "x"; refused not_a_date again; after the pick, text is "12/20/2026" and the commit is untouched.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-DATE-24">
+          <div class="scn-head"><code>DS-DATE-24</code><span class="pri p2">P2</span><span class="layer">browser</span></div>
+          <p class="scn-title">Escape with the native year list open loses nothing</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>The gallery, DateInput in the open state, in Chrome and in Safari on macOS.</dd>
+            <dt>When</dt><dd>Open the year list with a click. Push Escape. Then push Escape again.</dd>
+            <dt>Then</dt><dd>After the first Escape, the list closes. The calendar stays open (expected) or closes with no change to the value (acceptable). After the second Escape, the calendar is closed.</dd>
+          </dl>
+        </div>
+      </div>
+
+    </div>
+</article>
+<article class="service" id="s6">
+  <header>
+    <span class="code">S6 · view rule · <span class="mark changed">changed</span></span>
+    <h3>PanelStack: a replace keeps a person who types</h3>
+    <p>A replace focuses the marked field of the new panel before the crossfade, when the person was in a text field.</p>
+  </header>
+    <div class="part">
+      <div class="partlabel"><span class="n">1</span><h4>Data</h4></div>
+<div class="tablewrap"><table><thead><tr><th>Member</th><th>Rule</th></tr></thead><tbody><tr><td><code>ReplaceFocus</code></td><td>"field" | "h1"</td></tr><tr><td><code>TEXT_FIELD_TYPES</code></td><td>text, search, email, password, url, tel, number</td></tr></tbody></table></div>
+
+    </div>
+    <div class="part">
+      <div class="partlabel"><span class="n">2</span><h4>Ports</h4></div>
+<p>No port. The part reads the DOM and React only. It owns no time, no store and no network.</p>
+<p>The tests replace Element.animate with a fake that gives a deferred <code>finished</code> promise. The test releases it. No time is used.</p>
+
+    </div>
+    <div class="part">
+      <div class="partlabel"><span class="n">3</span><h4>Interface</h4></div>
+<details class="method" open><summary>replaceFocusOf(active: Element | null, outgoing: HTMLElement): ReplaceFocus</summary><p>It reads, it changes nothing. "field" when active is inside outgoing and is a textarea, a contenteditable element, an input with a type of TEXT_FIELD_TYPES, or an element with [data-panel-focus]. Else "h1".</p>
+</details>
+
+    </div>
+    <div class="part">
+      <div class="partlabel"><span class="n">4</span><h4>Behavior</h4></div>
+      <ul class="constraints">
+        <li>At the start of a replace, PanelStack reads replaceFocusOf(document.activeElement, out). With no out, the value is "h1".</li>
+        <li>"field" and the incoming panel has [data-panel-focus]: focus it with preventScroll right after uncover(inc), before the crossfade. focusPanel does not run after the crossfade.</li>
+        <li>Any other case: focusPanel(inc, true) after the crossfade, as 0.2.0.</li>
+        <li>Push, pop and reset do not change.</li>
+      </ul>
+    </div>
+    <div class="part">
+      <div class="partlabel"><span class="n">5</span><h4>Test scenarios</h4></div>
+      <div class="scns">
+        <div class="scn" id="STAGE-FOCUS-01">
+          <div class="scn-head"><code>STAGE-FOCUS-01</code><span class="pri p0">P0</span><span class="layer">events</span></div>
+          <p class="scn-title">A person in a textarea keeps the cursor through a replace</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A StackPresenter with panel A on top. A has a focused textarea. Panel B has a textarea with data-panel-focus. Element.animate is a fake whose finished promise the test releases. A recorder array.</dd>
+            <dt>When</dt><dd>The stack replaces A with B. The test records "focus:B" on the focus event of the B textarea, then releases the crossfade and records "fade-done".</dd>
+            <dt>Then</dt><dd>The record is exactly ["focus:B", "fade-done"]. At the end, document.activeElement is the B textarea.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="STAGE-FOCUS-02">
+          <div class="scn-head"><code>STAGE-FOCUS-02</code><span class="pri p1">P1</span><span class="layer">events</span></div>
+          <p class="scn-title">A person on a button gets the h1 after the crossfade</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>As STAGE-FOCUS-01, but a button in A has the focus.</dd>
+            <dt>When</dt><dd>The stack replaces A with B. The test checks the focus, then releases the crossfade.</dd>
+            <dt>Then</dt><dd>Before the release, the B textarea does not have the focus. After the release, the B h1 has the focus.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="STAGE-FOCUS-03">
+          <div class="scn-head"><code>STAGE-FOCUS-03</code><span class="pri p1">P1</span><span class="layer">service</span></div>
+          <p class="scn-title">The rule table</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>An outgoing panel element with children, and an element outside it.</dd>
+            <dt>When</dt><dd>replaceFocusOf for: a textarea in the panel; an input type text in the panel; an input type search; a contenteditable div; a button with data-panel-focus; a plain button; an input type checkbox; a textarea outside the panel; null.</dd>
+            <dt>Then</dt><dd>field, field, field, field, field, h1, h1, h1, h1.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="STAGE-FOCUS-04">
+          <div class="scn-head"><code>STAGE-FOCUS-04</code><span class="pri p1">P1</span><span class="layer">events</span></div>
+          <p class="scn-title">No marked field in the new panel keeps the 0.2.0 focus</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>As STAGE-FOCUS-01, but B has no data-panel-focus element.</dd>
+            <dt>When</dt><dd>The stack replaces A with B, then the test releases the crossfade.</dd>
+            <dt>Then</dt><dd>Before the release, the focus is not in B. After the release, the B h1 has the focus.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="STAGE-FOCUS-05">
+          <div class="scn-head"><code>STAGE-FOCUS-05</code><span class="pri p0">P0</span><span class="layer">events</span></div>
+          <p class="scn-title">A marked field that cannot take the focus gives the h1, never the body</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>As STAGE-FOCUS-01, but the B textarea with data-panel-focus is disabled.</dd>
+            <dt>When</dt><dd>The stack replaces A with B, then the test releases the crossfade.</dd>
+            <dt>Then</dt><dd>After the release, the B h1 has the focus. document.activeElement is not the body.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="STAGE-FOCUS-06">
+          <div class="scn-head"><code>STAGE-FOCUS-06</code><span class="pri p1">P1</span><span class="layer">events</span></div>
+          <p class="scn-title">autoFocus and panelFocus together keep the field through a replace</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>As STAGE-FOCUS-01, but B has a TextArea with panelFocus and autoFocus.</dd>
+            <dt>When</dt><dd>The stack replaces A with B, then the test releases the crossfade.</dd>
+            <dt>Then</dt><dd>Before and after the release, the B textarea has the focus.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="STAGE-FOCUS-07">
+          <div class="scn-head"><code>STAGE-FOCUS-07</code><span class="pri p1">P1</span><span class="layer">events</span></div>
+          <p class="scn-title">The stack does not take the focus from the arriving panel after a push</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A stack with panel A on top. Panel B has a TextInput with autoFocus and no panelFocus. Element.animate is the releasable fake.</dd>
+            <dt>When</dt><dd>The stack pushes B. The test releases the push motion.</dd>
+            <dt>Then</dt><dd>Before and after the release, the B input has the focus. The B h1 does not get it.</dd>
+          </dl>
+        </div>
+      </div>
+
+    </div>
+</article>
+<article class="service" id="s7">
+  <header>
+    <span class="code">S7 · control · <span class="mark new">new</span></span>
+    <h3>Swatches</h3>
+    <p>A choice of one color among a few swatches, in a FieldRow. It replaces the squad agent_color_row.</p>
+  </header>
+    <div class="part">
+      <div class="partlabel"><span class="n">1</span><h4>Data</h4></div>
+<div class="tablewrap"><table><thead><tr><th>Member</th><th>Type</th><th>Rule</th></tr></thead><tbody><tr><td><code>SwatchChoice&lt;K&gt;</code></td><td>{ key: K; label: string; color: string }</td><td>color is any CSS color. The library knows no palette.</td></tr><tr><td><code>SwatchesProps&lt;K&gt;</code></td><td>{ id; describedBy?; choices; value: K | null; onChange(key) }</td><td>The FieldRow render prop gives id and describedBy.</td></tr></tbody></table></div>
+
+    </div>
+    <div class="part">
+      <div class="partlabel"><span class="n">2</span><h4>Ports</h4></div>
+<p>No port. The part reads the DOM and React only. It owns no time, no store and no network.</p>
+
+    </div>
+    <div class="part">
+      <div class="partlabel"><span class="n">3</span><h4>Interface</h4></div>
+<details class="method" open><summary>Swatches&lt;K&gt;(props: SwatchesProps&lt;K&gt;): JSX.Element</summary><p><code>div.swatches[role=radiogroup]#id</code>, aria-labelledby=&lt;id&gt;-label (S2), aria-describedby, aria-invalid from the row. One <code>button.swatch.ring-in[role=radio]</code> for each choice, with aria-label, aria-checked and the style --swatch.</p>
+</details>
+<details class="method" open><summary>rovingIndexOf(count: number, at: number, key: string, rtl?: boolean): number | null</summary><p>Pure. Arrows move by 1 and wrap. Home gives 0, End gives count - 1. rtl swaps the left and right arrows. Another key, or count 0, gives null.</p>
+</details>
+
+    </div>
+    <div class="part">
+      <div class="partlabel"><span class="n">4</span><h4>Behavior</h4></div>
+      <ul class="constraints">
+        <li>Roving tabindex: only the checked swatch has tabIndex 0, else the first. Tab enters and leaves the group in one step.</li>
+        <li>A click calls onChange(key). An arrow key, Home or End moves the focus and calls onChange (the ARIA radio group pattern). Space calls onChange for the focused swatch.</li>
+        <li>A disabled row disables each button. Nothing calls onChange.</li>
+        <li>28 px discs, 8 px apart, right-aligned. The checked disc has a 2 px --ink ring outside the disc; the focus ring is ring-in.</li>
+      </ul>
+    </div>
+    <div class="part">
+      <div class="partlabel"><span class="n">5</span><h4>Test scenarios</h4></div>
+      <div class="scns">
+        <div class="scn" id="DS-SWATCH-01">
+          <div class="scn-head"><code>DS-SWATCH-01</code><span class="pri p1">P1</span><span class="layer">markup</span></div>
+          <p class="scn-title">The swatches are one radio group</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>A FieldRow "Color" with Swatches: rose #f43f5e, sky #0ea5e9, lime #84cc16; value "sky".</dd>
+            <dt>When</dt><dd>It draws.</dd>
+            <dt>Then</dt><dd>div[role=radiogroup] has the row id and aria-labelledby = the label id. Three buttons with role radio and aria-labels rose, sky, lime. Only sky has aria-checked "true" and tabIndex 0. Each button has the style --swatch with its color.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-SWATCH-02">
+          <div class="scn-head"><code>DS-SWATCH-02</code><span class="pri p1">P1</span><span class="layer">events</span></div>
+          <p class="scn-title">Keys and clicks choose</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>The same Swatches, mounted in happy-dom, with an onChange that draws the new value. The focus is on sky.</dd>
+            <dt>When</dt><dd>ArrowRight; ArrowRight; Home; a click on lime.</dd>
+            <dt>Then</dt><dd>onChange got lime, rose (it wraps), rose, lime, in that order. After each key, the focus is on the chosen swatch.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-SWATCH-03">
+          <div class="scn-head"><code>DS-SWATCH-03</code><span class="pri p1">P1</span><span class="layer">events</span></div>
+          <p class="scn-title">A disabled row chooses nothing</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>The same Swatches in a disabled FieldRow, and in a row with an error.</dd>
+            <dt>When</dt><dd>A click on rose in the disabled row. The error row draws.</dd>
+            <dt>Then</dt><dd>Disabled: each button is disabled and onChange has no call. Error: the group has aria-invalid "true".</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-SWATCH-04">
+          <div class="scn-head"><code>DS-SWATCH-04</code><span class="pri p2">P2</span><span class="layer">service</span></div>
+          <p class="scn-title">The roving index table</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>No state.</dd>
+            <dt>When</dt><dd>rovingIndexOf for (3,0,ArrowRight), (3,2,ArrowRight), (3,0,ArrowLeft), (3,1,Home), (3,1,End), (3,1,ArrowUp), (3,1,Tab), (0,0,ArrowRight), (3,0,ArrowRight,rtl true).</dd>
+            <dt>Then</dt><dd>1, 0, 2, 0, 2, 0, null, null, 2.</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-SWATCH-05">
+          <div class="scn-head"><code>DS-SWATCH-05</code><span class="pri p2">P2</span><span class="layer">events</span></div>
+          <p class="scn-title">Space chooses only through the native click</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>The Swatches of DS-SWATCH-02, mounted, the focus on sky, a recorder on onChange.</dd>
+            <dt>When</dt><dd>The test sends a keydown Space to sky and keeps the event. Then it clicks lime.</dd>
+            <dt>Then</dt><dd>After the keydown: the record is empty, and the event is not defaultPrevented. After the click: the record is exactly lime.</dd>
+          </dl>
+        </div>
+      </div>
+
+    </div>
+</article>
+<article class="service" id="s8">
+  <header>
+    <span class="code">S8 · gallery and package · <span class="mark changed">changed</span></span>
+    <h3>Gallery, API guard and release</h3>
+    <p>The gallery shows each 0.3.0 part. A test guards that no 0.2.0 export goes. The package is ready for Jared to publish.</p>
+  </header>
+    <div class="part">
+      <div class="partlabel"><span class="n">1</span><h4>Data</h4></div>
+<div class="tablewrap"><table><thead><tr><th>Catalog entry</th><th>sample key</th><th>States</th></tr></thead><tbody><tr><td>Swatches</td><td>Swatches</td><td>rest, focus, error, disabled</td></tr><tr><td>DateInput</td><td>DateInput typed</td><td>empty, rest, error, open</td></tr><tr><td>List</td><td>List with title</td><td>rest</td></tr><tr><td>FormGroup</td><td>FormGroup error</td><td>rest, error</td></tr></tbody></table></div>
+
+    </div>
+    <div class="part">
+      <div class="partlabel"><span class="n">2</span><h4>Ports</h4></div>
+<p>No port. The part reads the DOM and React only. It owns no time, no store and no network.</p>
+
+    </div>
+    <div class="part">
+      <div class="partlabel"><span class="n">3</span><h4>Interface</h4></div>
+<p><code>GalleryEntry.sample?: string</code>: the key in GALLERY_SAMPLES and the React key in DesignGallery. Absent: component. The heading shows the component, then the sample key when it is given.</p>
+
+    </div>
+    <div class="part">
+      <div class="partlabel"><span class="n">4</span><h4>Behavior</h4></div>
+      <ul class="constraints">
+        <li>DesignGallery uses <code>sample ?? component</code> for the key and the sample. Today it uses component, so the new entries share a key until the developer changes it.</li>
+        <li>The gallery on port 5390 runs from this checkout. It is the coordinator process: do not stop it. Vite reloads it.</li>
+        <li>The developer adds the four samples. A 0.3.0 entry with no sample is a fault (DS-GAL-03).</li>
+        <li>The developer sets the version to 0.3.0 and runs the prepublishOnly steps. Nobody publishes.</li>
+      </ul>
+    </div>
+    <div class="part">
+      <div class="partlabel"><span class="n">5</span><h4>Test scenarios</h4></div>
+      <div class="scns">
+        <div class="scn" id="DS-GAL-03">
+          <div class="scn-head"><code>DS-GAL-03</code><span class="pri p1">P1</span><span class="layer">markup</span></div>
+          <p class="scn-title">Each 0.3.0 entry has its own sample</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>The catalog and DesignGallery with release "0.3.0", drawn to a string.</dd>
+            <dt>When</dt><dd>It draws.</dd>
+            <dt>Then</dt><dd>Each 0.3.0 entry has a section. No section has the line "No sample for". No two sections have the same React key (the sample keys differ).</dd>
+          </dl>
+        </div>
+        <div class="scn" id="DS-API-01">
+          <div class="scn-head"><code>DS-API-01</code><span class="pri p0">P0</span><span class="layer">service</span></div>
+          <p class="scn-title">No 0.2.0 export goes</p>
+          <dl class="gwt">
+            <dt>Given</dt><dd>The list of the 0.2.0 export names (copied into the test from src/index.ts at 57826cc).</dd>
+            <dt>When</dt><dd>The test reads the exports of src/index.ts.</dd>
+            <dt>Then</dt><dd>Each 0.2.0 name is still exported, with the same kind (function, class or constant).</dd>
+          </dl>
+        </div>
+      </div>
+
+    </div>
+</article>
+</section>
+<div class="divider" role="presentation"></div>
+<section id="whole"><div class="eyebrow">Whole system</div><h2>Who uses what after the bump</h2>
+<figure>
+  <figcaption>The library has no dependency on an app. Each app reads the library only. No arrow points up.</figcaption>
+  <div class="diagram"><pre class="mermaid">
+flowchart TB
+  subgraph apps["Apps"]
+    SQ["code-squad window"]
+    PO["agent-harness portal and chat-ui"]
+  end
+  subgraph lib["@j13b/stage-ui 0.3.0"]
+    C["controls: TextInput, TextArea, FieldLabel, FormGroup, List, DateInput, Swatches"]
+    D["date rules: parseTypedDay, formatDayNumeric, yearChoicesOf"]
+    P["DatePickerPresenter"]
+    ST["PanelStack and replaceFocusOf"]
+  end
+  T["Today port: localToday or a fixed day"]
+  SQ --> C
+  SQ --> ST
+  PO --> ST
+  C --> P
+  P --> D
+  P --> T
+  </pre></div>
+</figure>
+<p>After Jared publishes, the squad follow-ups are: drop PanelFocusMark and FocusOnMountMark, the birth date back to a typed DateInput with autoComplete "bday", the calendar day lists on showLabel, the Days group on FormGroup error, and the agent color row on Swatches (it leaves ALLOWED). The portal marks its composer with data-panel-focus for N-40. These are app jobs, not part of this build.</p>
+</section>
+<div class="divider" role="presentation"></div>
+<section id="details"><div class="eyebrow">Details</div><h2>Details</h2>
+<h3 id="decisions">Decisions</h3>
+<dl class="decision">
+  <dt>Decision</dt><dd><span class="mark changed">changed</span> (Revision 1b) One end rule for every motion: at the end, if the focus is inside the arriving panel, the stack does not move it. Else it calls focusPanel as 0.2.0.</dd>
+  <dt>Reason</dt><dd>BUG-02 and BUG-05 had one cause: the stack decided from "the field was found", not from where the focus is. The end rule covers a disabled marked field, an autoFocus field, and a click during the motion, with one check.</dd>
+  <dt>Rejected</dt><dd>A check after field.focus() only: it fixes BUG-02 but not BUG-05 or the push case.</dd>
+</dl>
+<dl class="decision">
+  <dt>Decision</dt><dd><span class="mark changed">changed</span> (Revision 1b) A typed commit runs only after an edit. handleCommit gives DayCommit, and "untouched" calls no callback. A pick in a typed field gives onTyped day.</dd>
+  <dt>Reason</dt><dd>BUG-04: a Tab through the form made it dirty and Enter then Tab saved two times. BUG-03: a pick did not clear an old refusal. onTyped stays the one channel for the row error.</dd>
+  <dt>Rejected</dt><dd>Compare the text with the value text: a refused text that equals no value would still commit on each blur, and a stored value before min would show a refusal on a Tab.</dd>
+</dl>
+<dl class="decision">
+  <dt>Decision</dt><dd><span class="mark changed">changed</span> (Revision 1b) The live calendar title says the month and the year (the year in a .sr span). Only the month name shows.</dd>
+  <dt>Reason</dt><dd>In 1a, a screen reader said "January" with no year. 0.2.0 said "January 2027". The text of the title is again formatMonth, as in 0.2.0.</dd>
+  <dt>Rejected</dt><dd>Show "December 2026" and the select: the year shows two times.</dd>
+</dl>
+<dl class="decision">
+  <dt>Decision</dt><dd>Typed entry is opt in (<code>typed</code>). The year select is always on.</dd>
+  <dt>Reason</dt><dd>A typed field changes the markup (an input and a separate calendar button). A 0.2.0 call must draw the same control. The year select only adds a control to the open calendar, and every app wants it.</dd>
+  <dt>Rejected</dt><dd>Typed by default: it changes the 0.2.0 markup and the label target. A year select only with typed: a scheduler date also needs the year step.</dd>
+</dl>
+<dl class="decision">
+  <dt>Decision</dt><dd>The typed text lives in DatePickerPresenter (extended), not in a new presenter.</dd>
+  <dt>Reason</dt><dd>One presenter for each DateInput already owns the limits and the Today port. The commit rule needs both.</dd>
+  <dt>Rejected</dt><dd>A new DayTextPresenter: a second owner of min and max, and two disposals for one control.</dd>
+</dl>
+<dl class="decision">
+  <dt>Decision</dt><dd>One callback <code>onTyped(outcome)</code> carries every commit result. onChange stays the value channel.</dd>
+  <dt>Reason</dt><dd>The app must set AND clear its row error. One outcome union does both, with no lost case. A valid commit calls onChange also for the same day, so an old error clears.</dd>
+  <dt>Rejected</dt><dd>onRefused only: a corrected text that equals the value would leave a stale error. The library draws its own error: the error belongs to the app row (FieldRow error).</dd>
+</dl>
+<dl class="decision">
+  <dt>Decision</dt><dd>The typed form is MM/DD/YYYY, and the field shows a value in that form.</dd>
+  <dt>Reason</dt><dd>A person edits what the field shows. The library words are fixed en-US. A 2-digit year is refused: a birth date of "26" has two meanings.</dd>
+  <dt>Rejected</dt><dd>"Dec 27, 2026" in the text box: hard to edit. Machine locale: markup tests give different answers.</dd>
+</dl>
+<dl class="decision">
+  <dt>Decision</dt><dd>FormGroup error is the ErrorTip disc left of the caption. It needs a title, and the type says so.</dd>
+  <dt>Reason</dt><dd>It uses the DS-G3 language: [error] label. Jared refused error lines under rows (DS-G2).</dd>
+  <dt>Rejected</dt><dd>An error line in the foot: a new visual rule that Jared has not seen. An error with no title: no place for the disc.</dd>
+</dl>
+<dl class="decision">
+  <dt>Decision</dt><dd>List showLabel draws an h2 in a fragment.</dd>
+  <dt>Reason</dt><dd>No wrapper element, so no 0.2.0 CSS changes. The squad calendar already uses an h2 of class h2 and Jared accepted it in Run 33.</dd>
+  <dt>Rejected</dt><dd>A wrapper section: it breaks the .list sibling rules. A ReactNode title prop: more API than the need.</dd>
+</dl>
+<dl class="decision">
+  <dt>Decision</dt><dd>The replace rule lives in a pure function, replaceFocusOf, called by PanelStack at the start of the replace.</dd>
+  <dt>Reason</dt><dd>The rule needs the focus BEFORE the crossfade. A pure function is tested with no animation. The H-SMALL design fixed this rule.</dd>
+  <dt>Rejected</dt><dd>A prop on each panel: the stack, not the panel, knows the motion. Focus after the crossfade (0.2.0): the person loses the cursor and the keys.</dd>
+</dl>
+<dl class="decision">
+  <dt>Decision</dt><dd>Swatches is a radio group with roving tabindex.</dd>
+  <dt>Reason</dt><dd>It is a choice of one among a few. The ARIA radio group pattern gives one Tab stop. Segmented already uses roving tabindex.</dd>
+  <dt>Rejected</dt><dd>Toggle buttons with aria-pressed (the squad today): ten Tab stops and no group semantics.</dd>
+</dl>
+<dl class="decision">
+  <dt>Decision</dt><dd>revealError is NOT in 0.3.0. Its design is ready below.</dd>
+  <dt>Reason</dt><dd>A public export is a one-way door under the additive rule. Q-DS-1 is open. FormGroup error and the live copy work with no reveal.</dd>
+  <dt>Rejected</dt><dd>Ship it unused: if Jared answers no, the library keeps a dead public API.</dd>
+</dl>
+<dl class="decision">
+  <dt>Decision</dt><dd>Tile, Tooltip, MonthGrid and TimeInput move to 0.4.0. Swatches stays in 0.3.0.</dd>
+  <dt>Reason</dt><dd>See the scope table. Swatches is one small control with no state. The others each need a presenter, a timer port or a CSS move.</dd>
+  <dt>Rejected</dt><dd>All in 0.3.0: a large release that waits longer for the parts that apps need now.</dd>
+</dl>
+<h3 id="scope">Scope: in 0.3.0, moved to 0.4.0</h3>
+<div class="tablewrap"><table><thead><tr><th>Item</th><th>Where</th><th>Reason</th></tr></thead><tbody><tr><td>TextInput, TextArea focus and autocomplete</td><td>0.3.0 (S1)</td><td>Small. Two squad marks go.</td></tr><tr><td>FieldLabel live copy</td><td>0.3.0 (S2)</td><td>Small. S-01.</td></tr><tr><td>FormGroup error</td><td>0.3.0 (S3)</td><td>Small. N-54.</td></tr><tr><td>List title</td><td>0.3.0 (S4)</td><td>Small. N-52.</td></tr><tr><td>DateInput typed and year</td><td>0.3.0 (S5)</td><td>Medium. The birth date needs it (DS-SQUAD-19).</td></tr><tr><td>PanelStack replace focus</td><td>0.3.0 (S6)</td><td>Small. N-40.</td></tr><tr><td>Swatches</td><td>0.3.0 (S7)</td><td>Small: one control, no state, a pure key rule.</td></tr><tr><td>revealError</td><td>not built</td><td>Gated by Q-DS-1. Design ready (next section).</td></tr><tr><td>Tile and TileShelf</td><td>0.4.0</td><td>The squad tile shelf has a presenter (pointer type, selection), a hero, a count mark and about 250 lines of CSS with a sweep ring. It is a move of a feature, not a control.</td></tr><tr><td>Tooltip</td><td>0.4.0</td><td>It needs a hover delay (the Schedule port), touch rules and the overlay layer. No app need is open now.</td></tr><tr><td>MonthGrid</td><td>0.4.0</td><td>From the calendar design. The squad calendar ships a week list; no app waits.</td></tr><tr><td>TimeInput</td><td>0.4.0</td><td>Typed HH:MM, the same pattern as the typed day. Do it after the typed day has had use.</td></tr><tr><td>TextInput mono</td><td>dropped</td><td>V-5 is void: the values already show in the mono face.</td></tr></tbody></table></div>
+<h3 id="reveal">revealError (gated, not built)</h3>
+<p>Q-DS-1: after a refused submit, does the app move to the first field with a problem and open its tip? The recommendation is yes. If Jared says yes, this is a 0.3.1 job of about one day:</p>
+      <ul class="constraints">
+        <li>A new pure DOM function <code>revealFirstError(root: HTMLElement): RevealOutcome</code>, with <code>RevealOutcome = { kind: "revealed"; rowId: string } | { kind: "none" }</code>.</li>
+        <li>It finds the first control with aria-invalid="true" under root, in DOM order, and focuses it with preventScroll after a scrollIntoView of "nearest".</li>
+        <li>It opens the ErrorTip of that row with no focus move: TipButton listens for a "stage:reveal" DOM event on its button and opens its Popover with focus "none". A FormGroup error disc counts too.</li>
+        <li>The app calls it from its submit handler after a refused outcome. The library never calls it while a person types.</li>
+        <li>Scenarios then: STAGE-REVEAL-01 (first invalid control focused, tip open), STAGE-REVEAL-02 (no invalid control gives none), STAGE-REVEAL-03 (a group error is found in DOM order).</li>
+      </ul><h3 id="steps">Steps</h3>
+<ol>
+<li>Do not start or stop the gallery on port 5390.</li>
+<li>Write the scenario tests first. Each test cites its scenario ID.</li>
+<li>Make DesignGallery use sample ?? component for the key and the sample. Add the four samples.</li>
+<li>Build S2 (FieldLabel), then S1, S3 and S4.</li>
+<li>Build S5: the pure date rules, then the presenter members, then the DateInput view and its CSS (dval-in, dcal, cal-year).</li>
+<li>Build S6: replaceFocusOf, then the replace branch of runTransition.</li>
+<li>Build S7: rovingIndexOf, then Swatches and its CSS.</li>
+<li>Set the package version to 0.3.0. Run npm run check:types, npm run test:run and npm run build.</li>
+<li>Do not commit and do not publish. Jared publishes with his OTP.</li>
+</ol>
+<h3 id="tests">Tests</h3>
+      <ul class="constraints">
+        <li>Tests use happy-dom and react-dom inside act, as the 0.2.0 tests. No test waits on time.</li>
+        <li>STAGE-FOCUS tests replace Element.animate with a fake whose finished promise the test releases. They assert the recorded sequence, not a time.</li>
+        <li>DateInput tests give a fixed Today (2026-12-27).</li>
+        <li>DS-API-01 holds the 0.2.0 export names as a constant list in the test.</li>
+      </ul><h3 id="questions">Open questions</h3>
+      <ul class="constraints">
+        <li>Q-DS-1 (Jared, still open): after a refused submit, move to the first field with a problem and open its tip? Recommendation: yes. This release does not need the answer.</li>
+        <li>N-UI030-ESC (Revision 1a): if Jared does not accept the result of DS-DATE-24, replace the native year select with a library listbox in a nested Popover in 0.3.1. Do not patch the Popover Escape rule. <span class="rec">Recommendation: ship 0.3.0 as is.</span></li>
+<li>N-UI030-SUBMIT (Revision 1b, S-03): a shortcut submit (for example Cmd+Enter) while the focus is in a typed DateInput runs before the parent draws the new value. The app must read the value after the commit, or submit on blur. <span class="rec">Recommendation: a note in the README now; a public commit handle only if an app asks.</span></li>
+<li>N-UI030-UTC (Revision 1b, BUG-06 root): dayNumberOf and daysInMonth use Date.UTC, which reads the years 0 to 99 as 1900 to 1999. The parse now refuses them, so only an app value can reach them. <span class="rec">Recommendation: use setUTCFullYear in 0.3.1.</span></li>
+<li>Q-UI030-1: the typed birth date shows "MM/DD/YYYY". Is the US order right for you, or do you want the day first? Recommendation: keep MM/DD/YYYY, because the other words of the picker are en-US.</li>
+      </ul></section>
+</main>
+</div>
+<!-- Diagrams in an exported copy. The claude.ai viewer draws pre.mermaid itself. A downloaded file has no viewer,
+     so this script loads Mermaid only when no diagram is drawn after the page loads. -->
+<script>
+(function () {
+  function undrawn() {
+    return Array.prototype.filter.call(document.querySelectorAll("pre.mermaid"), function (el) {
+      return !el.hasAttribute("data-processed") && !el.querySelector("svg");
+    });
+  }
+  function isDark() {
+    var theme = document.documentElement.getAttribute("data-theme");
+    if (theme) return theme === "dark";
+    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  }
+  function draw() {
+    if (undrawn().length === 0) return;
+    var script = document.createElement("script");
+    script.src = "https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js";
+    script.onload = function () {
+      window.mermaid.initialize({ startOnLoad: false, securityLevel: "strict", theme: isDark() ? "dark" : "default" });
+      window.mermaid.run({ nodes: undrawn() });
+    };
+    document.head.appendChild(script);
+  }
+  window.addEventListener("load", function () { setTimeout(draw, 1500); });
+})();
+</script>
+
