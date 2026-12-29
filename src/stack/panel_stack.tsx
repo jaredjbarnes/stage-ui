@@ -82,10 +82,14 @@ function focusPanel(el: HTMLElement, returning: boolean): void {
 // (design system 0.3.0, STAGE-FOCUS) A replace keeps a person who types. At the start of a replace
 // (before uncover), read focus = replaceFocusOf(document.activeElement, out) when `out` exists, else
 // "h1". After uncover(inc):
-//   "field" and inc has [data-panel-focus]: focus it (preventScroll) NOW, before the crossfade,
-//           and do NOT call focusPanel after the crossfade.
-//   else:   as 0.2.0: focusPanel(inc, true) after the crossfade.
-// Push, pop and reset do not change.
+//   "field" and inc has [data-panel-focus]: TRY to focus it (preventScroll) NOW, before the
+//           crossfade.
+// (Rev 1b, BUG-02 and BUG-05: CHANGE) One end rule for EVERY motion (push, pop, replace, reset):
+//   at the end of the motion, if inc.contains(document.activeElement), do nothing: the focus is
+//   already in the arriving panel (the early "field" focus, an autoFocus field, or a click of the
+//   person during the motion). Else call focusPanel(inc, returning) as 0.2.0.
+//   So a marked field that cannot take the focus (disabled, hidden) gives the 0.2.0 h1, never
+//   <body>. Do NOT decide from "the field was found": decide from where the focus IS.
 // Play one transition on the two panel elements. `onLeft` runs when the
 // outgoing panel has gone (so the root can drop and dispose it).
 async function runTransition(

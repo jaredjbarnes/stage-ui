@@ -21,6 +21,7 @@ import { useMountFocus } from "./use_mount_focus";
 //   panelFocus  true: the textarea has data-panel-focus="" (PanelStack focuses it on a push, and on
 //               a replace that keeps a person who types).
 //   autoFocus   true: the textarea gets the focus one time, when it mounts, with preventScroll.
+//               (Rev 1b) The same use rules as TextInput autoFocus.
 export interface TextAreaProps {
   label: string;
   value: string;

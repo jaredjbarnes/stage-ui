@@ -36,6 +36,10 @@ export type DayTextOutcome =
   | { kind: "kept" }
   | { kind: "refused"; reason: DayTextRefusalReason; text: string };
 
+// (Rev 1b, BUG-04) What handleCommit gives. "untouched": the person typed nothing since the last
+// commit, pick or new value. DateInput then calls no callback, so onTyped never gets it.
+export type DayCommit = DayTextOutcome | { kind: "untouched" };
+
 // The default words of each refusal, for an app that has no words of its own. Fixed en-US, as the
 // other words of the picker.
 export const DAY_TEXT_WORDS: Readonly<Record<DayTextRefusalReason, string>> = {

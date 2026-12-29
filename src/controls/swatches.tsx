@@ -19,7 +19,9 @@ import { rovingIndexOf } from "./roving_index_of";
 // not a key); the others -1. So Tab enters and leaves the group in one step.
 // Act (the ARIA radio group pattern): a click on a swatch calls onChange(key). An arrow key,
 // Home or End (rovingIndexOf, rtl from the computed direction) moves the focus AND calls
-// onChange(the key there). Space on the focused swatch calls onChange(its key).
+// onChange(the key there). Space on the focused swatch chooses it through the NATIVE click of the
+// button (rev 1b, S-01): no Space key handler and no preventDefault on Space, so no browser can
+// choose two times.
 // disabled from the row (FieldContext): every button is disabled, nothing calls onChange.
 // The library knows no palette: `color` is any CSS color ("#f43f5e", "var(--avatar-rose)").
 export interface SwatchChoice<K extends string> {

@@ -23,9 +23,12 @@ import { useMountFocus } from "./use_mount_focus";
 //                 attribute. (The squad PanelFocusMark goes.)
 //   autoFocus     true: the input gets the focus ONE time, when it mounts, with preventScroll. A
 //                 later draw never moves the focus again. Use it for a field that appears in a panel
-//                 that already shows (a "Change" button that opens a field). Do not use it for the
-//                 first field of a pushed panel: that panel is hidden while its motion plays, so use
-//                 panelFocus. (The squad FocusOnMountMark goes.)
+//                 that already shows (a "Change" button that opens a field). For the first field of
+//                 a new panel, use panelFocus: the stack then focuses it at the right step of the
+//                 motion. (Rev 1b, BUG-05) Both together are safe: PanelStack never takes the focus
+//                 from an element inside the arriving panel. Do not use autoFocus in a panel that
+//                 can mount covered (the parent panels of a deep link): the cover drops the focus.
+//                 (The squad FocusOnMountMark goes.)
 //   autoComplete  the autocomplete attribute ("name", "email", "bday", "username",
 //                 "current-password", "new-password"). Absent: "off", as in 0.2.0.
 export type TextInputKind = "text" | "email" | "password" | "number" | "money";

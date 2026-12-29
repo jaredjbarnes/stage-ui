@@ -52,7 +52,10 @@ import { Icon } from "./icon";
 // (design system 0.3.0) Two additions. A 0.2.0 call draws as before, plus the year select.
 //
 // 1. The year select (always). The calendar header becomes:
-//      Button "Previous month" | <span class="cal-title" aria-live="polite">{month name}</span> |
+//      Button "Previous month" | <span class="cal-title" aria-live="polite">{month name}
+//        <span class="sr"> {year}</span></span> |
+//    (Rev 1b, CHANGE) The live title says the year too: its text is formatMonth(month)
+//    ("January 2027"), as in 0.2.0, but only the month name shows (the select shows the year).
 //      <select class="cal-year" aria-label="Year"> | Button "Next month"
 //    The options are yearChoicesOf({ today, min, max, focused }), the selected one is the year of
 //    `month`. A change calls picker.handleYear(year). The focus stays on the select (focusIsOurs =
@@ -73,7 +76,12 @@ import { Icon } from "./icon";
 //    the value prop changes. Each keystroke calls handleType(text) (no onChange while the person
 //    types). Enter (preventDefault) or blur of the input calls handleCommit(value, clearable) and
 //    gives the outcome to onTyped; "day" also calls onChange(day), "cleared" calls onChange(null).
-//    A calendar pick works as in 0.2.0: onChange(day); the text follows the new value prop.
+//    (Rev 1b, BUG-04) handleCommit gives a DayCommit. "untouched" (no keystroke since the last
+//    commit, pick or value) calls NEITHER onTyped NOR onChange. So a Tab through the field changes
+//    nothing, and Enter then Tab commits one time.
+//    (Rev 1b, BUG-03) A calendar pick in a typed field: handlePick sets the text to the picked day;
+//    DateInput gives onTyped({ kind: "day", day }), then onChange(day). So a pick clears an old
+//    refusal and its text, also when the picked day equals the value. Not typed: onChange only.
 //    Not typed: the 0.2.0 button markup, and `onTyped` and `autoComplete` are not used.
 export interface DateInputProps {
   id: string;

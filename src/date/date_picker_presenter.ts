@@ -1,6 +1,6 @@
 import { type IBroadcast, Signal } from "@j13b/state/core";
 import type { Today } from "../time/today";
-import type { DayTextOutcome } from "./day_text";
+import type { DayCommit } from "./day_text";
 import { addDays } from "./add_days";
 import { addMonths } from "./add_months";
 import { compareDays } from "./compare_days";
@@ -39,9 +39,15 @@ import { partsOf } from "./parts_of";
 // text               the text of the typed input. "" at the start.
 // handleValue(value) the value prop is new: text = formatDayNumeric(value), or "" for null. It
 //                    drops a text that the person did not commit.
-// handleType(text)   a keystroke: text = the text as typed. No rule runs.
-// handleCommit(value, clearable)
-//                    Enter or blur. parseTypedDay(text), then:
+// handleType(text)   a keystroke: text = the text as typed, and the text is now "edited". No other
+//                    rule runs.
+// (Rev 1b) "edited" is private state. handleValue, a "picked" handlePick, and a commit that gives
+//                    day, cleared or kept make it false. A refused commit keeps it true (the
+//                    refused text is still the person's edit, and the next blur reports it again).
+// (Rev 1b, BUG-03) handlePick(day), when "picked", also sets text = formatDayNumeric(day).
+// handleCommit(value, clearable): DayCommit
+//                    Enter or blur. Not edited: { kind: "untouched" }, and nothing changes.
+//                    Edited: parseTypedDay(text), then:
 //                    "day" in min..max      text = formatDayNumeric(day); { kind: "day", day }.
 //                    "day" before min       { kind: "refused", reason: "before_min", text }.
 //                    "day" after max        { kind: "refused", reason: "after_max", text }.
@@ -173,7 +179,7 @@ export class DatePickerPresenter {
     this._text.set(text);
   }
 
-  handleCommit(value: IsoDay | null, clearable: boolean): DayTextOutcome {
+  handleCommit(value: IsoDay | null, clearable: boolean): DayCommit {
     const text = this._text.get();
     const parsed = parseTypedDay(text);
 
