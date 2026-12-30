@@ -12,10 +12,16 @@ export interface NoticeAnnouncement {
 
 // (0.5.0, NOTICE) The stack of toasts at the top right of the window, over the panels, newest on
 // top. It draws only.
+// (C-NOTIFY-01) The hold. The stack keeps two private facts in refs (no render): the pointer is
+// inside, and the focus is inside. The stack is held while one of them is true.
+// - onHold: one call when the stack goes from not held to held.
+// - onRelease: one call when the stack goes from held to not held: both facts are false.
+// So onHold and onRelease always alternate, and the first call is onHold. A focus move from one
+// toast to the next in the stack changes nothing. A pointer leave while the focus is in the stack
+// does not release (a keyboard user still reads the toast). A blur releases only when relatedTarget
+// is outside the section and the pointer is not inside.
 // Markup:
-//   <section class="notice-stack" aria-label={label} onPointerEnter={onHold}
-//            onPointerLeave={onRelease} onFocus={onHold} onBlur={onRelease (only when the focus leaves
-//            the section)}>
+//   <section class="notice-stack" aria-label={label} onPointerEnter onPointerLeave onFocus onBlur>
 //     <ol>{children: NoticeToast items}</ol>
 //     <div class="sr" aria-live="polite">{the announcement when polite}</div>
 //     <div class="sr" aria-live="assertive">{the announcement when assertive}</div>
