@@ -35,6 +35,13 @@ export interface TextAreaProps {
   // in the error place (shown_error.ts).
   // Absent: no overlay.
   save?: SaveState;
+  // (0.5.3, TEXTAREA-UNSAVED) The draft differs from the saved value: the same mark as FieldRow
+  // `unsaved` (RowMarks unsaved, UnsavedMark: a 6 px dot left of the label, and the screen-reader
+  // word "Unsaved"). Absent: false. It goes to RowMarks.
+  // CSS: in a stacked row (.fr.stack) the dot is centred on the LABEL line, not on the middle of
+  // the tall row: `.fr.stack > .smark.unsaved::before` takes the top of the label line (the .fhead
+  // line), in place of top 50%.
+  unsaved?: boolean;
   label: string;
   value: string;
   placeholder?: string;
@@ -81,6 +88,7 @@ export function TextArea({
   panelFocus = false,
   autoFocus = false,
   save,
+  unsaved = false,
 }: TextAreaProps): JSX.Element {
   const id = useId();
   const invalid = error != null && error !== "";
@@ -113,7 +121,7 @@ export function TextArea({
           autoFocus={autoFocus}
         />
       </FieldContext.Provider>
-      <RowMarks save={save} />
+      <RowMarks save={save} unsaved={unsaved} />
     </div>
   );
 }

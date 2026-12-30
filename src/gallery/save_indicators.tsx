@@ -29,7 +29,8 @@ import type { SavePlayerPresenter } from "./save_player_presenter";
 //      whose onCommit calls handlePlay.
 //   3. "Each step, held still": four FieldRows with a fixed save: idle, saving, saved, failed
 //      (with onRetry). They do not take the player.
-//   4. "Unsaved": a FieldRow with `unsaved` and a SaveGroup with changedCount 2.
+//   4. "Unsaved": a FieldRow with `unsaved`, a TextArea with `unsaved` (0.5.3) and a SaveGroup with
+//      changedCount 2.
 // The SaveMark catalog sample keeps its states but drops its player (SavePlayer moves here). The
 // RangeInput sample keeps its own save cycle (Jared asked for it there).
 export function SaveIndicators({ player }: { player: SavePlayerPresenter }): JSX.Element {
@@ -228,12 +229,13 @@ function BareName({ size, save }: { size: BareFieldSize; save: SaveState }) {
   );
 }
 
-// Part 4: a changed row, and a SaveGroup with two changes.
+// Part 4: a changed row, a changed TextArea (0.5.3), and a SaveGroup with two changes.
 function UnsavedSurfaces() {
   return (
     <div className="col" style={{ gap: 12 }}>
       <FormGroup>
         <NameRow label="Title" unsaved />
+        <TextArea label="AGENTS.md" value={"# Agent\nA changed draft."} mono unsaved onChange={none} />
       </FormGroup>
       <SaveGroup title="Limits" changedCount={2} invalidCount={0} save={SAVE_IDLE} onCommit={none} onRevert={none}>
         <NameRow label="Daily" unsaved />
