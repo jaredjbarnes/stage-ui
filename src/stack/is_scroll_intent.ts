@@ -27,6 +27,14 @@ export const SCROLL_KEYS: ReadonlySet<string> = new Set([
 // PanelStack gives each intent that passes to StuckHeadPresenter.handleIntent and to
 // StackPresenter.handleScrollIntent (the header), so both rules read the same intents.
 export function isScrollIntent(event: IntentEvent): boolean {
-  void event;
-  throw new Error("isScrollIntent: not implemented");
+  switch (event.type) {
+    case "wheel":
+    case "touchstart":
+    case "pointerdown":
+      return true;
+    case "keydown":
+      return !event.isInEditable && event.key != null && SCROLL_KEYS.has(event.key);
+    default:
+      return false;
+  }
 }

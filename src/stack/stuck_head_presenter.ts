@@ -39,8 +39,9 @@ export const STUCK_OFF_PX = 4;
 // stuckBroadcast. No timer.
 export class StuckHeadPresenter {
   private readonly _stuck = new Signal(false);
-  // A reader intent came since the head became stuck (S-2). Only an intent while stuck sets it (S-3).
-  private _hasIntent = false;
+  // Armed: a reader intent came since the last page move (S-6, S-7). A stuck head at the top
+  // unsticks only when armed (S-8). A change of stuck does not clear it.
+  private _isArmed = false;
 
   get stuckBroadcast(): IBroadcast<boolean> {
     return this._stuck.broadcast;
@@ -48,33 +49,28 @@ export class StuckHeadPresenter {
 
   // The panel scrolled to `top` (scrollTop).
   handleScroll(top: number): void {
+    // S-1. It does not disarm, so the drag that made the head stuck can bring it back (F2).
     if (!this._stuck.get()) {
-      // S-1. A new stuck starts with no intent.
-      if (top > STUCK_ON_PX) this._set(true);
+      if (top > STUCK_ON_PX) this._stuck.set(true);
 
       return;
     }
-    // S-2: only a reader can bring the head back. S-4: the dead band changes nothing.
-    if (top < STUCK_OFF_PX && this._hasIntent) this._set(false);
+    // S-8, S-4: the dead band changes nothing.
+    this._unstickAtTop(top);
   }
 
   // A reader intent on this panel (isScrollIntent gives true), with the scrollTop of the panel at that
   // moment. (review-headerfix) CHANGE, for the developer: S-6 and S-8.
   handleIntent(top: number): void {
-    void top;
-    // S-3: an intent before the stuck does not count.
-    if (this._stuck.get()) this._hasIntent = true;
-  }
-
-  // S-5. (review) REMOVE, for the developer: nothing calls it. A new entry gets a new presenter
-  // (StackPresenter.stuckHeadOf). STUCK-RULE-04 is retired; STUCK-RULE-05 replaces it.
-  handleReset(): void {
-    this._set(false);
+    // S-6.
+    this._isArmed = true;
+    // S-8: a wheel or a touch at an unchanged top sends no scroll event (F1).
+    if (this._stuck.get()) this._unstickAtTop(top);
   }
 
   // (review-headerfix) S-7: the page moves its own scroll. CHANGE, for the developer.
   handlePageMove(): void {
-    throw new Error("StuckHeadPresenter.handlePageMove: not implemented");
+    this._isArmed = false;
   }
 
   // A command after dispose changes nothing outside (a Signal accepts a set after dispose).
@@ -82,8 +78,9 @@ export class StuckHeadPresenter {
     this._stuck.dispose();
   }
 
-  private _set(stuck: boolean): void {
-    this._hasIntent = false;
-    if (this._stuck.get() !== stuck) this._stuck.set(stuck);
+  // S-8: stuck (the caller checked), armed, and at the top: not stuck. A move to the top with no
+  // reader intent since the last page move is the page (a clamp after the shrink): it stays stuck.
+  private _unstickAtTop(top: number): void {
+    if (top < STUCK_OFF_PX && this._isArmed) this._stuck.set(false);
   }
 }

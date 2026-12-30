@@ -12,7 +12,7 @@ import type { PanelFactory } from "./panel_factory";
 import type { PanelPresenter } from "./panel_presenter";
 import type { StackHeader } from "./stack_header";
 import type { StackTransition } from "./stack_transition";
-import type { StuckHeadPresenter } from "./stuck_head_presenter";
+import { StuckHeadPresenter } from "./stuck_head_presenter";
 import { ToastPresenter } from "./toast_presenter";
 
 // What a stack needs: the history, the routes of the app, the panel factory,
@@ -40,6 +40,9 @@ export class StackPresenter<R> {
   private readonly _drawn = new Signal<PanelEntry<R>[]>([]);
   // Where each panel was scrolled when its DOM left the page, by panel key.
   private readonly _scroll = new Map<string, number>();
+  // The stuck rule of each entry, by key (stuckHeadOf). Made with the entry, disposed with its
+  // presenter.
+  private readonly _stuckHeads = new Map<string, StuckHeadPresenter>();
   private readonly _transition = new Signal<StackTransition | null>(null);
   private readonly _header: Signal<StackHeader>;
   // For a Home panel that has no start of its own: always at its start.
@@ -115,10 +118,11 @@ export class StackPresenter<R> {
 
   // The page is about to change its own layout (a setting shows or hides
   // lines): the header stays where it is until the reader scrolls.
-  // (review-headerfix, F2/F3) CHANGE, for the developer: it also calls
+  // (review-headerfix, F2/F3) It also disarms the stuck rule of the top panel:
   // stuckHeadOf(topKey).handlePageMove() (S-7).
   handleLayoutShift(): void {
     this._headerAway.handleHold();
+    this._stuckHeads.get(this.topKey)?.handlePageMove();
   }
 
   // The reader started to scroll the top panel.
@@ -164,7 +168,7 @@ export class StackPresenter<R> {
 
     if (gone == null) return;
 
-    gone.presenter.dispose();
+    this._disposeEntry(gone);
     this._scroll.delete(key);
     this._setEntries(this._entries.get().filter((e) => e !== gone));
   }
@@ -186,8 +190,20 @@ export class StackPresenter<R> {
   // never makes or disposes one. A remount of the same entry keeps it. A new entry (a new key) gets
   // a new one, so S-5 needs no reset command.
   stuckHeadOf(key: string): StuckHeadPresenter {
-    void key;
-    throw new Error("StackPresenter.stuckHeadOf: not implemented");
+    const stuckHead = this._stuckHeads.get(key);
+
+    if (stuckHead == null) {
+      throw new Error(`StackPresenter.stuckHeadOf: no entry with key "${key}" is drawn`);
+    }
+
+    return stuckHead;
+  }
+
+  // The end of an entry: its presenter and its stuck rule.
+  private _disposeEntry(entry: PanelEntry<R>): void {
+    entry.presenter.dispose();
+    this._stuckHeads.get(entry.key)?.dispose();
+    this._stuckHeads.delete(entry.key);
   }
 
   private _slot(route: R, index: number): string {
@@ -201,6 +217,8 @@ export class StackPresenter<R> {
 
   private _newEntry(route: R, index: number): PanelEntry<R> {
     const key = `${++this._entrySeq}`;
+
+    this._stuckHeads.set(key, new StuckHeadPresenter());
 
     return {
       key,
@@ -264,7 +282,7 @@ export class StackPresenter<R> {
       this._scroll.delete(e.key);
 
       if (e === prevTop) leaving.push({ ...e, leaving: true });
-      else e.presenter.dispose();
+      else this._disposeEntry(e);
     }
 
     this._setEntries([...next, ...leaving]);
@@ -285,7 +303,7 @@ export class StackPresenter<R> {
   dispose(): void {
     this._navSub.unsubscribe();
 
-    for (const e of this._entries.get()) e.presenter.dispose();
+    for (const e of this._entries.get()) this._disposeEntry(e);
 
     this._entries.dispose();
     this._drawn.dispose();
