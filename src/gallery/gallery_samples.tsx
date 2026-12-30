@@ -903,7 +903,7 @@ export const GALLERY_SAMPLES: Readonly<Record<string, GallerySample>> = {
     </div>
   ),
   NoticeToast: (state) => (
-    <ol className="dg-notice-list">
+    <div className="dg-notice-list">
       {NOTICES.map((notice) => (
         <NoticeToast
           key={notice.tone}
@@ -913,7 +913,7 @@ export const GALLERY_SAMPLES: Readonly<Record<string, GallerySample>> = {
           onClose={none}
         />
       ))}
-    </ol>
+    </div>
   ),
   NoticeRow: (state) => (
     <List label="Notifications">

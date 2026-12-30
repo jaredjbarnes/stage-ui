@@ -3428,14 +3428,66 @@ div.bare.xs > .rng .rv {
   z-index: var(--z-pop);
 }
 
-.notice-stack > ol,
+/* (0.5.2, TOAST-MOTION) The stack list has no gap: the gap is the padding at the bottom of each slot
+   body, inside the row that closes, so a closed row leaves no gap (M-3). */
+.notice-stack > ol {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 .dg-notice-list {
   display: flex;
   flex-direction: column;
   gap: var(--s2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+}
+
+/* (0.5.2, TOAST-MOTION) One slot: a grid with one row. The row grows from 0fr to 1fr at the mount
+   (M-2), and the leave motion closes it from 1fr to 0fr (M-3, Element.animate). The cards below move
+   with the normal layout. */
+.notice-slot {
+  display: grid;
+  grid-template-rows: 1fr;
+  animation: notice-in var(--d-move) var(--ease);
+}
+
+/* The body can be shorter than its card (min-height 0), so the 0fr row is 0 px high. The clip margin
+   keeps the shadow of the card. */
+/* (review-toastmotion F3) The body has no padding: a padding stays in the 0fr track (a box is never
+   lower than its padding), so a closed row would be 8 px high. The gap is on .notice-slot-gap. */
+.notice-slot-body {
+  min-height: 0;
+  overflow: clip;
+  overflow-clip-margin: var(--s5);
+}
+
+/* (review-toastmotion F3) The gap under the card. A box is never lower than its padding, so the
+   padding is inside the clip, not on the body: a 0fr row is then 0 px high. */
+.notice-slot-gap {
+  padding-bottom: var(--s2);
+}
+
+/* (0.5.2, TOAST-MOTION) The "+N more" row under the toasts (M-7). It does not move with the slots. */
+.notice-more {
+  --r: var(--r-lg);
+  display: block;
+  width: 360px;
+  max-width: calc(100vw - 2 * var(--s5));
+  padding: var(--s2) var(--s4);
+  border: 1px solid var(--line2);
+  border-radius: var(--r-lg);
+  background: var(--e-pop);
+  box-shadow: var(--e-pop-shadow);
+  color: var(--muted);
+  font-size: var(--t-sm);
+  text-align: center;
+  cursor: pointer;
+}
+
+.notice-more:hover {
+  color: var(--ink);
 }
 
 .notice {
@@ -3449,7 +3501,6 @@ div.bare.xs > .rng .rv {
   border: 1px solid var(--line2);
   box-shadow: var(--e-pop-shadow);
   overflow: hidden;
-  animation: notice-in var(--d-move) var(--ease);
 }
 
 /* The bar of the tone at the left. */
@@ -3521,16 +3572,26 @@ div.bare.xs > .rng .rv {
   color: var(--ink);
 }
 
+/* (0.5.2, TOAST-MOTION) M-2: the row grows, so the older toasts move down, while the card fades in
+   and moves 16 px from the right. */
 @keyframes notice-in {
   from {
+    grid-template-rows: 0fr;
     opacity: 0;
     transform: translateX(16px);
   }
 }
 
+@keyframes notice-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* M-4: a fade only, with no move and no row growth. */
 @media (prefers-reduced-motion: reduce) {
-  .notice {
-    animation: none;
+  .notice-slot {
+    animation: notice-fade-in 150ms ease;
   }
 }
 
