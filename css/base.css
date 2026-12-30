@@ -3200,6 +3200,12 @@ div.bare .smark.unsaved::before {
   left: 3px;
 }
 
+/* (0.5.3, TEXTAREA-UNSAVED) A TextArea: the dot sits on the label line, as the save disc
+   (.fhead: 14 px padding + half of its 22 px), also when the text area is tall. */
+.fr.stack > .smark.unsaved::before {
+  top: 25px;
+}
+
 /* ─── (0.4.0, S12) TimeInput: the list of times ──────────────────────────────────────────────
    At most 6 options show (216 px); the list scrolls. The value has the --p fill; the focused
    option (aria-activedescendant) has --raise2. */
