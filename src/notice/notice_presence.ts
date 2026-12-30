@@ -23,6 +23,12 @@ export interface NoticeSlot {
 //   after the slot that was above it before (the nearest one above it that is still a slot), or at
 //   the top when no slot was above it. So a new toast at the top pushes it down with the others, and
 //   the toasts below it do not move until it ends.
+//   (review-toastmotion F1, CHANGE, for the developer) "At the top" is wrong: it put a new toast
+//   UNDER the leaving top slot. P-2 is now:
+//   - A slot was above it: right after that slot (as before).
+//   - No slot was above it: right BEFORE the nearest slot below it that is in the new list now
+//     (in, or out and placed already); no such slot: at the end.
+//   So [A, B], A leaves, then N comes: N:in, A:out, B:in (NOTICE-PRES-08).
 // - P-3 A key "out" that is in `keys` again becomes "in" at the place that `keys` gives (no second
 //   slot, the same element).
 // - P-4 handleExitDone(key): a slot "out" with this key is removed. For a slot "in", or an unknown

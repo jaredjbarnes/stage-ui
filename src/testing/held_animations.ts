@@ -33,6 +33,9 @@ export class HeldAnimations {
 
       held.push(one);
 
+      // (review-toastmotion F2, CHANGE, for the tester) cancel must reject `finished` with an
+      // AbortError, as a browser does, so the cancel path of P-4 has a test (NOTICE-MOTION-09).
+      // PanelStack's play() catches a rejection; run its tests again.
       return { finished, cancel: () => {} } as unknown as Animation;
     } as Animate;
   }

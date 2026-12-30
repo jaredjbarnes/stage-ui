@@ -3455,6 +3455,9 @@ div.bare.xs > .rng .rv {
 
 /* The body can be shorter than its card (min-height 0), so the 0fr row is 0 px high. The clip margin
    keeps the shadow of the card. */
+/* (review-toastmotion F3, CHANGE, for the developer) The padding of this body stays in the 0fr track
+   (a box is never lower than its padding), so a closed row is 8 px high and the cards jump 8 px.
+   Move padding-bottom to a new .notice-slot-gap inside this body. */
 .notice-slot-body {
   min-height: 0;
   padding-bottom: var(--s2);

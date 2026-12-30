@@ -76,6 +76,12 @@ export interface NoticeMore {
 // Markup:
 //   <section class="notice-stack" aria-label={label} onPointerEnter onPointerLeave onFocus onBlur>
 //     <ol>{one <li class="notice-slot"><div class="notice-slot-body">{child}</div></li> for each slot}</ol>
+//   (review-toastmotion F3, CHANGE, for the developer) The body gets one inner element for the gap:
+//     <li class="notice-slot"><div class="notice-slot-body"><div class="notice-slot-gap">{child}</div></div></li>
+//   The padding goes on .notice-slot-gap, inside the clip, so a 0fr row is 0 px high.
+//   (review-toastmotion F4, HOLD) M-8: the entry is a CSS animation on the li. A browser plays it
+//   again when React moves the li (a change of the order of kept children). Keep the order of the
+//   kept children stable: newest first, and a new key for a replace.
 //     {more.count > 0: <button class="notice-more">+N more</button>}
 //     <div class="sr" aria-live="polite">{the announcement when polite}</div>
 //     <div class="sr" aria-live="assertive">{the announcement when assertive}</div>
@@ -154,6 +160,9 @@ export function NoticeStack({
         continue;
       }
       const motion = leaveMotion(el);
+      // (review-toastmotion F2, CHANGE, for the developer) A real cancel rejects `finished` one
+      // microtask later. So `end` must return at once when leaves.current.get(slot.key) !== motion
+      // (a cancelled or replaced motion). Only the motion that is current ends the leave.
       const end = (): void => {
         if (leaves.current.get(slot.key) === motion) leaves.current.delete(slot.key);
         presence.handleExitDone(slot.key);
