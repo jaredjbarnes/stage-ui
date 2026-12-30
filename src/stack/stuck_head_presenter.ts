@@ -16,7 +16,18 @@ export const STUCK_OFF_PX = 4;
 //   3. top < 4: not stuck. The head grows, the keeper sees the content grow, and writes the bottom.
 // The page shook until the reader scrolled by hand (an intent lets go of the bottom).
 //
-// Rules:
+// (review-headerfix, CHANGE) The rules S-2, S-3 and S-5 below are replaced. The rules now:
+// - S-1 Not stuck, and top > STUCK_ON_PX: stuck. This does NOT clear the arm.
+// - S-6 An intent ARMS the unstick: handleIntent(top). The arm stays until the next page move.
+// - S-7 handlePageMove (the page writes its own scroll: StackPresenter.handleLayoutShift, which the
+//   chat list calls before each own write) DISARMS. This is what breaks the loop: each keeper write
+//   comes between the intent of the reader and the clamp.
+// - S-8 Stuck, armed, and top < STUCK_OFF_PX: not stuck. handleScroll checks it, and handleIntent
+//   checks it too with the top that it gets, because a wheel or a touch at an unchanged top sends no
+//   scroll event (F1). So one touch drag 0 -> 60 -> 0 unsticks at the end (F2).
+// - S-4 Between STUCK_OFF_PX and STUCK_ON_PX nothing changes (the dead band stays).
+// - A new entry gets a new presenter (StackPresenter.stuckHeadOf); there is no reset (F5 holds).
+// The old rules, for the record:
 // - S-1 Not stuck, and top > STUCK_ON_PX: stuck.
 // - S-2 Stuck, and top < STUCK_OFF_PX: not stuck ONLY when a reader intent (wheel, touch, key,
 //   pointer down on the panel) came since the head became stuck. A move to the top with no intent
@@ -28,8 +39,9 @@ export const STUCK_OFF_PX = 4;
 // stuckBroadcast. No timer.
 export class StuckHeadPresenter {
   private readonly _stuck = new Signal(false);
-  // A reader intent came since the head became stuck (S-2). Only an intent while stuck sets it (S-3).
-  private _hasIntent = false;
+  // Armed: a reader intent came since the last page move (S-6, S-7). A stuck head at the top
+  // unsticks only when armed (S-8). A change of stuck does not clear it.
+  private _isArmed = false;
 
   get stuckBroadcast(): IBroadcast<boolean> {
     return this._stuck.broadcast;
@@ -37,26 +49,28 @@ export class StuckHeadPresenter {
 
   // The panel scrolled to `top` (scrollTop).
   handleScroll(top: number): void {
+    // S-1. It does not disarm, so the drag that made the head stuck can bring it back (F2).
     if (!this._stuck.get()) {
-      // S-1. A new stuck starts with no intent.
-      if (top > STUCK_ON_PX) this._set(true);
+      if (top > STUCK_ON_PX) this._stuck.set(true);
 
       return;
     }
-    // S-2: only a reader can bring the head back. S-4: the dead band changes nothing.
-    if (top < STUCK_OFF_PX && this._hasIntent) this._set(false);
+    // S-8, S-4: the dead band changes nothing.
+    this._unstickAtTop(top);
   }
 
-  // A reader intent on this panel: wheel, touchstart, keydown or pointerdown.
-  handleIntent(): void {
-    // S-3: an intent before the stuck does not count.
-    if (this._stuck.get()) this._hasIntent = true;
+  // A reader intent on this panel (isScrollIntent gives true), with the scrollTop of the panel at that
+  // moment. (review-headerfix) CHANGE, for the developer: S-6 and S-8.
+  handleIntent(top: number): void {
+    // S-6.
+    this._isArmed = true;
+    // S-8: a wheel or a touch at an unchanged top sends no scroll event (F1).
+    if (this._stuck.get()) this._unstickAtTop(top);
   }
 
-  // S-5. (review) REMOVE, for the developer: nothing calls it. A new entry gets a new presenter
-  // (StackPresenter.stuckHeadOf). STUCK-RULE-04 is retired; STUCK-RULE-05 replaces it.
-  handleReset(): void {
-    this._set(false);
+  // (review-headerfix) S-7: the page moves its own scroll. CHANGE, for the developer.
+  handlePageMove(): void {
+    this._isArmed = false;
   }
 
   // A command after dispose changes nothing outside (a Signal accepts a set after dispose).
@@ -64,8 +78,9 @@ export class StuckHeadPresenter {
     this._stuck.dispose();
   }
 
-  private _set(stuck: boolean): void {
-    this._hasIntent = false;
-    if (this._stuck.get() !== stuck) this._stuck.set(stuck);
+  // S-8: stuck (the caller checked), armed, and at the top: not stuck. A move to the top with no
+  // reader intent since the last page move is the page (a clamp after the shrink): it stays stuck.
+  private _unstickAtTop(top: number): void {
+    if (top < STUCK_OFF_PX && this._isArmed) this._stuck.set(false);
   }
 }

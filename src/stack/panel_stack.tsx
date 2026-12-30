@@ -4,9 +4,9 @@ import { PanelContext } from "./panel_context";
 import type { PanelEntry } from "./panel_entry";
 import type { StackPresenter } from "./stack_presenter";
 import type { StackTransition } from "./stack_transition";
-import { useOwnedPresenter } from "../controls/use_owned_presenter";
 import { replaceFocusOf } from "./replace_focus_of";
-import { StuckHeadPresenter } from "./stuck_head_presenter";
+import { isScrollIntent } from "./is_scroll_intent";
+import type { StuckHeadPresenter } from "./stuck_head_presenter";
 
 // The Stage UI motion: push 360ms, pop 300ms, this easing, origin 50% 30%; reduced
 // motion is a 150ms crossfade with no scaling.
@@ -226,6 +226,7 @@ export function PanelStack<R>({
           isTop={e.key === topKey && !e.leaving}
           leaving={e.leaving}
           savedTop={stack.savedScroll(e.key)}
+          stuck={stack.stuckHeadOf(e.key)}
           onSaveScroll={(top) => stack.saveScroll(e.key, top)}
           onScroll={(top) => stack.handlePanelScroll(top)}
           onScrollIntent={() => stack.handleScrollIntent()}
@@ -249,6 +250,7 @@ function PanelShell({
   isTop,
   leaving,
   savedTop,
+  stuck,
   onSaveScroll,
   onScroll: onTopScroll,
   onScrollIntent: onTopScrollIntent,
@@ -260,6 +262,8 @@ function PanelShell({
   leaving: boolean;
   // Where the panel was scrolled the last time it was in the page.
   savedTop: number;
+  // The stuck rule of this entry. The stack owns it; the shell never makes or disposes one.
+  stuck: StuckHeadPresenter;
   onSaveScroll: (top: number) => void;
   // The panel scrolled while on top.
   onScroll: (top: number) => void;
@@ -299,8 +303,6 @@ function PanelShell({
     setEl(node);
     onElLatest.current(node);
   }, []);
-  // (0.5.1, BUG-HEADER-SHAKE) One stuck rule for each panel element: a new element gets a new one.
-  const stuck = useOwnedPresenter(() => new StuckHeadPresenter(), [el]);
 
   // A panel that mounts already covered (the parents of a deep link) starts
   // hidden. One covered later is hidden when its exit motion ends.
@@ -328,10 +330,15 @@ function PanelShell({
   useEffect(() => {
     if (el == null) return;
 
-    // (0.5.1, BUG-HEADER-SHAKE) CHANGE, for the developer: the stuck rule moves to one
-    // StuckHeadPresenter for this element. onScroll calls stuck.handleScroll(el.scrollTop); each
-    // intent below also calls stuck.handleIntent(); a subscription to stuckBroadcast sets or removes
-    // the class "stuck". The inline rule below goes away.
+    // (0.5.1, BUG-HEADER-SHAKE) The stuck rule of this entry (StackPresenter.stuckHeadOf). onScroll
+    // calls stuck.handleScroll(el.scrollTop); each intent calls stuck.handleIntent(el.scrollTop); a
+    // subscription to stuckBroadcast sets or removes the class "stuck".
+    // (review-headerfix)
+    // - F4: the setup calls stuck.handleScroll(el.scrollTop) one time, before it sets the class, so a
+    //   presenter on a scrolled element (a restore, a Suspense show) shows the right head.
+    // - F1: each intent calls stuck.handleIntent(el.scrollTop).
+    // - F3: an intent counts only when isScrollIntent(event) is true (keydown: scroll keys, not in an
+    //   editable target).
     const onScroll = (): void => {
       stuck.handleScroll(el.scrollTop);
       topScroll.current?.(el.scrollTop);
@@ -341,6 +348,7 @@ function PanelShell({
     };
     const stuckSubscription = stuck.stuckBroadcast.subscribe(showStuck);
 
+    stuck.handleScroll(el.scrollTop);
     showStuck(stuck.stuckBroadcast.get());
     const ro = new ResizeObserver(() => measure());
     let pinned: Element | null = null;
@@ -361,8 +369,15 @@ function PanelShell({
 
     // What the reader does to scroll: a wheel, a touch, a key, a press on the
     // scroll bar. A scroll with none of these is the page moving itself.
-    const onIntent = (): void => {
-      stuck.handleIntent();
+    const onIntent = (event: Event): void => {
+      const facts = {
+        type: event.type,
+        key: event instanceof KeyboardEvent ? event.key : undefined,
+        isInEditable: isEditable(event.target),
+      };
+
+      if (!isScrollIntent(facts)) return;
+      stuck.handleIntent(el.scrollTop);
       topIntent.current?.();
     };
     const intents = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
@@ -398,4 +413,11 @@ function PanelShell({
       >{children}</PanelContext.Provider>
     </section>
   );
+}
+
+// True when the target of an event is a field that takes text: a key there is typing, not a scroll.
+function isEditable(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+
+  return target.isContentEditable || target.closest("input, textarea, select") != null;
 }

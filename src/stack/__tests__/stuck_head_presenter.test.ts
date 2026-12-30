@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { StuckHeadPresenter } from "../stuck_head_presenter";
 
 // (0.5.1, BUG-HEADER-SHAKE) The stuck rule with no DOM. STUCK-RULE-01 replays the loop with a page
-// model (the clamp) and a keeper model (it writes the bottom). STUCK-RULE-02 to 04 record each value
+// model (the clamp) and a keeper model (it writes the bottom). STUCK-RULE-02 and 05 to 08 record each value
 // that stuckBroadcast sends, in order. Nothing waits on time.
 
 // The cleanups of a test: each presenter and each subscription.
@@ -54,38 +54,59 @@ describe("StuckHeadPresenter (BUG-HEADER-SHAKE)", () => {
     const values = sent(presenter);
 
     presenter.handleScroll(30);
-    presenter.handleIntent();
+    presenter.handleIntent(30);
     presenter.handleScroll(10);
     presenter.handleScroll(2);
 
     expect(values).toEqual([true, false]);
   });
 
-  it("STUCK-RULE-03: an intent before the stuck does not count", () => {
+  // STUCK-RULE-03 is retired (review-headerfix F2): an intent before the stuck now counts until a page
+  // move. STUCK-RULE-08 takes its old meaning. STUCK-RULE-04 is retired (job 3): handleReset goes.
+
+  it("STUCK-RULE-05: the dead band changes nothing", () => {
     const presenter = open();
     const values = sent(presenter);
 
-    presenter.handleIntent();
+    presenter.handleScroll(10);
+    presenter.handleScroll(30);
+    presenter.handleIntent(30);
+    presenter.handleScroll(10);
+
+    expect(values).toEqual([true]);
+  });
+
+  it("STUCK-RULE-06: an intent at the top unsticks the head with no scroll event", () => {
+    const presenter = open();
+    const values = sent(presenter);
+
+    presenter.handleScroll(30);
+    presenter.handleScroll(0);
+    presenter.handleIntent(0);
+
+    expect(values).toEqual([true, false]);
+  });
+
+  it("STUCK-RULE-07: one drag down and back up unsticks at the top", () => {
+    const presenter = open();
+    const values = sent(presenter);
+
+    presenter.handleIntent(0);
+    presenter.handleScroll(60);
+    presenter.handleScroll(0);
+
+    expect(values).toEqual([true, false]);
+  });
+
+  it("STUCK-RULE-08: a page move disarms an earlier intent", () => {
+    const presenter = open();
+    const values = sent(presenter);
+
+    presenter.handleIntent(0);
+    presenter.handlePageMove();
     presenter.handleScroll(30);
     presenter.handleScroll(0);
 
     expect(values).toEqual([true]);
-    expect(presenter.stuckBroadcast.get()).toBe(true);
-  });
-
-  it("STUCK-RULE-04: the dead band and the reset", () => {
-    const presenter = open();
-    const values = sent(presenter);
-
-    presenter.handleScroll(10);
-    const afterBand = [...values];
-
-    presenter.handleScroll(30);
-    presenter.handleIntent();
-    presenter.handleScroll(10);
-    presenter.handleReset();
-
-    expect(afterBand).toEqual([]);
-    expect(values).toEqual([true, false]);
   });
 });
