@@ -7,15 +7,21 @@ import { GALLERY_SAMPLES } from "../../gallery/gallery_samples";
 import { GalleryPresenter } from "../../gallery/gallery_presenter";
 import { ManualSchedule } from "../../testing/manual_schedule";
 import { click, focusOn, mount, one, unmountAll } from "../../testing/dom_mount";
+import { HeldAnimations } from "../../testing/held_animations";
 import { NoticeRow } from "../notice_row";
 import { NoticeStack } from "../notice_stack";
 import { NoticeToast } from "../notice_toast";
 
 // (0.5.0, NOTICE) The notice parts in happy-dom. Each event goes in inside act, so React has drawn
 // the result when the call returns. The calls of the app go into one list, in order. Nothing waits
-// on time.
+// on time. (0.5.2, M-5) A test that removes a toast holds its leave motion with HeldAnimations.
 
-afterEach(unmountAll);
+const animations = new HeldAnimations();
+
+afterEach(() => {
+  unmountAll();
+  animations.uninstall();
+});
 
 // React makes onPointerEnter and onPointerLeave from pointerover and pointerout with a related
 // target outside the element, so the test gives those events, as a browser does.
@@ -223,6 +229,7 @@ describe("The notice parts (stage-ui 0.5.0, NOTICE)", () => {
   });
 
   it("NOTIFY-UI-09: the stack releases when the focused toast leaves", () => {
+    animations.install();
     const calls: string[] = [];
     const ignored: string[] = [];
     const { container, draw } = mountLiveStack(calls, {
