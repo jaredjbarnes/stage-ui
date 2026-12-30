@@ -107,4 +107,33 @@ describe("NoticePresencePresenter (TOAST-MOTION)", () => {
 
     expect(slotsOf(presenter)).toEqual(["a:in", "b:out", "c:out", "d:in"]);
   });
+
+  it("NOTICE-PRES-08: a new toast goes above a leaving top slot", () => {
+    const presenter = open();
+
+    presenter.handleKeys(["A", "B"]);
+    presenter.handleKeys(["B"]);
+    presenter.handleKeys(["N", "B"]);
+
+    expect(slotsOf(presenter)).toEqual(["N:in", "A:out", "B:in"]);
+  });
+
+  it("NOTICE-PRES-09: a new toast goes above the only leaving slot", () => {
+    const presenter = open();
+
+    presenter.handleKeys(["A"]);
+    presenter.handleKeys([]);
+    presenter.handleKeys(["N"]);
+
+    expect(slotsOf(presenter)).toEqual(["N:in", "A:out"]);
+  });
+
+  it("NOTICE-PRES-10: a leaving run at the top stays together, under the new toast", () => {
+    const presenter = open();
+
+    presenter.handleKeys(["A", "B", "C"]);
+    presenter.handleKeys(["N", "C"]);
+
+    expect(slotsOf(presenter)).toEqual(["N:in", "A:out", "B:out", "C:in"]);
+  });
 });

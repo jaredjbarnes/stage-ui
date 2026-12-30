@@ -6,6 +6,7 @@
 //   animations.install();      // in the test, before the motion
 //   animations.releaseOn(el);  // ends each held motion of one element
 //   animations.uninstall();    // in afterEach
+// A cancel of a held motion rejects its `finished` with an AbortError, as a browser does.
 
 interface HeldAnimation {
   element: Element;
@@ -26,17 +27,24 @@ export class HeldAnimations {
 
     Element.prototype.animate = function animate(this: Element): Animation {
       let release = (): void => {};
-      const finished = new Promise<void>((resolve) => {
+      let abort = (): void => {};
+      const finished = new Promise<void>((resolve, reject) => {
         release = resolve;
+        abort = () => reject(new DOMException("The animation was cancelled.", "AbortError"));
       });
       const one: HeldAnimation = { element: this, release, released: false };
 
       held.push(one);
 
-      // (review-toastmotion F2, CHANGE, for the tester) cancel must reject `finished` with an
-      // AbortError, as a browser does, so the cancel path of P-4 has a test (NOTICE-MOTION-09).
-      // PanelStack's play() catches a rejection; run its tests again.
-      return { finished, cancel: () => {} } as unknown as Animation;
+      // (review-toastmotion F2) cancel rejects `finished` with an AbortError, as a browser does. A
+      // motion that ended (released or cancelled) does not change again.
+      const cancel = (): void => {
+        if (one.released) return;
+        one.released = true;
+        abort();
+      };
+
+      return { finished, cancel } as unknown as Animation;
     } as Animate;
   }
 

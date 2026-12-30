@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { act, type ReactNode, useState } from "react";
+import { flushSync } from "react-dom";
 import { afterEach, describe, expect, it } from "vitest";
 import { click, focusOn, mount, one, unmountAll } from "../../testing/dom_mount";
 import { HeldAnimations } from "../../testing/held_animations";
@@ -75,12 +76,23 @@ function mountLiveStack(calls: string[], first: StackProps) {
 
   const container = mount(<Host />);
 
-  return { container, draw: (next: StackProps) => act(() => setNext(next)) };
+  return {
+    container,
+    draw: (next: StackProps) => act(() => setNext(next)),
+    // Each props in its own commit, all in one task: flushSync runs the layout effects of each one
+    // before the next, and no microtask runs between them.
+    drawEachInOneTask: (nexts: StackProps[]) =>
+      act(() => {
+        for (const next of nexts) flushSync(() => setNext(next));
+      }),
+  };
 }
 
 const slots = (scope: ParentNode): HTMLElement[] => [...scope.querySelectorAll<HTMLElement>("li.notice-slot")];
 
-const titleOf = (slot: Element): string => slot.querySelector(".t")?.textContent ?? "";
+// The title of the toast in a slot, at any depth: the slot has inner boxes (.notice-slot-body and
+// .notice-slot-gap, review-toastmotion F3) around the toast.
+const titleOf = (slot: Element): string => slot.querySelector(".notice .t")?.textContent ?? "";
 
 function slotOf(scope: ParentNode, title: string): HTMLElement {
   const found = slots(scope).find((slot) => titleOf(slot) === title);
@@ -197,6 +209,31 @@ describe("The notice stack motion (stage-ui 0.5.2, TOAST-MOTION)", () => {
 
     expect(afterFocus).toEqual(["hold"]);
     expect(calls).toEqual(["hold", "release"]);
+  });
+
+  it("NOTICE-MOTION-09: a cancelled leave does not end the next leave of the same toast", async () => {
+    animations.install();
+    const { container, drawEachInOneTask } = mountLiveStack([], {
+      toasts: [toastOf("A"), toastOf("B")],
+    });
+
+    drawEachInOneTask([
+      { toasts: [toastOf("B")] },
+      { toasts: [toastOf("A"), toastOf("B")] },
+      { toasts: [toastOf("B")] },
+    ]);
+    // The rejection of the first (cancelled) motion arrives now.
+    await act(async () => {});
+    const slotA = slotOf(container, "A");
+    const leaving = slotA.hasAttribute("data-leaving");
+
+    await act(async () => {
+      animations.releaseOn(slotA);
+    });
+
+    expect(leaving).toBe(true);
+    expect(slotA.isConnected).toBe(false);
+    expect(slots(container).map(titleOf)).toEqual(["B"]);
   });
 
   // NOTICE-MOTION-08 (the motion looks right) is browser only: a hand check in the gallery.
