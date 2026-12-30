@@ -324,6 +324,10 @@ function PanelShell({
   useEffect(() => {
     if (el == null) return;
 
+    // (0.5.1, BUG-HEADER-SHAKE) CHANGE, for the developer: the stuck rule moves to one
+    // StuckHeadPresenter for this element. onScroll calls stuck.handleScroll(el.scrollTop); each
+    // intent below also calls stuck.handleIntent(); a subscription to stuckBroadcast sets or removes
+    // the class "stuck". The inline rule below goes away.
     const onScroll = (): void => {
       // A dead band: a head that shrinks when stuck pulls the content up, and
       // one threshold would let that flip it back and forth near the top.
