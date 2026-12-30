@@ -53,7 +53,8 @@ export class StuckHeadPresenter {
     if (this._stuck.get()) this._hasIntent = true;
   }
 
-  // S-5.
+  // S-5. (review) REMOVE, for the developer: nothing calls it. A new entry gets a new presenter
+  // (StackPresenter.stuckHeadOf). STUCK-RULE-04 is retired; STUCK-RULE-05 replaces it.
   handleReset(): void {
     this._set(false);
   }

@@ -12,6 +12,7 @@ import type { PanelFactory } from "./panel_factory";
 import type { PanelPresenter } from "./panel_presenter";
 import type { StackHeader } from "./stack_header";
 import type { StackTransition } from "./stack_transition";
+import type { StuckHeadPresenter } from "./stuck_head_presenter";
 import { ToastPresenter } from "./toast_presenter";
 
 // What a stack needs: the history, the routes of the app, the panel factory,
@@ -174,6 +175,17 @@ export class StackPresenter<R> {
 
   savedScroll(key: string): number {
     return this._scroll.get(key) ?? 0;
+  }
+
+  // (0.5.1, BUG-HEADER-SHAKE review, D34) The stuck rule of the panel with this key. The stack owns
+  // one StuckHeadPresenter for each entry, as it owns the scroll memory of each entry: it makes it
+  // with the entry and disposes it with the entry presenter (a gone exit, a replace, dispose).
+  // PanelStack gets it with this method and gives it the scroll and the intents of the element; it
+  // never makes or disposes one. A remount of the same entry keeps it. A new entry (a new key) gets
+  // a new one, so S-5 needs no reset command.
+  stuckHeadOf(key: string): StuckHeadPresenter {
+    void key;
+    throw new Error("StackPresenter.stuckHeadOf: not implemented");
   }
 
   private _slot(route: R, index: number): string {
