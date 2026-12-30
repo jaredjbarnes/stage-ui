@@ -1,4 +1,4 @@
-import type { IBroadcast } from "@j13b/state/core";
+import { type IBroadcast, Signal } from "@j13b/state/core";
 
 // Scrolled past this, the panel's head is "stuck" (it shrinks).
 export const STUCK_ON_PX = 24;
@@ -27,26 +27,44 @@ export const STUCK_OFF_PX = 4;
 // Pure state, no DOM: PanelStack makes one for each panel element and sets the class from
 // stuckBroadcast. No timer.
 export class StuckHeadPresenter {
+  private readonly _stuck = new Signal(false);
+  // A reader intent came since the head became stuck (S-2). Only an intent while stuck sets it (S-3).
+  private _hasIntent = false;
+
   get stuckBroadcast(): IBroadcast<boolean> {
-    throw new Error("StuckHeadPresenter: not implemented");
+    return this._stuck.broadcast;
   }
 
   // The panel scrolled to `top` (scrollTop).
   handleScroll(top: number): void {
-    void top;
-    throw new Error("StuckHeadPresenter: not implemented");
+    if (!this._stuck.get()) {
+      // S-1. A new stuck starts with no intent.
+      if (top > STUCK_ON_PX) this._set(true);
+
+      return;
+    }
+    // S-2: only a reader can bring the head back. S-4: the dead band changes nothing.
+    if (top < STUCK_OFF_PX && this._hasIntent) this._set(false);
   }
 
   // A reader intent on this panel: wheel, touchstart, keydown or pointerdown.
   handleIntent(): void {
-    throw new Error("StuckHeadPresenter: not implemented");
+    // S-3: an intent before the stuck does not count.
+    if (this._stuck.get()) this._hasIntent = true;
   }
 
+  // S-5.
   handleReset(): void {
-    throw new Error("StuckHeadPresenter: not implemented");
+    this._set(false);
   }
 
+  // A command after dispose changes nothing outside (a Signal accepts a set after dispose).
   dispose(): void {
-    throw new Error("StuckHeadPresenter: not implemented");
+    this._stuck.dispose();
+  }
+
+  private _set(stuck: boolean): void {
+    this._hasIntent = false;
+    if (this._stuck.get() !== stuck) this._stuck.set(stuck);
   }
 }

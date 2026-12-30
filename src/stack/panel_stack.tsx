@@ -4,7 +4,9 @@ import { PanelContext } from "./panel_context";
 import type { PanelEntry } from "./panel_entry";
 import type { StackPresenter } from "./stack_presenter";
 import type { StackTransition } from "./stack_transition";
+import { useOwnedPresenter } from "../controls/use_owned_presenter";
 import { replaceFocusOf } from "./replace_focus_of";
+import { StuckHeadPresenter } from "./stuck_head_presenter";
 
 // The Stage UI motion: push 360ms, pop 300ms, this easing, origin 50% 30%; reduced
 // motion is a 150ms crossfade with no scaling.
@@ -297,6 +299,8 @@ function PanelShell({
     setEl(node);
     onElLatest.current(node);
   }, []);
+  // (0.5.1, BUG-HEADER-SHAKE) One stuck rule for each panel element: a new element gets a new one.
+  const stuck = useOwnedPresenter(() => new StuckHeadPresenter(), [el]);
 
   // A panel that mounts already covered (the parents of a deep link) starts
   // hidden. One covered later is hidden when its exit motion ends.
@@ -329,13 +333,15 @@ function PanelShell({
     // intent below also calls stuck.handleIntent(); a subscription to stuckBroadcast sets or removes
     // the class "stuck". The inline rule below goes away.
     const onScroll = (): void => {
-      // A dead band: a head that shrinks when stuck pulls the content up, and
-      // one threshold would let that flip it back and forth near the top.
-      if (el.scrollTop > 24) el.classList.add("stuck");
-      else if (el.scrollTop < 4) el.classList.remove("stuck");
-
+      stuck.handleScroll(el.scrollTop);
       topScroll.current?.(el.scrollTop);
     };
+    const showStuck = (isStuck: boolean): void => {
+      el.classList.toggle("stuck", isStuck);
+    };
+    const stuckSubscription = stuck.stuckBroadcast.subscribe(showStuck);
+
+    showStuck(stuck.stuckBroadcast.get());
     const ro = new ResizeObserver(() => measure());
     let pinned: Element | null = null;
     const measure = (): void => {
@@ -355,7 +361,10 @@ function PanelShell({
 
     // What the reader does to scroll: a wheel, a touch, a key, a press on the
     // scroll bar. A scroll with none of these is the page moving itself.
-    const onIntent = (): void => topIntent.current?.();
+    const onIntent = (): void => {
+      stuck.handleIntent();
+      topIntent.current?.();
+    };
     const intents = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
 
     for (const type of intents) el.addEventListener(type, onIntent, { passive: true });
@@ -364,13 +373,14 @@ function PanelShell({
     measure();
 
     return () => {
+      stuckSubscription.unsubscribe();
       el.removeEventListener("scroll", onScroll);
 
       for (const type of intents) el.removeEventListener(type, onIntent);
       ro.disconnect();
       mo.disconnect();
     };
-  }, [el]);
+  }, [el, stuck]);
 
   return (
     <section
