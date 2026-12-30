@@ -115,6 +115,8 @@ export class StackPresenter<R> {
 
   // The page is about to change its own layout (a setting shows or hides
   // lines): the header stays where it is until the reader scrolls.
+  // (review-headerfix, F2/F3) CHANGE, for the developer: it also calls
+  // stuckHeadOf(topKey).handlePageMove() (S-7).
   handleLayoutShift(): void {
     this._headerAway.handleHold();
   }

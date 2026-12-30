@@ -16,7 +16,18 @@ export const STUCK_OFF_PX = 4;
 //   3. top < 4: not stuck. The head grows, the keeper sees the content grow, and writes the bottom.
 // The page shook until the reader scrolled by hand (an intent lets go of the bottom).
 //
-// Rules:
+// (review-headerfix, CHANGE) The rules S-2, S-3 and S-5 below are replaced. The rules now:
+// - S-1 Not stuck, and top > STUCK_ON_PX: stuck. This does NOT clear the arm.
+// - S-6 An intent ARMS the unstick: handleIntent(top). The arm stays until the next page move.
+// - S-7 handlePageMove (the page writes its own scroll: StackPresenter.handleLayoutShift, which the
+//   chat list calls before each own write) DISARMS. This is what breaks the loop: each keeper write
+//   comes between the intent of the reader and the clamp.
+// - S-8 Stuck, armed, and top < STUCK_OFF_PX: not stuck. handleScroll checks it, and handleIntent
+//   checks it too with the top that it gets, because a wheel or a touch at an unchanged top sends no
+//   scroll event (F1). So one touch drag 0 -> 60 -> 0 unsticks at the end (F2).
+// - S-4 Between STUCK_OFF_PX and STUCK_ON_PX nothing changes (the dead band stays).
+// - A new entry gets a new presenter (StackPresenter.stuckHeadOf); there is no reset (F5 holds).
+// The old rules, for the record:
 // - S-1 Not stuck, and top > STUCK_ON_PX: stuck.
 // - S-2 Stuck, and top < STUCK_OFF_PX: not stuck ONLY when a reader intent (wheel, touch, key,
 //   pointer down on the panel) came since the head became stuck. A move to the top with no intent
@@ -47,8 +58,10 @@ export class StuckHeadPresenter {
     if (top < STUCK_OFF_PX && this._hasIntent) this._set(false);
   }
 
-  // A reader intent on this panel: wheel, touchstart, keydown or pointerdown.
-  handleIntent(): void {
+  // A reader intent on this panel (isScrollIntent gives true), with the scrollTop of the panel at that
+  // moment. (review-headerfix) CHANGE, for the developer: S-6 and S-8.
+  handleIntent(top: number): void {
+    void top;
     // S-3: an intent before the stuck does not count.
     if (this._stuck.get()) this._hasIntent = true;
   }
@@ -57,6 +70,11 @@ export class StuckHeadPresenter {
   // (StackPresenter.stuckHeadOf). STUCK-RULE-04 is retired; STUCK-RULE-05 replaces it.
   handleReset(): void {
     this._set(false);
+  }
+
+  // (review-headerfix) S-7: the page moves its own scroll. CHANGE, for the developer.
+  handlePageMove(): void {
+    throw new Error("StuckHeadPresenter.handlePageMove: not implemented");
   }
 
   // A command after dispose changes nothing outside (a Signal accepts a set after dispose).

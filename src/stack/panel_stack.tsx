@@ -332,6 +332,12 @@ function PanelShell({
     // StuckHeadPresenter for this element. onScroll calls stuck.handleScroll(el.scrollTop); each
     // intent below also calls stuck.handleIntent(); a subscription to stuckBroadcast sets or removes
     // the class "stuck". The inline rule below goes away.
+    // (review-headerfix) CHANGE, for the developer:
+    // - F4: the setup calls stuck.handleScroll(el.scrollTop) one time, before it sets the class, so a
+    //   presenter on a scrolled element (a restore, a Suspense show) shows the right head.
+    // - F1: each intent calls stuck.handleIntent(el.scrollTop).
+    // - F3: an intent counts only when isScrollIntent(event) is true (keydown: scroll keys, not in an
+    //   editable target).
     const onScroll = (): void => {
       stuck.handleScroll(el.scrollTop);
       topScroll.current?.(el.scrollTop);
