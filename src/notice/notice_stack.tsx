@@ -1,4 +1,4 @@
-import { type FocusEvent, type ReactNode, useRef } from "react";
+import { type FocusEvent, type ReactNode, useLayoutEffect, useRef } from "react";
 import type { NoticeUrgency } from "./notice_tone";
 
 // The words that the stack says for its newest notice, one time, in the live region of its urgency.
@@ -47,6 +47,7 @@ export function NoticeStack({ label, announcement, onHold, onRelease, children }
   // The two facts of the hold. Refs, not state: a change draws nothing.
   const pointerIn = useRef(false);
   const focusIn = useRef(false);
+  const section = useRef<HTMLElement>(null);
 
   // Each change of a fact goes through here, so the calls alternate: a hold only when the stack was
   // not held before, a release only when it was held and now neither fact is true.
@@ -62,6 +63,15 @@ export function NoticeStack({ label, announcement, onHold, onRelease, children }
     if (wasHeld && !isHeld) onRelease();
   }
 
+  // (N01) After each render: a focused toast that left the DOM sent no blur, so the focus fact is
+  // read again from the page. No deps on purpose: each render can remove the focused toast.
+  useLayoutEffect(() => {
+    const root = section.current;
+
+    if (root == null) return;
+    change("focus", root.contains(document.activeElement));
+  });
+
   function handleBlur(event: FocusEvent<HTMLElement>): void {
     const next = event.relatedTarget;
 
@@ -72,6 +82,7 @@ export function NoticeStack({ label, announcement, onHold, onRelease, children }
 
   return (
     <section
+      ref={section}
       className="notice-stack"
       aria-label={label}
       onPointerEnter={() => change("pointer", true)}
@@ -81,11 +92,25 @@ export function NoticeStack({ label, announcement, onHold, onRelease, children }
     >
       <ol>{children}</ol>
       <div className="sr" aria-live="polite">
-        {announcement?.urgency === "polite" ? announcement.text : ""}
+        <LiveText announcement={announcement} urgency="polite" />
       </div>
       <div className="sr" aria-live="assertive">
-        {announcement?.urgency === "assertive" ? announcement.text : ""}
+        <LiveText announcement={announcement} urgency="assertive" />
       </div>
     </section>
   );
+}
+
+// (N04) The words of one region in a node keyed by the announcement id: a new id is a new node, so a
+// screen reader says the same words again.
+function LiveText({
+  announcement,
+  urgency,
+}: {
+  announcement: NoticeAnnouncement | null;
+  urgency: NoticeUrgency;
+}): JSX.Element | null {
+  if (announcement?.urgency !== urgency) return null;
+
+  return <span key={announcement.id}>{announcement.text}</span>;
 }
