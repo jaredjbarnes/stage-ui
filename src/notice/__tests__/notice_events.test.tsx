@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { act } from "react";
+import { act, type ReactNode, useState } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, onTestFinished } from "vitest";
 import { Icon } from "../../controls/icon";
@@ -74,6 +74,38 @@ function mountStack() {
 
   return { calls, stack, first, second, outside };
 }
+
+// A NoticeStack that the test draws again with new toasts or a new announcement. `draw` sets the
+// next props inside act, so React has drawn them when the call returns.
+function mountLiveStack(calls: string[], first: { toasts: ReactNode; announcement: Announcement }) {
+  let setNext: (next: { toasts: ReactNode; announcement: Announcement }) => void = () => {};
+
+  function Host() {
+    const [props, setProps] = useState(first);
+
+    setNext = setProps;
+
+    return (
+      <NoticeStack
+        label="Notifications"
+        announcement={props.announcement}
+        onHold={() => calls.push("hold")}
+        onRelease={() => calls.push("release")}
+      >
+        {props.toasts}
+      </NoticeStack>
+    );
+  }
+
+  const container = mount(<Host />);
+
+  return {
+    container,
+    draw: (next: { toasts: ReactNode; announcement: Announcement }) => act(() => setNext(next)),
+  };
+}
+
+type Announcement = { id: number; urgency: "polite" | "assertive"; text: string } | null;
 
 describe("The notice parts (stage-ui 0.5.0, NOTICE)", () => {
   it("NOTIFY-UI-01: an assertive announcement is only in the assertive region, and the list is not live", () => {
@@ -188,5 +220,38 @@ describe("The notice parts (stage-ui 0.5.0, NOTICE)", () => {
     expect(bell).toMatch(/<svg\b/);
     expect(bell.match(/<path\b/g)?.length ?? 0).toBeGreaterThanOrEqual(1);
     expect(sample).toContain(bell);
+  });
+
+  it("NOTIFY-UI-09: the stack releases when the focused toast leaves", () => {
+    const calls: string[] = [];
+    const ignored: string[] = [];
+    const { container, draw } = mountLiveStack(calls, {
+      toasts: [toastOf("One", ignored), toastOf("Two", ignored)],
+      announcement: null,
+    });
+    const close = one(container, 'button[aria-label="Dismiss One"]') as HTMLButtonElement;
+
+    focusOn(close);
+    draw({ toasts: [toastOf("Two", ignored)], announcement: null });
+
+    expect(calls).toEqual(["hold", "release"]);
+  });
+
+  it("NOTIFY-UI-10: a new announcement id says the same words again", () => {
+    const words = "Info: T-12 is done.";
+    const { container, draw } = mountLiveStack([], {
+      toasts: null,
+      announcement: { id: 1, urgency: "polite", text: words },
+    });
+    const region = one(container, '[aria-live="polite"]');
+    const first = region.firstChild;
+
+    draw({ toasts: null, announcement: { id: 2, urgency: "polite", text: words } });
+    const second = region.firstChild;
+
+    // A new node makes a screen reader say the words again; the same node with the same text does not.
+    expect(region.textContent).toBe(words);
+    expect(second).not.toBeNull();
+    expect(second).not.toBe(first);
   });
 });
