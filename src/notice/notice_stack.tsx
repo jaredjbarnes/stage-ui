@@ -20,6 +20,12 @@ export interface NoticeAnnouncement {
 // toast to the next in the stack changes nothing. A pointer leave while the focus is in the stack
 // does not release (a keyboard user still reads the toast). A blur releases only when relatedTarget
 // is outside the section and the pointer is not inside.
+// (review-notify N01, CHANGE) The focus fact must stay true when the focused toast leaves the DOM (a
+// close, a replace by key, a fourth toast): the browser sends no blur then. After each render (a
+// layout effect), the stack sets the focus fact from section.contains(document.activeElement); a
+// change to false releases as a blur does (when the pointer is not inside).
+// (review-notify N04, CHANGE) Each live region draws its text in a node with key={announcement.id},
+// so a new id makes a new node and the same words are said again.
 // Markup:
 //   <section class="notice-stack" aria-label={label} onPointerEnter onPointerLeave onFocus onBlur>
 //     <ol>{children: NoticeToast items}</ol>
