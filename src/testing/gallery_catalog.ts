@@ -24,7 +24,7 @@ export type GalleryState =
 export interface GalleryEntry {
   component: string;
   sample?: string;
-  release: "0.2.0" | "0.3.0" | "0.3.1" | "0.4.0";
+  release: "0.2.0" | "0.3.0" | "0.3.1" | "0.4.0" | "0.5.0";
   states: readonly GalleryState[];
 }
 
@@ -90,4 +90,9 @@ export const GALLERY_CATALOG: readonly GalleryEntry[] = [
   { component: "DateInput", sample: "DateInput typed", release: "0.3.0", states: ["empty", "rest", "error", "open"] },
   { component: "List", sample: "List with title", release: "0.3.0", states: ["rest"] },
   { component: "FormGroup", sample: "FormGroup error", release: "0.3.0", states: ["rest", "error"] },
+  // ─── 0.5.0: notices ───
+  // (NOTICE) The four tones: info, attention (Needs you), alert and reminder.
+  { component: "NoticeStack", release: "0.5.0", states: ["rest", "empty"] },
+  { component: "NoticeToast", release: "0.5.0", states: ["rest", "focus", "long_text"] },
+  { component: "NoticeRow", release: "0.5.0", states: ["rest", "on", "focus", "long_text"] },
 ];

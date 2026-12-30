@@ -1,4 +1,5 @@
-import type { IconName } from "../controls/icon";
+import { Icon, type IconName } from "../controls/icon";
+import { NoticeCloseButton, NoticeOpenButton } from "../controls/notice_buttons";
 import type { NoticeTone } from "./notice_tone";
 
 // (0.5.0, NOTICE) One toast card of a NoticeStack. It draws only: the app presenter owns the list,
@@ -25,6 +26,18 @@ export interface NoticeToastProps {
   onClose: () => void;
 }
 
-export function NoticeToast(props: NoticeToastProps): JSX.Element {
-  throw new Error(`NoticeToast: not implemented (${props.title})`);
+export function NoticeToast({ icon, tone, typeLabel, title, text, onOpen, onClose }: NoticeToastProps): JSX.Element {
+  return (
+    <li className={`notice tone-${tone}`}>
+      <NoticeOpenButton onClick={onOpen}>
+        <Icon name={icon} />
+        <span className="sr">{typeLabel}: </span>
+        <span className="tx">
+          <span className="t ellip">{title}</span>
+          <span className="d ellip2">{text}</span>
+        </span>
+      </NoticeOpenButton>
+      <NoticeCloseButton title={title} onClick={onClose} />
+    </li>
+  );
 }

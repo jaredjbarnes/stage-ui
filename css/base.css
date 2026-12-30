@@ -3399,3 +3399,217 @@ div.bare.xs > .rng .rv {
     transition: none;
   }
 }
+
+/* ─── (0.5.0, NOTICE) notices: the toast stack, a toast and a row of a list ─── */
+
+/* The tone of a notice gives one colour, --tone. The icon and the type label also carry the type,
+   so the colour is never the only signal. */
+.tone-info {
+  --tone: var(--agent);
+}
+
+.tone-attention {
+  --tone: var(--ai);
+}
+
+.tone-alert {
+  --tone: var(--bad);
+}
+
+.tone-reminder {
+  --tone: var(--remind);
+}
+
+/* The stack: fixed at the top right, over the panels. It takes no space when it is empty. */
+.notice-stack {
+  position: fixed;
+  top: var(--s5);
+  right: var(--s5);
+  z-index: var(--z-pop);
+}
+
+.notice-stack > ol,
+.dg-notice-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notice {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  width: 360px;
+  max-width: calc(100vw - 2 * var(--s5));
+  border-radius: var(--r-lg);
+  background: var(--e-pop);
+  border: 1px solid var(--line2);
+  box-shadow: var(--e-pop-shadow);
+  overflow: hidden;
+  animation: notice-in var(--d-move) var(--ease);
+}
+
+/* The bar of the tone at the left. */
+.notice::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--tone);
+}
+
+.notice-open {
+  --r: var(--r-lg);
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s3);
+  flex: 1;
+  padding: var(--s3) 0 var(--s3) var(--s4);
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.notice-open > svg {
+  color: var(--tone);
+  margin-top: 1px;
+}
+
+.notice-open .tx {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.notice-open .t {
+  font-weight: 600;
+  font-size: var(--t-md);
+}
+
+.notice-open .d {
+  font-size: var(--t-sm);
+  color: var(--muted);
+}
+
+.notice-x {
+  --r: var(--ctl-r-xs);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--h-xs);
+  height: var(--h-xs);
+  margin: var(--s2);
+  border: 0;
+  border-radius: var(--ctl-r-xs);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.notice-x:hover {
+  background: var(--raise2);
+  color: var(--ink);
+}
+
+@keyframes notice-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notice {
+    animation: none;
+  }
+}
+
+/* A row of a list of notices. As ListRow: the row button and its trailing part are siblings. */
+.nrow {
+  display: flex;
+  align-items: center;
+  border-top: 1px solid var(--line);
+}
+
+.nrow:first-child {
+  border-top: 0;
+}
+
+.nrow:hover {
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.nrow > :last-child:not(.nrow-open) {
+  margin-right: 22px;
+}
+
+.nrow-open {
+  --r: 0px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  flex: 1;
+  min-height: var(--h-lrow);
+  padding: 18px 22px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  color: var(--muted);
+}
+
+.nrow-icon {
+  display: flex;
+  flex: none;
+  color: var(--tone);
+}
+
+.nrow-open .t {
+  font-size: var(--t-md);
+}
+
+.nrow-open .d {
+  font-size: var(--t-sm);
+}
+
+.nrow-time {
+  flex: none;
+  font-size: var(--t-xs);
+  color: var(--faint);
+}
+
+/* Unread: the ink colour, a bold title and a dot of the tone. A read row has the --muted text. */
+.nrow.unread .nrow-open {
+  color: var(--ink);
+}
+
+.nrow.unread .t {
+  font-weight: 600;
+}
+
+.nrow-open > .dot {
+  background: var(--tone);
+}
+
+.nrow-open .tx {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+/* (gallery) The stack draws in place in its sample box. */
+.dg-notice-box .notice-stack {
+  position: static;
+}

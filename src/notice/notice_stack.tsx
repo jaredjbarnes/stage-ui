@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type FocusEvent, type ReactNode, useRef } from "react";
 import type { NoticeUrgency } from "./notice_tone";
 
 // The words that the stack says for its newest notice, one time, in the live region of its urgency.
@@ -37,6 +37,49 @@ export interface NoticeStackProps {
   children: ReactNode;
 }
 
-export function NoticeStack(props: NoticeStackProps): JSX.Element {
-  throw new Error(`NoticeStack: not implemented (${props.label})`);
+export function NoticeStack({ label, announcement, onHold, onRelease, children }: NoticeStackProps): JSX.Element {
+  // The two facts of the hold. Refs, not state: a change draws nothing.
+  const pointerIn = useRef(false);
+  const focusIn = useRef(false);
+
+  // Each change of a fact goes through here, so the calls alternate: a hold only when the stack was
+  // not held before, a release only when it was held and now neither fact is true.
+  function change(fact: "pointer" | "focus", inside: boolean): void {
+    const wasHeld = pointerIn.current || focusIn.current;
+
+    if (fact === "pointer") pointerIn.current = inside;
+    else focusIn.current = inside;
+
+    const isHeld = pointerIn.current || focusIn.current;
+
+    if (!wasHeld && isHeld) onHold();
+    if (wasHeld && !isHeld) onRelease();
+  }
+
+  function handleBlur(event: FocusEvent<HTMLElement>): void {
+    const next = event.relatedTarget;
+
+    // A focus move to a next toast in the stack is not a leave.
+    if (next instanceof Node && event.currentTarget.contains(next)) return;
+    change("focus", false);
+  }
+
+  return (
+    <section
+      className="notice-stack"
+      aria-label={label}
+      onPointerEnter={() => change("pointer", true)}
+      onPointerLeave={() => change("pointer", false)}
+      onFocus={() => change("focus", true)}
+      onBlur={handleBlur}
+    >
+      <ol>{children}</ol>
+      <div className="sr" aria-live="polite">
+        {announcement?.urgency === "polite" ? announcement.text : ""}
+      </div>
+      <div className="sr" aria-live="assertive">
+        {announcement?.urgency === "assertive" ? announcement.text : ""}
+      </div>
+    </section>
+  );
 }

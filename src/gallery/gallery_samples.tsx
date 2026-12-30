@@ -39,6 +39,10 @@ import { ToggleGroup } from "../controls/toggle_group";
 import { ValueRow } from "../controls/value_row";
 import { DAY_TEXT_WORDS } from "../date/day_text";
 import type { IsoDay } from "../date/iso_day";
+import { NoticeRow } from "../notice/notice_row";
+import { NoticeStack } from "../notice/notice_stack";
+import { NoticeToast } from "../notice/notice_toast";
+import type { NoticeTone } from "../notice/notice_tone";
 import { Popover } from "../overlay/popover";
 import type { GalleryState } from "../testing/gallery_catalog";
 import { fixedToday } from "../time/fixed_today";
@@ -68,6 +72,15 @@ const ICONS: readonly IconName[] = [
   "info",
   "alert",
   "calendar",
+  "bell",
+];
+// (0.5.0, NOTICE) One sample notice for each tone, with the icon and the type label that an app
+// gives it.
+const NOTICES: readonly { tone: NoticeTone; icon: IconName; typeLabel: string; title: string; text: string }[] = [
+  { tone: "info", icon: "info", typeLabel: "Info", title: "T-12 is done", text: "ada moved T-12 to done: Merged PR 41." },
+  { tone: "attention", icon: "user", typeLabel: "Needs you", title: "ada asks you", text: "Which branch do I deploy?" },
+  { tone: "alert", icon: "alert", typeLabel: "Alert", title: "Spend cap reached", text: "The agents spent $5 of $5." },
+  { tone: "reminder", icon: "bell", typeLabel: "Reminder", title: "Dentist", text: "15:00 to 16:00" },
 ];
 // (DS-G) The gallery never reads the clock: the calendar always shows December 2026.
 const GALLERY_TODAY = fixedToday("2026-12-27");
@@ -870,6 +883,52 @@ export const GALLERY_SAMPLES: Readonly<Record<string, GallerySample>> = {
       <Tick label="Monday" checked={false} onToggle={none} />
       <Tick label="Tuesday" checked={false} onToggle={none} />
     </FormGroup>
+  ),
+  // (0.5.0, NOTICE) The stack draws in place in the gallery (the sample box holds it), so the
+  // gallery page shows the four tones together. In an app it is fixed at the top right.
+  NoticeStack: (state) => (
+    <div className="dg-notice-box">
+      <NoticeStack
+        label="Notifications"
+        announcement={state === "empty" ? null : { id: 1, urgency: "polite", text: "Info: T-12 is done" }}
+        onHold={none}
+        onRelease={none}
+      >
+        {state === "empty"
+          ? null
+          : NOTICES.map((notice) => (
+              <NoticeToast key={notice.tone} {...notice} onOpen={none} onClose={none} />
+            ))}
+      </NoticeStack>
+    </div>
+  ),
+  NoticeToast: (state) => (
+    <ol className="dg-notice-list">
+      {NOTICES.map((notice) => (
+        <NoticeToast
+          key={notice.tone}
+          {...notice}
+          text={state === "long_text" ? LONG : notice.text}
+          onOpen={none}
+          onClose={none}
+        />
+      ))}
+    </ol>
+  ),
+  NoticeRow: (state) => (
+    <List label="Notifications">
+      {NOTICES.map((notice, index) => (
+        <NoticeRow
+          key={notice.tone}
+          {...notice}
+          text={state === "long_text" ? LONG : notice.text}
+          time={index === 0 ? "09:41" : "Dec 28"}
+          unread={state === "on" || (state === "rest" && index < 2)}
+          onOpen={none}
+          trailing={<Button label="Dismiss" size="sm" onClick={none} />}
+        />
+      ))}
+    </List>
   ),
   PanelStack: () => (
     <p className="dg-note">PanelStack draws the whole stage. The demo app of the package shows it.</p>

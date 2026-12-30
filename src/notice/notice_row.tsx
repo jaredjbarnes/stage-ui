@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import type { IconName } from "../controls/icon";
+import { Icon, type IconName } from "../controls/icon";
+import { NoticeRowButton } from "../controls/notice_buttons";
 import type { NoticeTone } from "./notice_tone";
 
 // (0.5.0, NOTICE) One row of a list of notices, in a List (role="list"). As ListRow: the row is a
@@ -29,6 +30,35 @@ export interface NoticeRowProps {
   trailing?: ReactNode;
 }
 
-export function NoticeRow(props: NoticeRowProps): JSX.Element {
-  throw new Error(`NoticeRow: not implemented (${props.title})`);
+export function NoticeRow({
+  icon,
+  tone,
+  typeLabel,
+  title,
+  text,
+  time,
+  unread,
+  onOpen,
+  trailing,
+}: NoticeRowProps): JSX.Element {
+  return (
+    <div className={unread ? "nrow unread" : "nrow"} role="listitem">
+      <NoticeRowButton onClick={onOpen}>
+        <span className={`nrow-icon tone-${tone}`}>
+          <Icon name={icon} />
+        </span>
+        <span className="tx">
+          <span className="t">{title}</span>
+          <span className="d ellip">{text}</span>
+        </span>
+        <span className="nrow-time">{time}</span>
+        {unread ? <span className="dot" aria-hidden="true" /> : null}
+        <span className="sr">
+          {typeLabel}
+          {unread ? ", unread" : ""}
+        </span>
+      </NoticeRowButton>
+      {trailing}
+    </div>
+  );
 }

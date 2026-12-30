@@ -27,6 +27,8 @@
   --track: rgba(255, 255, 255, 0.22);
   --light: #fff;
   --agent: #5ec4b6;
+  /* (0.5.0, NOTICE) The tone of a Reminder notice: violet. A light theme sets #6b4fc8. */
+  --remind: #b49cf2;
   --well: #08090b;
   --pop: #16191e;
   --sans: "Inter Variable", Inter, system-ui, sans-serif;
