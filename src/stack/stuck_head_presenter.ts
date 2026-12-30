@@ -60,7 +60,7 @@ export class StuckHeadPresenter {
   }
 
   // A reader intent on this panel (isScrollIntent gives true), with the scrollTop of the panel at that
-  // moment. (review-headerfix) CHANGE, for the developer: S-6 and S-8.
+  // moment. (review-headerfix) S-6 and S-8.
   handleIntent(top: number): void {
     // S-6.
     this._isArmed = true;
@@ -68,7 +68,7 @@ export class StuckHeadPresenter {
     if (this._stuck.get()) this._unstickAtTop(top);
   }
 
-  // (review-headerfix) S-7: the page moves its own scroll. CHANGE, for the developer.
+  // (review-headerfix) S-7: the page moves its own scroll.
   handlePageMove(): void {
     this._isArmed = false;
   }

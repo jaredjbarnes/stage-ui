@@ -3455,14 +3455,18 @@ div.bare.xs > .rng .rv {
 
 /* The body can be shorter than its card (min-height 0), so the 0fr row is 0 px high. The clip margin
    keeps the shadow of the card. */
-/* (review-toastmotion F3, CHANGE, for the developer) The padding of this body stays in the 0fr track
-   (a box is never lower than its padding), so a closed row is 8 px high and the cards jump 8 px.
-   Move padding-bottom to a new .notice-slot-gap inside this body. */
+/* (review-toastmotion F3) The body has no padding: a padding stays in the 0fr track (a box is never
+   lower than its padding), so a closed row would be 8 px high. The gap is on .notice-slot-gap. */
 .notice-slot-body {
   min-height: 0;
-  padding-bottom: var(--s2);
   overflow: clip;
   overflow-clip-margin: var(--s5);
+}
+
+/* (review-toastmotion F3) The gap under the card. A box is never lower than its padding, so the
+   padding is inside the clip, not on the body: a 0fr row is then 0 px high. */
+.notice-slot-gap {
+  padding-bottom: var(--s2);
 }
 
 /* (0.5.2, TOAST-MOTION) The "+N more" row under the toasts (M-7). It does not move with the slots. */

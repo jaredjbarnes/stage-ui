@@ -23,7 +23,7 @@ export interface NoticeSlot {
 //   after the slot that was above it before (the nearest one above it that is still a slot), or at
 //   the top when no slot was above it. So a new toast at the top pushes it down with the others, and
 //   the toasts below it do not move until it ends.
-//   (review-toastmotion F1, CHANGE, for the developer) "At the top" is wrong: it put a new toast
+//   (review-toastmotion F1) "At the top" was wrong: it put a new toast
 //   UNDER the leaving top slot. P-2 is now:
 //   - A slot was above it: right after that slot (as before).
 //   - No slot was above it: right BEFORE the nearest slot below it that is in the new list now
@@ -78,15 +78,31 @@ function slotsAfter(previous: readonly NoticeSlot[], keys: readonly string[]): N
   const live = new Set(keys);
   const next: NoticeSlot[] = keys.map((key) => ({ key, phase: "in" }));
 
-  // In page order, so a run of leaving slots stays in its order: each goes right after the slot that
-  // was above it, which is already in `next` (in or out).
+  // In page order, so a run of leaving slots stays in its order. A slot with a slot above it goes
+  // right after that slot, which is already in `next` (in or out). A slot at the top goes right
+  // before the nearest slot below it that is in `next` now, else at the end (P-2, F1).
   previous.forEach((slot, i) => {
     if (live.has(slot.key)) return;
     const above = previous[i - 1];
-    const at = above == null ? 0 : next.findIndex((other) => other.key === above.key) + 1;
+    const at = above == null ? indexBelow(previous.slice(i + 1), next) : indexOf(next, above.key) + 1;
 
     next.splice(at, 0, { key: slot.key, phase: "out" });
   });
 
   return next;
+}
+
+function indexOf(slots: readonly NoticeSlot[], key: string): number {
+  return slots.findIndex((slot) => slot.key === key);
+}
+
+// The place of the first slot of `below` that is in `next`, or the end of `next`.
+function indexBelow(below: readonly NoticeSlot[], next: readonly NoticeSlot[]): number {
+  for (const slot of below) {
+    const at = indexOf(next, slot.key);
+
+    if (at >= 0) return at;
+  }
+
+  return next.length;
 }
