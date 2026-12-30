@@ -10,6 +10,41 @@ export interface NoticeAnnouncement {
   urgency: NoticeUrgency;
 }
 
+// (0.5.2, TOAST-MOTION) The "+N more" row under the toasts: the app has more notices than it shows.
+export interface NoticeMore {
+  // The number of notices that do not show. 0 draws no row.
+  count: number;
+  // A click on the row. The app opens its full list.
+  onOpen: () => void;
+}
+
+// (0.5.2, TOAST-MOTION) CHANGE, for the developer. The motion of the stack:
+// - M-1 Slots. The stack draws each child in its own <li class="notice-slot"> (NoticeToast is now a
+//   <div class="notice">, not an <li>). The keys of the children go to a NoticePresencePresenter
+//   (one for each stack, useOwnedPresenter, D35) in a layout effect. The stack keeps the last
+//   element of each key, so a slot "out" still draws its child.
+// - M-2 Enter. A new slot plays the CSS animation notice-in at its mount: its row grows from 0fr to
+//   1fr (grid-template-rows on the slot) while the card fades in and moves 16 px from the right. The
+//   row growth moves the older toasts down. No event is needed at the end of an entry.
+// - M-3 Leave. A slot "out" gets data-leaving, inert and aria-hidden="true". In a layout effect the
+//   view starts ONE Web Animations motion on the slot (Element.animate, as PanelStack):
+//   opacity 1 -> 0 in the first half, then the row 1fr -> 0fr in the second half (LEAVE_MS 300,
+//   the --ease curve), fill "forwards". Its `finished` (also a cancel) calls handleExitDone(key). The
+//   toasts below slide up while the row closes. The gap between cards is the padding at the bottom
+//   of the slot, inside the row that closes, so a closed row leaves no gap.
+// - M-4 Reduced motion (prefers-reduced-motion: reduce): no notice-in move or row growth (a 150 ms
+//   fade only), and the leave is an opacity fade of 150 ms with no row motion. No Element.animate
+//   (no DOM, an old engine): handleExitDone at once, in the same layout effect.
+// - M-5 Tests hold a leave with testing/held_animations.ts and end it with releaseOn(slot). No test
+//   waits on time. A test that removes a child and does not hold the motion is wrong: happy-dom
+//   ends the motion on a real timer.
+// - M-6 (N01, extended) The focus fact is true only when document.activeElement is in the section
+//   and NOT in a slot with data-leaving. So a close of the focused toast releases at the render that
+//   removes it, as before.
+// - M-7 The "+N more" row: when more.count > 0, a NoticeMoreButton after the <ol>, inside the
+//   section (so a pointer or focus on it holds the stack, D21). It does not move with the slots.
+// - D21, N01 and N04 do not change otherwise.
+//
 // (0.5.0, NOTICE) The stack of toasts at the top right of the window, over the panels, newest on
 // top. It draws only.
 // (C-NOTIFY-01) The hold. The stack keeps two private facts in refs (no render): the pointer is
@@ -40,6 +75,9 @@ export interface NoticeStackProps {
   announcement: NoticeAnnouncement | null;
   onHold: () => void;
   onRelease: () => void;
+  // (0.5.2) The "+N more" row. Absent: no row.
+  more?: NoticeMore;
+  // Each child must have a key (the presence of each toast follows it).
   children: ReactNode;
 }
 

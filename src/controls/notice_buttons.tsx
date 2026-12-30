@@ -36,3 +36,12 @@ export function NoticeRowButton({ onClick, children }: OpenProps): JSX.Element {
     </button>
   );
 }
+
+// (0.5.2, TOAST-MOTION) The "+N more" row under the toasts of a NoticeStack. Its text is
+// `+${count} more`; its name is `${count} more notifications`. A click calls onClick.
+// Markup: <button type="button" class="notice-more ring-in" aria-label=...>+{count} more</button>
+export function NoticeMoreButton({ count, onClick }: { count: number; onClick: () => void }): JSX.Element {
+  void count;
+  void onClick;
+  throw new Error("NoticeMoreButton: not implemented");
+}

@@ -2,6 +2,9 @@ import { Icon, type IconName } from "../controls/icon";
 import { NoticeCloseButton, NoticeOpenButton } from "../controls/notice_buttons";
 import type { NoticeTone } from "./notice_tone";
 
+// (0.5.2, TOAST-MOTION) CHANGE, for the developer: the root is <div class="notice tone-<tone>">, not
+// an <li>. NoticeStack gives the <li class="notice-slot"> around it (M-1). The entry animation moves
+// from .notice to the slot rules (M-2).
 // (0.5.0, NOTICE) One toast card of a NoticeStack. It draws only: the app presenter owns the list,
 // the timers and the clicks.
 // Markup:

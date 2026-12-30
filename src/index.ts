@@ -189,5 +189,10 @@ export { type FocusRingDocument, RING_HOST_SELECTOR, type RingNode, ringHostOf, 
 // (0.5.0, NOTICE) Notices: the toast stack at the top right, a toast card, and a row of a list.
 export { type NoticeTone, type NoticeUrgency } from "./notice/notice_tone";
 export { NoticeToast, type NoticeToastProps } from "./notice/notice_toast";
-export { type NoticeAnnouncement, NoticeStack, type NoticeStackProps } from "./notice/notice_stack";
+export {
+  type NoticeAnnouncement,
+  type NoticeMore,
+  NoticeStack,
+  type NoticeStackProps,
+} from "./notice/notice_stack";
 export { NoticeRow, type NoticeRowProps } from "./notice/notice_row";
