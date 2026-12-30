@@ -41,7 +41,9 @@ export function NoticeRowButton({ onClick, children }: OpenProps): JSX.Element {
 // `+${count} more`; its name is `${count} more notifications`. A click calls onClick.
 // Markup: <button type="button" class="notice-more ring-in" aria-label=...>+{count} more</button>
 export function NoticeMoreButton({ count, onClick }: { count: number; onClick: () => void }): JSX.Element {
-  void count;
-  void onClick;
-  throw new Error("NoticeMoreButton: not implemented");
+  return (
+    <button type="button" className="notice-more ring-in" aria-label={`${count} more notifications`} onClick={onClick}>
+      +{count} more
+    </button>
+  );
 }

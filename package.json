@@ -1,6 +1,6 @@
 {
   "name": "@j13b/stage-ui",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "description": "Stage UI: a design system of full-screen panels, few actions and quick navigation. Presenters over @j13b/state, with dumb React views.",
   "license": "Apache-2.0",
   "author": "Jared J Barnes",

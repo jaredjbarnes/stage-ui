@@ -31,22 +31,56 @@ export interface NoticeSlot {
 // - P-6 After dispose, each command changes nothing.
 export class NoticePresencePresenter {
   private readonly _slots = new Signal<readonly NoticeSlot[]>([]);
+  // P-6. A Signal accepts a set after dispose, so the commands check this.
+  private _isDisposed = false;
 
   get slotsBroadcast(): IBroadcast<readonly NoticeSlot[]> {
     return this._slots.broadcast;
   }
 
   handleKeys(keys: readonly string[]): void {
-    void keys;
-    throw new Error("NoticePresencePresenter.handleKeys: not implemented");
+    if (this._isDisposed) return;
+    this._setSlots(slotsAfter(this._slots.get(), keys));
   }
 
   handleExitDone(key: string): void {
-    void key;
-    throw new Error("NoticePresencePresenter.handleExitDone: not implemented");
+    if (this._isDisposed) return;
+    const slots = this._slots.get();
+
+    if (!slots.some((slot) => slot.key === key && slot.phase === "out")) return;
+    this._slots.set(slots.filter((slot) => slot.key !== key));
   }
 
   dispose(): void {
-    throw new Error("NoticePresencePresenter.dispose: not implemented");
+    this._isDisposed = true;
+    this._slots.dispose();
   }
+
+  // P-5.
+  private _setSlots(next: readonly NoticeSlot[]): void {
+    const now = this._slots.get();
+    const isSame =
+      next.length === now.length &&
+      next.every((slot, i) => slot.key === now[i]?.key && slot.phase === now[i]?.phase);
+
+    if (!isSame) this._slots.set(next);
+  }
+}
+
+// Pure. P-1 to P-3: the slots after the children changed to `keys`.
+function slotsAfter(previous: readonly NoticeSlot[], keys: readonly string[]): NoticeSlot[] {
+  const live = new Set(keys);
+  const next: NoticeSlot[] = keys.map((key) => ({ key, phase: "in" }));
+
+  // In page order, so a run of leaving slots stays in its order: each goes right after the slot that
+  // was above it, which is already in `next` (in or out).
+  previous.forEach((slot, i) => {
+    if (live.has(slot.key)) return;
+    const above = previous[i - 1];
+    const at = above == null ? 0 : next.findIndex((other) => other.key === above.key) + 1;
+
+    next.splice(at, 0, { key: slot.key, phase: "out" });
+  });
+
+  return next;
 }
