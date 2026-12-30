@@ -1,0 +1,36 @@
+import type { ReactNode } from "react";
+import type { NoticeUrgency } from "./notice_tone";
+
+// The words that the stack says for its newest notice, one time, in the live region of its urgency.
+export interface NoticeAnnouncement {
+  // A new id says the words again, also when they are the same words.
+  id: number;
+  // Such as "Alert: Spend cap reached. The agents spent $5 of $5."
+  text: string;
+  urgency: NoticeUrgency;
+}
+
+// (0.5.0, NOTICE) The stack of toasts at the top right of the window, over the panels, newest on
+// top. It draws only.
+// Markup:
+//   <section class="notice-stack" aria-label={label} onPointerEnter={onHold}
+//            onPointerLeave={onRelease} onFocus={onHold} onBlur={onRelease (only when the focus leaves
+//            the section)}>
+//     <ol>{children: NoticeToast items}</ol>
+//     <div class="sr" aria-live="polite">{the announcement when polite}</div>
+//     <div class="sr" aria-live="assertive">{the announcement when assertive}</div>
+//   </section>
+// The list itself is not live, so a screen reader says each notice one time, from the two regions.
+// Both regions are always in the page, so the first notice is said too. The stack takes no space
+// when it is empty. Position: fixed, top var(--s5), right var(--s5), z var(--z-pop).
+export interface NoticeStackProps {
+  label: string;
+  announcement: NoticeAnnouncement | null;
+  onHold: () => void;
+  onRelease: () => void;
+  children: ReactNode;
+}
+
+export function NoticeStack(props: NoticeStackProps): JSX.Element {
+  throw new Error(`NoticeStack: not implemented (${props.label})`);
+}
