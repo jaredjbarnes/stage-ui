@@ -52,7 +52,10 @@ export type IconName =
   | "alert"
   | "calendar"
   // (0.5.0, NOTICE) The bell of the notification list in the header of an app.
-  | "bell";
+  | "bell"
+  // (0.5.3) A chat message, and a raised hand: "I want to talk" (a barge-in).
+  | "message"
+  | "hand";
 
 const PATHS: Record<IconName, ReactNode> = {
   back: <path d="M15 5l-7 7 7 7" />,
@@ -273,6 +276,20 @@ const PATHS: Record<IconName, ReactNode> = {
     <>
       <path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5h-14z" />
       <path d="M10 20.5a2 2 0 0 0 4 0" />
+    </>
+  ),
+  // (0.5.3) A speech bubble with its tail at the bottom left.
+  message: (
+    <path d="M6 4.5h12a2.5 2.5 0 0 1 2.5 2.5v7.5a2.5 2.5 0 0 1-2.5 2.5h-7l-4.5 3.5V17H6a2.5 2.5 0 0 1-2.5-2.5V7A2.5 2.5 0 0 1 6 4.5z" />
+  ),
+  // (0.5.3) A raised open hand: four fingers up, the thumb out to the left. The lines between the
+  // fingers are the shared sides of two finger paths.
+  hand: (
+    <>
+      <path d="M9 15.5V5.5a1.5 1.5 0 0 1 3 0V11" />
+      <path d="M12 10V4.5a1.5 1.5 0 0 1 3 0V10" />
+      <path d="M15 10.5V6.5a1.5 1.5 0 0 1 3 0V11" />
+      <path d="M18 11V8.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-1.5a6 6 0 0 1-4.3-1.8L4.4 15.4a1.6 1.6 0 0 1 2.4-2.1L9 15.5" />
     </>
   ),
 };

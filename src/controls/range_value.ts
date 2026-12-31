@@ -82,7 +82,9 @@ function gridDecimalsOf(spec: RangeSpec): number {
 }
 
 // (D32, BUG-E01) The end of a slider move: the value to commit, or null. null when no move is open
-// (start null) or when the final value equals the start (no change). Pure; the view keeps start.
+// (start null: a stray pointerup, a right-click). Pure; the view keeps start.
+// (0.5.3, STAGE-RANGE-AT, CHANGE) A move that ends on its start value commits too. The user did a
+// full move and let go, so the app hears it; an app that saves only on a change compares the value.
 export function rangeMoveEnd(start: number | null, final: number): number | null {
-  return start == null || final === start ? null : final;
+  return start == null ? null : final;
 }

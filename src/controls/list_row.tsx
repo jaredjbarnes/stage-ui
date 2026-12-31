@@ -44,8 +44,11 @@ export function List({ label, showLabel = false, children }: ListProps): JSX.Ele
 }
 
 // The trailing part is a sibling of the row button, never inside it: a button in a button is not
-// valid HTML. A click on its free space (a badge, a time) opens the row; a click on its own button
-// or link does not.
+// valid HTML. (0.5.3) A click anywhere on the row that is not on a control opens the row: the free
+// space of the trailing part (a badge, a time) and also the strip of div.litem above and below it.
+// The click handler is on div.litem, not on the trailing part, because .litem centers the trailing
+// part and so a click above or below it lands on .litem itself. A click on a control (the row
+// button, a trailing Button, a link, a switch) does only the action of that control.
 export function ListRow({
   title,
   detail,
@@ -62,7 +65,20 @@ export function ListRow({
   onOpen: () => void;
 }): JSX.Element {
   return (
-    <div className="litem" role="listitem">
+    // No key handler: the row button is the keyboard path.
+    <div
+      className="litem"
+      role="listitem"
+      onClick={(e) => {
+        const target = e.target as Element;
+
+        // contains: a React click also bubbles up from a portal (the popover of a MoreMenu in the
+        // trailing part). A click that is not in the DOM of the row does not open it.
+        if (disabled || !e.currentTarget.contains(target)) return;
+        if (target.closest(ROW_CONTROLS) != null) return;
+        onOpen();
+      }}
+    >
       <button type="button" className="lrow ring-in" disabled={disabled} onClick={onOpen}>
         {leading}
         <span className="tx">
@@ -70,19 +86,12 @@ export function ListRow({
           {detail != null ? <span className="d ellip">{detail}</span> : null}
         </span>
       </button>
-      {trailing != null ? (
-        // No key handler: the row button is the keyboard path.
-        <div
-          className="trail"
-          onClick={(e) => {
-            const target = e.target as Element;
-
-            if (!disabled && target.closest("button, a") == null) onOpen();
-          }}
-        >
-          {trailing}
-        </div>
-      ) : null}
+      {trailing != null ? <div className="trail">{trailing}</div> : null}
     </div>
   );
 }
+
+// The elements that do their own action. A click on one of them (or in one) does not open the row.
+// The row button is here too: its own onClick opens the row, so the click must not open it again.
+const ROW_CONTROLS =
+  'button, a, input, select, textarea, label, [role="button"], [role="switch"], [role="checkbox"], [role="menuitem"], [contenteditable="true"]';

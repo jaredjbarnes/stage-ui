@@ -78,4 +78,9 @@ describe("Control CSS (DS-G)", () => {
     expect(ofItem(before, "content")).toBe('""');
     expect(ofItem(before, "inset")).toBe("-11px -5px");
   });
+
+  // (0.5.3, LIST-HIT) The events half is in list_row_events.test.tsx.
+  it("LIST-HIT-04: the row button and the trailing part fill the height of the row", () => {
+    expect(valueOf(".litem", "align-items")).toBe("stretch");
+  });
 });
