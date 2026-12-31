@@ -37,12 +37,14 @@ describe("The range rules (stage-ui 0.4.0, D26)", () => {
     expect([defaultRangeFormat(0.05, spec), defaultRangeFormat(0.15, spec)]).toEqual(["0.05", "0.15"]);
   });
 
+  // (0.5.3, STAGE-RANGE-AT, CHANGE) A move that ends on its start value commits it too. Before
+  // 0.5.3, rangeMoveEnd(2, 2) and rangeMoveEnd(0, 0) gave null.
   it("STAGE-RANGE-16: the end of a move is pure", () => {
     expect([rangeMoveEnd(null, 3), rangeMoveEnd(2, 2), rangeMoveEnd(2, 2.5), rangeMoveEnd(0, 0)]).toEqual([
       null,
-      null,
+      2,
       2.5,
-      null,
+      0,
     ]);
   });
 });

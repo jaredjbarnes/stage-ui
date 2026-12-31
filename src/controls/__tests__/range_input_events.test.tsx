@@ -13,6 +13,9 @@ import type { SaveState } from "../save_state";
 // event goes in inside act. Nothing waits on time.
 // STAGE-RANGE-13 is retired (D32, BUG-E01: a commit needs a move that started on the range and
 // changed the value). STAGE-RANGE-15 replaces it.
+// (0.5.3, STAGE-RANGE-AT, CHANGE) A move commits also when the value did not change, and a change
+// with no open move (assistive technology) commits. STAGE-RANGE-15 now expects the commits of cases
+// 7 and 8. STAGE-RANGE-AT-01 and STAGE-RANGE-AT-02 are the new scenarios.
 
 afterEach(unmountAll);
 
@@ -62,6 +65,50 @@ function dragTo(input: HTMLInputElement, value: string): void {
   act(() => {
     setter?.call(input, value);
     input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+}
+
+// (0.5.3, STAGE-RANGE-AT) A host that keeps the value. Each onChange and onCommit records into
+// one array as "<name> change <value>" or "<name> commit <value>", so a test asserts the order.
+function VolumeHost({ seen, name, start, save }: { seen: string[]; name: string; start: number; save?: SaveState }) {
+  const [value, setValue] = useState(start);
+
+  return (
+    <OverlayContext.Provider value={overlays}>
+      <FieldRow label="Volume" save={save}>
+        {(id, describedBy) => (
+          <RangeInput
+            id={id}
+            describedBy={describedBy}
+            value={value}
+            min={0}
+            max={5}
+            step={0.1}
+            onChange={(next) => {
+              seen.push(`${name} change ${next}`);
+              setValue(next);
+            }}
+            onCommit={(next) => seen.push(`${name} commit ${next}`)}
+          />
+        )}
+      </FieldRow>
+    </OverlayContext.Provider>
+  );
+}
+
+const volumeRow = (seen: string[], name: string, start: number, save?: SaveState): ReactElement => (
+  <VolumeHost seen={seen} name={name} start={start} save={save} />
+);
+
+function pointer(target: Element, type: string, button = 0): void {
+  act(() => {
+    target.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, button, pointerId: 1, pointerType: "mouse" }));
+  });
+}
+
+function key(target: Element, type: "keydown" | "keyup", name: string): void {
+  act(() => {
+    target.dispatchEvent(new KeyboardEvent(type, { key: name, bubbles: true, cancelable: true }));
   });
 }
 
@@ -150,7 +197,7 @@ describe("RangeInput (stage-ui 0.4.0, D26)", () => {
     expect(root.lastElementChild?.matches("span.smark")).toBe(true);
   });
 
-  it("STAGE-RANGE-15: a commit comes once, at the end of a move that changed the value", () => {
+  it("STAGE-RANGE-15: a commit comes once, at the end of each move", () => {
     const commits: number[] = [];
 
     // A host that keeps the value: onChange sets it; each onCommit records into one array.
@@ -222,13 +269,13 @@ describe("RangeInput (stage-ui 0.4.0, D26)", () => {
     act(() => input.blur());
     const afterMoves = [...commits];
 
-    // 5: a stray pointerup. 6: a right-click. 7: a press with no change.
+    // 5: a stray pointerup. 6: a right-click. 7: a press with no change (0.5.3: it commits 3.1).
     pointer(input, "pointerup");
     pointer(input, "pointerdown", 2);
     pointer(input, "pointerup", 2);
     pointer(input, "pointerdown");
     pointer(input, "pointerup");
-    // 8: ArrowRight at the max.
+    // 8: ArrowRight at the max (0.5.3: it commits 5).
     keyDown(rangeIn("max"));
     keyUp(rangeIn("max"));
     // 9: the row saves.
@@ -238,6 +285,65 @@ describe("RangeInput (stage-ui 0.4.0, D26)", () => {
     pointer(rangeIn("saving"), "pointerup");
 
     expect(afterMoves).toEqual([1.2, 2.3, 2.8, 3.1]);
-    expect(commits).toEqual([1.2, 2.3, 2.8, 3.1]);
+    expect(commits).toEqual([1.2, 2.3, 2.8, 3.1, 3.1, 5]);
+  });
+
+  it("STAGE-RANGE-AT-01: a pointer or key move that ends on its start value commits that value", () => {
+    const seen: string[] = [];
+    const container = mount(
+      <>
+        <div id="press">{volumeRow(seen, "press", 1)}</div>
+        <div id="back">{volumeRow(seen, "back", 1)}</div>
+        <div id="min">{volumeRow(seen, "min", 0)}</div>
+      </>
+    );
+    const rangeIn = (holder: string) => one<HTMLInputElement>(container, `#${holder} input[type="range"]`);
+
+    // A press and a let-go with no drag.
+    pointer(rangeIn("press"), "pointerdown");
+    pointer(rangeIn("press"), "pointerup");
+    // One key move that goes up one step and back.
+    key(rangeIn("back"), "keydown", "ArrowRight");
+    key(rangeIn("back"), "keydown", "ArrowLeft");
+    key(rangeIn("back"), "keyup", "ArrowLeft");
+    // Home at the min.
+    key(rangeIn("min"), "keydown", "Home");
+    key(rangeIn("min"), "keyup", "Home");
+
+    expect(seen).toEqual(["press commit 1", "back change 1.1", "back change 1", "back commit 1", "min commit 0"]);
+  });
+
+  it("STAGE-RANGE-AT-02: a change with no open move calls onChange, then onCommit with the snapped value", () => {
+    const seen: string[] = [];
+    const container = mount(
+      <>
+        <div id="at">{volumeRow(seen, "at", 1)}</div>
+        <div id="drag">{volumeRow(seen, "drag", 1)}</div>
+        <div id="saving">{volumeRow(seen, "saving", 1, { kind: "saving" })}</div>
+      </>
+    );
+    const rangeIn = (holder: string) => one<HTMLInputElement>(container, `#${holder} input[type="range"]`);
+
+    // Assistive technology sets the value: no pointer, no key.
+    dragTo(rangeIn("at"), "2.34");
+    // A drag inside an open move: the commit waits for the let-go.
+    pointer(rangeIn("drag"), "pointerdown");
+    dragTo(rangeIn("drag"), "2.5");
+    seen.push("let go");
+    pointer(rangeIn("drag"), "pointerup");
+    // The row saves: the lock drops the change and the commit.
+    dragTo(rangeIn("saving"), "3");
+    // A later point: a second change with no open move records, so the change above had its chance.
+    dragTo(rangeIn("at"), "4");
+
+    expect(seen).toEqual([
+      "at change 2.3",
+      "at commit 2.3",
+      "drag change 2.5",
+      "let go",
+      "drag commit 2.5",
+      "at change 4",
+      "at commit 4",
+    ]);
   });
 });

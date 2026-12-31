@@ -1511,10 +1511,12 @@ kbd {
 }
 
 /* ListRow: the row button and its trailing part. The trailing part is outside the button, so its
-   own buttons are never inside a button; a click on its free space opens the row. */
+   own buttons are never inside a button; a click on its free space opens the row.
+   (0.5.3) stretch: the row button and the trailing part fill the height of the row, so no strip of
+   .litem shows above or below the trailing buttons. Each part centers its own content. */
 .litem {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   border-top: 1px solid var(--line);
 }
 

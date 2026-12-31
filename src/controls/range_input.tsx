@@ -27,6 +27,8 @@ import {
 // The output is aria-hidden: the input already says aria-valuetext, so the value is read once.
 // Keys: onKeyDown asks rangeKeyValue; a number -> preventDefault and onChange(number) (when it
 //   differs). Pointer: the native drag; onChange(snapRangeValue(Number(event.target.value))).
+//   (0.5.3, STAGE-RANGE-AT) A native change with no move open (assistive technology sets the value
+//   with no pointer and no key) calls onChange and then onCommit with the snapped value.
 // No ring class on span.rng: the row (FieldRow .fr, BareField div.bare) draws the one ring (D21).
 // While the row saves (field.busy, see field_context.ts) the control takes no change: keys other
 //   than busyKeyPasses lets through are blocked, the pointerdown is blocked (preventDefault, then focus the
@@ -59,9 +61,10 @@ export interface RangeInputProps extends RangeSpec {
   value: number;
   onChange: (value: number) => void;
   format?: (value: number) => string;
-  // (Jared: the save cycle on a range; D32, BUG-E01) onCommit gets the value at the END OF A MOVE,
-  // and only when the value changed during the move. onChange follows the drag; onCommit is where
-  // an app starts a save, so one move makes at most ONE save.
+  // (Jared: the save cycle on a range; D32, BUG-E01) onCommit gets the value at the END OF A MOVE.
+  // onChange follows the drag; onCommit is where an app starts a save, so one move makes at most
+  // ONE save. (0.5.3, STAGE-RANGE-AT, CHANGE) Each move ends with one onCommit, also when the final
+  // value equals the start. An app that saves only on a change compares the value itself.
   //   A move STARTS on a primary pointerdown on the input (button 0; the busy lock already refuses
   //   it while the row saves), or on the keydown of a range key when no move is open. The start
   //   keeps the `value` prop of that moment. The pointerdown also calls
@@ -70,8 +73,11 @@ export interface RangeInputProps extends RangeSpec {
   //   A move ENDS on pointerup, pointercancel (a touch drag that becomes a scroll, S-E02), the keyup
   //   of a range key, or blur. The end reads snapRangeValue(Number(input.value)) and calls
   //   rangeMoveEnd(start, final) (range_value.ts). A number goes to onCommit; null sends nothing
-  //   (no open move: a stray pointerup or a right-click; or no change: S-E03, ArrowRight at max).
+  //   (no open move: a stray pointerup or a right-click).
   //   The open move is a ref in the view (number | null), cleared at each end.
+  //   (0.5.3, STAGE-RANGE-AT) A native change with no open move is a move of its own: assistive
+  //   technology (a screen reader swipe, voice control) sets the value with no pointer and no key.
+  //   It calls onChange and then onCommit with the same snapped value.
   // While the row saves (D25) no move starts, and a commit is dropped by the lock.
   onCommit?: (value: number) => void;
 }
@@ -99,7 +105,7 @@ export function RangeInput({
   const startMove = () => {
     if (moveStart.current == null) moveStart.current = value;
   };
-  // The end of a move: the final value goes to onCommit only when it changed.
+  // The end of a move: the final value goes to onCommit (rangeMoveEnd gives null with no open move).
   const endMove = (input: HTMLInputElement) => {
     const start = moveStart.current;
 
@@ -150,7 +156,13 @@ export function RangeInput({
           // Only the keyup of a range key ends a move.
           if (rangeKeyValue(event.key, value, spec) != null) endMove(event.currentTarget);
         }}
-        onChange={(event) => change(snapRangeValue(Number(event.target.value), spec))}
+        onChange={(event) => {
+          const next = snapRangeValue(Number(event.target.value), spec);
+
+          change(next);
+          // No open move: the change came from assistive technology, so it is a whole move.
+          if (moveStart.current == null) commit(next);
+        }}
       />
       <output className="rv" htmlFor={id} aria-hidden="true">
         {formatOf(value)}

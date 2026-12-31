@@ -73,6 +73,8 @@ const ICONS: readonly IconName[] = [
   "alert",
   "calendar",
   "bell",
+  "message",
+  "hand",
 ];
 // (0.5.0, NOTICE) One sample notice for each tone, with the icon and the type label that an app
 // gives it.
