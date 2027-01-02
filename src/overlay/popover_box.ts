@@ -46,8 +46,9 @@ export class PopoverBox {
     const props = this._host.props();
     const page = element.ownerDocument.defaultView;
     const box = element.getBoundingClientRect();
+    const anchorBox = anchor.getBoundingClientRect();
     const result = placementOf({
-      anchor: anchor.getBoundingClientRect(),
+      anchor: anchorBox,
       floating: { width: box.width, height: box.height },
       viewport: { width: page?.innerWidth ?? 0, height: page?.innerHeight ?? 0 },
       placement: props.placement ?? DEFAULT_PLACEMENT,
@@ -59,6 +60,9 @@ export class PopoverBox {
 
     element.style.setProperty("--pop-top", `${result.top}px`);
     element.style.setProperty("--pop-left", `${result.left}px`);
+    // (0.5.4) For an arrow: the center of the anchor from the left edge of the box. The CSS keeps
+    // the arrow inside the box, so this value is not clamped here.
+    element.style.setProperty("--pop-anchor-x", `${anchorBox.left + anchorBox.width / 2 - result.left}px`);
     element.setAttribute("data-side", result.placement.side);
     element.setAttribute("data-align", result.placement.align);
   };
@@ -115,6 +119,12 @@ export class PopoverBox {
         const first = [...element.querySelectorAll<HTMLElement>(FOCUSABLE)].find(isTabbable);
 
         first?.focus();
+        break;
+      }
+      case "last": {
+        const last = [...element.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(isTabbable).at(-1);
+
+        last?.focus();
         break;
       }
       case "box":

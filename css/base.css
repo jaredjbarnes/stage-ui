@@ -1673,6 +1673,110 @@ kbd {
   color: var(--bad);
 }
 
+/* ─── (0.5.4, CONFIRM) Confirm card: ConfirmPopover ─────────────────────────────────────────────
+   A card of one question: a dot, a title, a muted body that wraps, and the actions at the right.
+   At most 340 px wide (less on a narrow window), 16 px inside, 14 px above the actions.
+   The class is confirm-card, not confirm: .confirm is the older band of a form. The tone sets --tone,
+   as the notices do. */
+.pop.confirm-card {
+  width: min(340px, calc(100vw - 2 * var(--s2)));
+  padding: var(--s4);
+}
+
+.pop.confirm-card .confirm-head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s3);
+}
+
+/* The dot: a quiet 28 px disc with a small disc of the tone in it. It is not a control. */
+.pop.confirm-card .confirm-dot {
+  flex: none;
+  width: calc(var(--s6) - var(--s1));
+  height: calc(var(--s6) - var(--s1));
+  border-radius: 50%;
+  background: var(--raise2);
+  display: grid;
+  place-items: center;
+}
+
+.pop.confirm-card .confirm-dot::after {
+  content: "";
+  width: var(--s2);
+  height: var(--s2);
+  border-radius: 50%;
+  background: var(--tone, var(--warn));
+}
+
+.pop.confirm-card.tone-warn {
+  --tone: var(--warn);
+}
+
+.pop.confirm-card.tone-neutral {
+  --tone: var(--faint);
+}
+
+.pop.confirm-card .confirm-text {
+  flex: 1;
+  padding-top: var(--s1);
+}
+
+.pop.confirm-card .confirm-title {
+  margin: 0;
+  font-size: var(--t-md);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.pop.confirm-card .confirm-body {
+  margin-top: calc(var(--s1) / 2);
+  font-size: var(--t-sm);
+  line-height: 1.5;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.pop.confirm-card .confirm-body p {
+  margin: 0;
+}
+
+.pop.confirm-card .confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s2);
+  margin-top: calc(var(--s3) + var(--s1) / 2);
+}
+
+/* The arrow: a 12 px square turned 45 degrees, with the border on its two outer sides. Popover
+   writes --pop-anchor-x, so the arrow points at the center of the anchor; clamp keeps it 16 px
+   inside the round corners. Only above or below the anchor: at a side, no arrow shows. */
+.pop.confirm-card[data-side="bottom"]::before,
+.pop.confirm-card[data-side="top"]::before {
+  content: "";
+  position: absolute;
+  width: var(--s3);
+  height: var(--s3);
+  left: clamp(
+    var(--s4),
+    calc(var(--pop-anchor-x, var(--s5)) - var(--s3) / 2),
+    calc(100% - var(--s4) - var(--s3))
+  );
+  background: var(--e-pop);
+  border-left: 1px solid var(--line2);
+  border-top: 1px solid var(--line2);
+}
+
+.pop.confirm-card[data-side="bottom"]::before {
+  top: calc(var(--s3) / -2 - 1px);
+  transform: rotate(45deg);
+}
+
+.pop.confirm-card[data-side="top"]::before {
+  bottom: calc(var(--s3) / -2 - 1px);
+  transform: rotate(225deg);
+}
+
 /* (DS-G3) The error disc before the label and the info icon after it: a 22 x 22 box with no
    padding and no background; the icon fills it but for the 3 px where the ring draws. */
 .fr .ftip,

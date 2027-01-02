@@ -43,6 +43,7 @@ import { NoticeRow } from "../notice/notice_row";
 import { NoticeStack } from "../notice/notice_stack";
 import { NoticeToast } from "../notice/notice_toast";
 import type { NoticeTone } from "../notice/notice_tone";
+import { ConfirmPopover, type ConfirmTone } from "../overlay/confirm_popover";
 import { Popover } from "../overlay/popover";
 import type { GalleryState } from "../testing/gallery_catalog";
 import { fixedToday } from "../time/fixed_today";
@@ -298,6 +299,35 @@ function CheckInputSample({ state }: { state: GalleryState }) {
         <CheckInput id={id} describedBy={describedBy} checked={done} onToggle={() => setDone(!done)} />
       )}
     </BareField>
+  );
+}
+
+const WARN_BODY = "Talking pauses their current step. They continue when you leave.";
+const NEUTRAL_BODY = "The draft has edits that are not saved.";
+const LONG_BODY_END = " A long body wraps inside the card, and the actions stay at the right.";
+
+// (0.5.4, CONFIRM) A button that opens a confirm card below it. Each action closes the card. The
+// long text state shows that the body wraps inside the 340 px card.
+function ConfirmPopoverSample({ tone, long }: { tone: ConfirmTone; long: boolean }) {
+  const anchor = useRef<HTMLSpanElement>(null);
+  const [open, setOpen] = useState(false);
+  const close = () => setOpen(false);
+
+  return (
+    <span ref={anchor}>
+      <Button label={tone === "warn" ? "Chat" : "Leave"} onClick={() => setOpen((was) => !was)} />
+      <ConfirmPopover
+        anchor={anchor}
+        open={open}
+        tone={tone}
+        title={tone === "warn" ? "Architect is working" : "Leave the draft?"}
+        body={`${tone === "warn" ? WARN_BODY : NEUTRAL_BODY}${long ? LONG_BODY_END : ""}`}
+        confirmLabel={tone === "warn" ? "Talk anyway" : "Leave"}
+        cancelLabel="Cancel"
+        onConfirm={close}
+        onCancel={close}
+      />
+    </span>
   );
 }
 
@@ -931,6 +961,13 @@ export const GALLERY_SAMPLES: Readonly<Record<string, GallerySample>> = {
         />
       ))}
     </List>
+  ),
+  // ─── 0.5.4 ───
+  ConfirmPopover: (state) => (
+    <div className="row">
+      <ConfirmPopoverSample tone="warn" long={false} />
+      <ConfirmPopoverSample tone="neutral" long={state === "long_text"} />
+    </div>
   ),
   PanelStack: () => (
     <p className="dg-note">PanelStack draws the whole stage. The demo app of the package shows it.</p>

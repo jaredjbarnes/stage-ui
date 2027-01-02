@@ -18,7 +18,9 @@ import { Portal } from "./portal";
 // of the used placement.
 // Position: placementOf, written to the box as the CSS variables --pop-top and --pop-left in a
 // layout callback, never through React state (kept from @j13b/ui use_tether: no frame at an old
-// place). It runs again on a resize of the anchor or of the box (one ResizeObserver, made once by
+// place). (0.5.4) It also writes --pop-anchor-x: the center of the anchor, in px from the left edge
+// of the box. An arrow of a box uses it, so the arrow points at the anchor after a flip or a clamp.
+// It runs again on a resize of the anchor or of the box (one ResizeObserver, made once by
 // a stable callback ref), on a window resize, and on a scroll of any parent (capture listener).
 // Close: it calls onClose(reason); the owner sets open to false. Popover keeps no open state.
 //   "escape"     Escape while it is the top layer of the OverlayStack. The event stops there, so
@@ -29,11 +31,13 @@ import { Portal } from "./portal";
 //   "focus_out"  the focus goes to an element that is not inside it (Tab out of the box).
 // Focus:
 //   on open      focus "first": the first enabled button, input or [tabindex] in the box;
+//                "last": the last of them, for a box that puts its main action last (ConfirmPopover);
 //                "box": the box itself (tabindex -1), for a box of text; "none": the focus stays.
 //   on close     if the focus is in the box, or the reason is "escape", the focus goes back to the
 //                anchor. On "outside" the focus stays where the pointer put it.
 export type PopoverRole = "dialog" | "menu";
-export type PopoverFocus = "first" | "box" | "none";
+// (0.5.4) New: "last". The Tab order stays the order of the DOM; only the start point changes.
+export type PopoverFocus = "first" | "last" | "box" | "none";
 export type PopoverCloseReason = "escape" | "outside" | "focus_out";
 
 export interface PopoverProps {
