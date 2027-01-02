@@ -185,5 +185,41 @@ describe("Popover (DS-G)", () => {
     expect(openBox?.getAttribute("tabindex")).toBe("-1");
     expect(boxCloses).toEqual([]);
   });
-});
 
+  it("DS-POP-07 (0.5.4): focus \"last\" focuses the last enabled button", () => {
+    const container = mountHarness({
+      label: "Last",
+      closes: [],
+      closeOnClose: true,
+      focus: "last",
+      children: (
+        <>
+          <button type="button">One</button>
+          <button type="button" data-last>
+            Two
+          </button>
+          <button type="button" disabled>
+            Off
+          </button>
+        </>
+      ),
+    });
+
+    click(anchorOf(container, "Last"));
+
+    expect(document.activeElement).toBe(one(boxOf("Last") ?? document, "[data-last]"));
+  });
+
+  it("DS-POP-08 (0.5.4): --pop-anchor-x is the center of the anchor from the left edge of the box", () => {
+    const container = mountHarness({ label: "Arrow", closes: [], closeOnClose: true });
+
+    click(anchorOf(container, "Arrow"));
+    const box = boxOf("Arrow");
+    const anchor = anchorOf(container, "Arrow").getBoundingClientRect();
+    const left = Number.parseFloat(box?.style.getPropertyValue("--pop-left") ?? "");
+    const anchorX = Number.parseFloat(box?.style.getPropertyValue("--pop-anchor-x") ?? "");
+
+    expect(Number.isFinite(left)).toBe(true);
+    expect(anchorX).toBe(anchor.left + anchor.width / 2 - left);
+  });
+});

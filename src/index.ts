@@ -196,3 +196,5 @@ export {
   type NoticeStackProps,
 } from "./notice/notice_stack";
 export { NoticeRow, type NoticeRowProps } from "./notice/notice_row";
+// (0.5.4, CONFIRM) A card of one question at an anchor: a title, a body, Cancel and a confirm.
+export { ConfirmPopover, type ConfirmPopoverProps, type ConfirmTone } from "./overlay/confirm_popover";

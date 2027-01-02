@@ -24,7 +24,7 @@ export type GalleryState =
 export interface GalleryEntry {
   component: string;
   sample?: string;
-  release: "0.2.0" | "0.3.0" | "0.3.1" | "0.4.0" | "0.5.0";
+  release: "0.2.0" | "0.3.0" | "0.3.1" | "0.4.0" | "0.5.0" | "0.5.4";
   states: readonly GalleryState[];
 }
 
@@ -95,4 +95,7 @@ export const GALLERY_CATALOG: readonly GalleryEntry[] = [
   { component: "NoticeStack", release: "0.5.0", states: ["rest", "empty"] },
   { component: "NoticeToast", release: "0.5.0", states: ["rest", "focus", "long_text"] },
   { component: "NoticeRow", release: "0.5.0", states: ["rest", "on", "focus", "long_text"] },
+  // ─── 0.5.4: the confirm card ───
+  // (CONFIRM) A button opens the card below it: tone warn, and tone neutral with a long body.
+  { component: "ConfirmPopover", release: "0.5.4", states: ["open", "long_text"] },
 ];

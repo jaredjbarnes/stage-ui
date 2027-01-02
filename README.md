@@ -41,6 +41,11 @@ The package ships its TypeScript and CSS source. The app compiles it with its ow
 
 ## Changes
 
+- 0.5.4: Additive. No export is removed or renamed.
+  - New: `ConfirmPopover`, a card of one question at an anchor. It shows a dot, a title, a muted body that wraps, then Cancel and a primary confirm at the right. The title is also the label of the dialog. The focus starts on the confirm button. Escape and a press outside call `onCancel` (or `onClose`, when you give it). `tone` is `"warn"` (default) or `"neutral"`: the colour of the dot.
+  - New: Popover `focus="last"` focuses the last enabled control in the box.
+  - New: Popover writes the CSS variable `--pop-anchor-x` to the box: the center of the anchor, from the left edge of the box. The confirm card uses it for its arrow.
+  - CSS: the new class is `.pop.confirm-card`. The older `.confirm` band does not change.
 - 0.4.0: It has everything of 0.3.0 (below), because 0.3.0 was not published alone. No export is removed or renamed.
   - New: controls that stand alone, with no row. `BareField` is the frame: a hidden label (`label` is required and names the control), an error circle at the start, `disabled`, `size` and `kind`. It holds `TextInput`, `DateInput`, `Swatches` and three new controls: `SelectInput`, `TextAreaInput` and `CheckInput`. A bare control looks like a Button (a chooser) or a SearchField (a text control). `SelectRow`, `TextArea` and `Tick` now use the new controls inside; their props and row markup do not change.
   - New: one control size scale in `tokens.css`: md 44 px, sm 36 px, xs 32 px (`--h-*`, `--ctl-r-*`, `--ctl-px-*`, `--ctl-t-*`). Button gets size `"xs"`. BareField takes `"md"`, `"sm"` or `"xs"`.
